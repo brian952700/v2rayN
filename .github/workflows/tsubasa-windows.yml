@@ -1,0 +1,47 @@
+name: Tsubasa Windows x64
+on:
+  push:
+    branches: [windows-tsubasa]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: tsubasa-win-x64
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.repository == 'brian952700/v2rayN' && github.ref == 'refs/heads/windows-tsubasa'
+    runs-on: windows-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+      - name: Test, build and verify cores
+        shell: pwsh
+        run: ./scripts/tsubasa-release.ps1 -Version "8.1.$env:GITHUB_RUN_NUMBER"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows-x64
+          path: dist/v2rayN-windows-64.zip*
+          if-no-files-found: error
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: windows-x64
+      - name: Publish verified build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          sha256sum -c v2rayN-windows-64.zip.sha256
+          tag="v8.1.$GITHUB_RUN_NUMBER"
+          gh release create "$tag" v2rayN-windows-64.zip v2rayN-windows-64.zip.sha256 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "v2rayN Tsubasa $tag · Windows x64" --notes "Windows x64 portable, .NET 10 included. Yamabiko 312.25 (wire 2, PolyForm Noncommercial). See TSUBASA.md in the package for migration and independent updates."
