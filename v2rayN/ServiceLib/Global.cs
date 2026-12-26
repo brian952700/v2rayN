@@ -241,6 +241,7 @@ public class Global
     {
         { EConfigType.VMess, "vmess://" },
         { EConfigType.Shadowsocks, "ss://" },
+        { EConfigType.Tsubasa, "tsubasa://" },
         { EConfigType.SOCKS, "socks://" },
         { EConfigType.VLESS, "vless://" },
         { EConfigType.Trojan, "trojan://" },
@@ -255,6 +256,7 @@ public class Global
     {
         { EConfigType.VMess, "vmess" },
         { EConfigType.Shadowsocks, "shadowsocks" },
+        { EConfigType.Tsubasa, "tsubasa" },
         { EConfigType.SOCKS, "socks" },
         { EConfigType.HTTP, "http" },
         { EConfigType.VLESS, "vless" },
@@ -376,6 +378,7 @@ public class Global
         EConfigType.Hysteria2,
         EConfigType.WireGuard,
         EConfigType.MASQUE,
+        EConfigType.Tsubasa,
         EConfigType.SOCKS,
         EConfigType.HTTP,
     ];
@@ -392,6 +395,7 @@ public class Global
         EConfigType.Naive,
         EConfigType.WireGuard,
         EConfigType.MASQUE,
+        EConfigType.Tsubasa,
         EConfigType.SOCKS,
         EConfigType.HTTP,
     ];
