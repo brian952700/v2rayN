@@ -12,6 +12,7 @@ public class FmtHandler
             {
                 EConfigType.VMess => VmessFmt.ToUri(item),
                 EConfigType.Shadowsocks => ShadowsocksFmt.ToUri(item),
+                EConfigType.Tsubasa => TsubasaFmt.ToUri(item),
                 EConfigType.SOCKS => SocksFmt.ToUri(item),
                 EConfigType.Trojan => TrojanFmt.ToUri(item),
                 EConfigType.VLESS => VLESSFmt.ToUri(item),
@@ -45,6 +46,10 @@ public class FmtHandler
                 return null;
             }
 
+            if (OperatingSystem.IsWindows() && str.StartsWith("tsubasa://", StringComparison.OrdinalIgnoreCase))
+            {
+                return TsubasaFmt.Resolve(str);
+            }
             if (str.StartsWith(Global.ProtocolShares[EConfigType.VMess]))
             {
                 return VmessFmt.Resolve(str, out msg);
@@ -107,5 +112,37 @@ public class FmtHandler
             msg = ResUI.Incorrectconfiguration;
             return null;
         }
+    }
+}
+
+internal static class TsubasaFmt
+{
+    public static ProfileItem? Resolve(string text)
+    {
+        if (!Uri.TryCreate(text, UriKind.Absolute, out var u) || u.Scheme != "tsubasa"
+            || u.Port is < 1 or > 65535 || u.UserInfo.Length == 0 || u.AbsolutePath is not ("" or "/")
+            || u.HostNameType is not (UriHostNameType.Dns or UriHostNameType.IPv4 or UriHostNameType.IPv6)
+            || text.Contains('\\') || Regex.IsMatch(text, "%(?![0-9a-fA-F]{2})"))
+            return null;
+
+        var password = Uri.UnescapeDataString(u.UserInfo);
+        var name = Uri.UnescapeDataString(u.Fragment.TrimStart('#'));
+        if (password.Any(char.IsControl) || name.Any(char.IsControl)) return null;
+        var query = System.Web.HttpUtility.ParseQueryString(u.Query);
+        if (query.AllKeys.Any(k => k is not ("transport" or "obfs"))
+            || (query["transport"] ?? "udp").ToLowerInvariant() != "udp") return null;
+        var obfs = (query["obfs"] ?? "none").ToLowerInvariant();
+        if (obfs is not ("none" or "tls")) return null;
+        return new ProfileItem
+        {
+            ConfigType = EConfigType.Tsubasa, Address = u.IdnHost, Port = u.Port,
+            Password = password, Username = obfs, Remarks = name.Length == 0 ? u.Host : name
+        };
+    }
+
+    public static string ToUri(ProfileItem item)
+    {
+        var host = item.Address.Contains(':') ? $"[{item.Address}]" : item.Address;
+        return $"tsubasa://{Uri.EscapeDataString(item.Password)}@{host}:{item.Port}?transport=udp&obfs={item.Username}#{Uri.EscapeDataString(item.Remarks)}";
     }
 }
