@@ -92,6 +92,40 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
 
         try
         {
+            // A Tsubasa port speaks UDP. Test the real tunnel instead of TCP
+            // dialing the server or sending an unknown protocol to Xray.
+            foreach (var item in lstSelected.Where(x => x.ConfigType == EConfigType.Tsubasa))
+            {
+                ct.ThrowIfCancellationRequested();
+                try
+                {
+                    await CoreManager.Instance.WithTsubasaProxy(item.Profile, async port =>
+                    {
+                        item.Port = port;
+                        if (actionType == ESpeedActionType.UdpTest)
+                        {
+                            await DoUdpTest(item, completedIds, ct);
+                            return;
+                        }
+                        var delay = await DoRealPing(item, completedIds, ct);
+                        if (actionType is ESpeedActionType.Speedtest or ESpeedActionType.Mixedtest)
+                        {
+                            if (delay > 0) await DoSpeedTest(item, completedIds, ct);
+                            else await UpdateFunc(item.IndexId, "", ResUI.SpeedtestingSkip);
+                        }
+                    }, ct);
+                }
+                catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
+                catch (Exception ex)
+                {
+                    Logging.SaveLog(_tag, ex);
+                    ProfileExManager.Instance.SetTestDelay(item.IndexId, -1);
+                    await UpdateFunc(item.IndexId, "-1", "Tsubasa: " + ex.Message);
+                }
+                completedIds.TryAdd(item.IndexId, 0);
+            }
+            lstSelected.RemoveAll(x => x.ConfigType == EConfigType.Tsubasa);
+            if (lstSelected.Count == 0) return;
             switch (actionType)
             {
                 case ESpeedActionType.Tcping:

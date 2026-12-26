@@ -10,47 +10,18 @@ public partial class UpdateService(DownloadService downloadService, Config confi
 
     public async Task CheckUpdateGuiN(bool preRelease, CancellationToken cancellationToken = default)
     {
-        var url = string.Empty;
-        var fileName = string.Empty;
-
-        downloadService.UpdateCompleted += (sender2, args) =>
-        {
-            if (args.Success)
-            {
-                _ = UpdateFunc(false, ResUI.MsgDownloadV2rayCoreSuccessfully);
-                _ = UpdateFunc(true, Utils.UrlEncode(fileName));
-            }
-            else
-            {
-                _ = UpdateFunc(false, args.Msg);
-            }
-        };
-        downloadService.Error += (sender2, args) =>
-        {
-            var ex = args.GetException();
-            var message = ex.Message;
-            if (ex.InnerException != null)
-            {
-                message += " | " + ex.InnerException.Message;
-            }
-            _ = UpdateFunc(false, message);
-        };
-
-        await UpdateFunc(false, string.Format(ResUI.MsgStartUpdating, ECoreType.v2rayN));
         var result = await CheckUpdateAsync(ECoreType.v2rayN, preRelease, cancellationToken);
-        if (result.Success)
-        {
-            await UpdateFunc(false, string.Format(ResUI.MsgParsingSuccessfully, ECoreType.v2rayN));
-            await UpdateFunc(false, result.Msg);
-
-            url = result.Url!;
-            fileName = Utils.GetTempPath(Utils.GetGuid());
-            await downloadService.DownloadFileAsync(new() { FileUrl = url, FilePath = fileName }, cancellationToken);
-        }
-        else
+        if (!result.Success)
         {
             await UpdateFunc(false, result.Msg);
+            return;
         }
+        try
+        {
+            var package = await TsubasaUpdates.DownloadApp(downloadService, result.Version!.ToString(), cancellationToken);
+            await UpdateFunc(true, Utils.UrlEncode(package));
+        }
+        catch (Exception ex) { await UpdateFunc(false, ex.Message); }
     }
 
     public async Task CheckUpdateCore(ECoreType type, bool preRelease, CancellationToken cancellationToken = default)
@@ -118,6 +89,11 @@ public partial class UpdateService(DownloadService downloadService, Config confi
             return new UpdateResult(false, ResUI.MsgNotSupport);
         }
 
+        if (type == ECoreType.Yamabiko)
+        {
+            try { return await TsubasaUpdates.Check(downloadService, false, cancellationToken); }
+            catch (Exception ex) { return new UpdateResult(false, ex.Message); }
+        }
         var checkPreRelease = CoreInfoManager.Instance.GetCheckPreRelease(type, preRelease);
         return await CheckUpdateAsync(type, checkPreRelease, cancellationToken);
     }
