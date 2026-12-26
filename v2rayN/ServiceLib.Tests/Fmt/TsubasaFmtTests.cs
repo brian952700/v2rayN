@@ -27,3 +27,25 @@ public class TsubasaFmtTests
         await FmtHandler.ResolveConfig(link, out _).Should().BeNull();
     }
 }
+
+public class TsubasaUpdateTests
+{
+    [Test]
+    [Arguments("312.26", 2, true)]
+    [Arguments("313.01", 2, true)]
+    [Arguments("312.26", 1, false)]
+    [Arguments("320.01", 2, false)]
+    [Arguments("312.25", 2, false)]
+    [Arguments("312.24", 2, false)]
+    public async Task ProtocolAndRollback(string next, int wire, bool allowed)
+    {
+        var current = ServiceLib.Services.TsubasaUpdates.Parse("yamabiko 312.25 (wire protocol 2; go1.27.5 windows/amd64; fec gfni)");
+        await ServiceLib.Services.TsubasaUpdates.Compatible(current, (Version.Parse(next), wire)).Should().BeEqualTo(allowed);
+    }
+
+    [Test]
+    public async Task UpdateSource()
+    {
+        await ServiceLib.Global.CoreUrls[ServiceLib.Enums.ECoreType.v2rayN].Should().BeEqualTo("brian952700/v2rayN");
+    }
+}
