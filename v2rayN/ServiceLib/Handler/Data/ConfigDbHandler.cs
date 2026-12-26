@@ -63,6 +63,7 @@ public static class ConfigDbHandler
         {
             EConfigType.VMess => await AddVMessServer(item),
             EConfigType.Shadowsocks => await AddShadowsocksServer(item),
+            EConfigType.Tsubasa => await AddServerCommon(item),
             EConfigType.SOCKS => await AddSocksServer(item),
             EConfigType.HTTP => await AddHttpServer(item),
             EConfigType.Trojan => await AddTrojanServer(item),
@@ -1498,6 +1499,7 @@ public static class ConfigDbHandler
             {
                 EConfigType.VMess => await AddVMessServer(profileItem, false),
                 EConfigType.Shadowsocks => await AddShadowsocksServer(profileItem, false),
+                EConfigType.Tsubasa => await AddServerCommon(profileItem, false),
                 EConfigType.SOCKS => await AddSocksServer(profileItem, false),
                 EConfigType.Trojan => await AddTrojanServer(profileItem, false),
                 EConfigType.VLESS => await AddVlessServer(profileItem, false),
@@ -1852,6 +1854,7 @@ public static class ConfigDbHandler
                     EConfigType.VMess => await AddVMessServer(profileItem, false),
                     EConfigType.Shadowsocks => await AddShadowsocksServer(profileItem, false),
                     EConfigType.HTTP => await AddHttpServer(profileItem, false),
+                    EConfigType.Tsubasa => await AddServerCommon(profileItem, false),
                     EConfigType.SOCKS => await AddSocksServer(profileItem, false),
                     EConfigType.Trojan => await AddTrojanServer(profileItem, false),
                     EConfigType.VLESS => await AddVlessServer(profileItem, false),
