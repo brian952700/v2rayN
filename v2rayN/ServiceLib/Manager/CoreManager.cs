@@ -10,9 +10,33 @@ public class CoreManager
     private Config _config;
     private System.Diagnostics.Process? _yamabiko;
     private string? _yamabikoConfig;
+    private (string Id, int Port)? _activeBridge;
+
+    internal async Task WithTsubasaProxy(ProfileItem node, Func<int, Task> test, CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+        if (_activeBridge is { } active && active.Id == node.IndexId && _yamabiko is { HasExited: false })
+        {
+            await test(active.Port);
+            return;
+        }
+        var temporary = new CoreManager();
+        try
+        {
+            var port = Utils.GetFreePort(Random.Shared.Next(32000, 48000));
+            await temporary.StartYamabiko(node, port, ct);
+            await test(port);
+        }
+        finally
+        {
+            temporary.StopYamabiko();
+            if (OperatingSystem.IsWindows()) temporary._processJob?.Dispose();
+        }
+    }
 
     private void StopYamabiko()
     {
+        _activeBridge = null;
         var process = Interlocked.Exchange(ref _yamabiko, null);
         try
         {
@@ -23,11 +47,11 @@ public class CoreManager
         {
             process?.Dispose();
             var path = Interlocked.Exchange(ref _yamabikoConfig, null);
-            if (path != null) File.Delete(path);
+            try { if (path != null) File.Delete(path); } catch (IOException) { }
         }
     }
 
-    private async Task StartYamabiko(ProfileItem node, int port)
+    private async Task StartYamabiko(ProfileItem node, int port, CancellationToken ct = default)
     {
         var exe = Utils.GetBinPath("yamabiko.exe", "yamabiko");
         if (!File.Exists(exe)) throw new FileNotFoundException(exe);
@@ -56,10 +80,33 @@ public class CoreManager
         info.Environment["TSUBASA_PASSWORD"] = node.Password;
         _yamabiko = System.Diagnostics.Process.Start(info) ?? throw new InvalidOperationException("yamabiko");
         AddProcessJob(_yamabiko.Handle);
-        for (var i = 0; i < 100 && !_yamabiko.HasExited; i++)
+        for (var i = 0; i < 200 && !_yamabiko.HasExited; i++)
         {
-            if (System.Net.NetworkInformation.IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpListeners().Any(ep => ep.Port == port && ep.Address.Equals(System.Net.IPAddress.Loopback))) return;
-            await Task.Delay(100);
+            try
+            {
+                if (!System.Net.NetworkInformation.IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpListeners().Any(ep => ep.Port == port && ep.Address.Equals(System.Net.IPAddress.Loopback)))
+                {
+                    await Task.Delay(100, ct);
+                    continue;
+                }
+                using var tcp = new System.Net.Sockets.TcpClient();
+                using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+                timeout.CancelAfter(500);
+                await tcp.ConnectAsync(System.Net.IPAddress.Loopback, port, timeout.Token);
+                var stream = tcp.GetStream();
+                await stream.WriteAsync(new byte[] { 5, 1, 0 }, timeout.Token);
+                var reply = new byte[2];
+                await stream.ReadExactlyAsync(reply, timeout.Token);
+                if (reply[0] == 5 && reply[1] == 0 && !_yamabiko.HasExited)
+                {
+                    _activeBridge = (node.IndexId, port);
+                    return;
+                }
+            }
+            catch (System.Net.Sockets.SocketException) { }
+            catch (IOException) { }
+            catch (OperationCanceledException) when (!ct.IsCancellationRequested) { }
+            await Task.Delay(100, ct);
         }
         throw new InvalidOperationException("yamabiko SOCKS5 startup failed");
     }
@@ -129,16 +176,16 @@ public class CoreManager
         var bridgePort = 0;
         if (node.ConfigType == EConfigType.Tsubasa)
         {
-            if (!OperatingSystem.IsWindows() || mainContext.IsTunEnabled || preContext?.IsTunEnabled == true)
+            if (!OperatingSystem.IsWindows())
             {
-                await UpdateFunc(true, "Tsubasa requires Windows with TUN disabled.");
+                await UpdateFunc(true, "Tsubasa requires Windows.");
                 return;
             }
             bridgePort = Utils.GetFreePort(Random.Shared.Next(32000, 48000));
             var local = new ProfileItem
             {
                 ConfigType = EConfigType.SOCKS, Address = "127.0.0.1", Port = bridgePort,
-                IndexId = node.IndexId, Remarks = node.Remarks, CoreType = node.CoreType
+                IndexId = node.IndexId, Remarks = node.Remarks, CoreType = mainContext.RunCoreType
             };
             var proxies = new Dictionary<string, ProfileItem>(mainContext.AllProxiesMap);
             proxies[node.IndexId] = local;

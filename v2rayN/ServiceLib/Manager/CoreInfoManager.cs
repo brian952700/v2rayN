@@ -66,6 +66,8 @@ public sealed class CoreInfoManager
                 lst.Add(ECoreType.Xray);
                 lst.Add(ECoreType.mihomo);
                 lst.Add(ECoreType.sing_box);
+                if (IsCheckUpdateSupported(ECoreType.Yamabiko))
+                    lst.Add(ECoreType.Yamabiko);
             }
         }
 
@@ -78,6 +80,7 @@ public sealed class CoreInfoManager
         {
             ECoreType.v2rayN => !Utils.IsPackagedInstall()
                 && (!Utils.IsLinux() || !string.IsNullOrEmpty(GetCoreInfo(type)?.GetLinuxDownloadUrl(RuntimeInformation.ProcessArchitecture))),
+            ECoreType.Yamabiko => OperatingSystem.IsWindows() && RuntimeInformation.ProcessArchitecture == Architecture.X64,
             ECoreType.Xray => true,
             ECoreType.mihomo => true,
             ECoreType.sing_box => true,
