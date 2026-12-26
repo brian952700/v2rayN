@@ -323,6 +323,12 @@ public partial class CoreConfigSingboxService
     {
         var directExeSet = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
+        // The UDP transport must not be sent back through its own SOCKS listener.
+        if (OperatingSystem.IsWindows())
+        {
+            var bridge = Utils.GetBinPath("yamabiko.exe", "yamabiko");
+            if (File.Exists(bridge)) directExeSet.Add(Path.GetFullPath(bridge));
+        }
         var allCoreInfo = CoreInfoManager.Instance.GetCoreInfo();
 
         foreach (var coreConfig in allCoreInfo)
