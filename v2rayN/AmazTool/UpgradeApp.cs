@@ -67,6 +67,10 @@ internal class UpgradeApp
                     }
 
                     var fullName = string.Join(splitKey, lst[1..lst.Length]);
+                    if (fullName.Split('/')[0].Equals("guiConfigs", StringComparison.OrdinalIgnoreCase)
+                        || fullName.Split('/')[0].Equals("binConfigs", StringComparison.OrdinalIgnoreCase)
+                        || fullName.Split('/')[0].Equals("guiLogs", StringComparison.OrdinalIgnoreCase))
+                        continue;
                     var entryOutputPath = Utils.GetPath(fullName);
                     if (!Utils.IsPathUnderDirectory(allowedBaseDir, entryOutputPath))
                     {
