@@ -215,7 +215,22 @@ public partial class CheckUpdateViewModel : MyReactiveObject
             }
             else if (item.CoreType.HasValue)
             {
-                await CheckUpdateCore(item, item.IsCheckPreRelease);
+                if (item.CoreType == ECoreType.Yamabiko)
+                {
+                    try
+                    {
+                        using var service = await DownloadService.CreateDownloadServiceWithCheck(EnableUpdateViaProxy);
+                        var result = await TsubasaUpdates.Check(service, true, CancellationToken.None);
+                        await UpdateView(item.CoreType, result.Msg ?? "");
+                        UpdatedPlusPlus(item.CoreType, result.Url ?? "");
+                    }
+                    catch (Exception ex)
+                    {
+                        await UpdateView(item.CoreType, ex.Message);
+                        UpdatedPlusPlus(item.CoreType, "");
+                    }
+                }
+                else await CheckUpdateCore(item, item.IsCheckPreRelease);
             }
         }
 
@@ -291,7 +306,8 @@ public partial class CheckUpdateViewModel : MyReactiveObject
     {
         if (_lstUpdated.Count > 0 && _lstUpdated.Count(x => x.IsFinished == true) == _lstUpdated.Count)
         {
-            await UpdateFinishedSub(false);
+            if (!_lstUpdated.Any(x => x.IsGeoFile || !string.IsNullOrEmpty(x.FileName))) return;
+            await CoreManager.Instance.CoreStop();
             await Task.Delay(2000);
             await UpgradeCore();
 
@@ -370,6 +386,17 @@ public partial class CheckUpdateViewModel : MyReactiveObject
                 continue;
             }
 
+            if (item.CoreType == ECoreType.v2rayN) continue;
+            if (item.CoreType == ECoreType.Yamabiko)
+            {
+                try
+                {
+                    await TsubasaUpdates.Install(fileName);
+                    await UpdateView(item.CoreType, ResUI.MsgUpdateV2rayCoreSuccessfully);
+                }
+                catch (Exception ex) { await UpdateView(item.CoreType, ex.Message); }
+                continue;
+            }
             var coreTypeStr = item.CoreType?.ToString() ?? "";
             var toPath = Utils.GetBinPath("", coreTypeStr);
 
