@@ -8,6 +8,61 @@ public class CoreManager
     private static readonly Lazy<CoreManager> _instance = new(() => new());
     public static CoreManager Instance => _instance.Value;
     private Config _config;
+    private System.Diagnostics.Process? _yamabiko;
+    private string? _yamabikoConfig;
+
+    private void StopYamabiko()
+    {
+        var process = Interlocked.Exchange(ref _yamabiko, null);
+        try
+        {
+            if (process is { HasExited: false }) process.Kill(true);
+        }
+        catch (InvalidOperationException) { }
+        finally
+        {
+            process?.Dispose();
+            var path = Interlocked.Exchange(ref _yamabikoConfig, null);
+            if (path != null) File.Delete(path);
+        }
+    }
+
+    private async Task StartYamabiko(ProfileItem node, int port)
+    {
+        var exe = Utils.GetBinPath("yamabiko.exe", "yamabiko");
+        if (!File.Exists(exe)) throw new FileNotFoundException(exe);
+        var host = node.Address.Contains(':') ? $"[{node.Address}]" : node.Address;
+        if (Uri.CheckHostName(node.Address) == UriHostNameType.Unknown ||
+            node.Username is not ("none" or "tls")) throw new FormatException("Invalid Tsubasa node");
+        _yamabikoConfig = Path.Combine(Path.GetTempPath(), $"v2rayN-{Guid.NewGuid():N}.toml");
+        var config = $"""
+            server = "{host}:{node.Port}"
+            socks-listen = "127.0.0.1:{port}"
+            transport = "udp"
+            [obfs]
+            enabled = {(node.Username == "tls" ? "true" : "false")}
+            prefix = "{node.Username}"
+            [fec]
+            enabled = true
+            [streams]
+            tcp = true
+            """;
+        await File.WriteAllTextAsync(_yamabikoConfig, config);
+        var info = new System.Diagnostics.ProcessStartInfo(exe)
+        {
+            UseShellExecute = false, CreateNoWindow = true,
+            ArgumentList = { "-config", _yamabikoConfig }
+        };
+        info.Environment["TSUBASA_PASSWORD"] = node.Password;
+        _yamabiko = System.Diagnostics.Process.Start(info) ?? throw new InvalidOperationException("yamabiko");
+        AddProcessJob(_yamabiko.Handle);
+        for (var i = 0; i < 100 && !_yamabiko.HasExited; i++)
+        {
+            if (System.Net.NetworkInformation.IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpListeners().Any(ep => ep.Port == port && ep.Address.Equals(System.Net.IPAddress.Loopback))) return;
+            await Task.Delay(100);
+        }
+        throw new InvalidOperationException("yamabiko SOCKS5 startup failed");
+    }
 
     [SupportedOSPlatform("windows")]
     private WindowsJobService? _processJob;
@@ -71,6 +126,24 @@ public class CoreManager
         }
 
         var node = mainContext.Node;
+        var bridgePort = 0;
+        if (node.ConfigType == EConfigType.Tsubasa)
+        {
+            if (!OperatingSystem.IsWindows() || mainContext.IsTunEnabled || preContext?.IsTunEnabled == true)
+            {
+                await UpdateFunc(true, "Tsubasa requires Windows with TUN disabled.");
+                return;
+            }
+            bridgePort = Utils.GetFreePort(Random.Shared.Next(32000, 48000));
+            var local = new ProfileItem
+            {
+                ConfigType = EConfigType.SOCKS, Address = "127.0.0.1", Port = bridgePort,
+                IndexId = node.IndexId, Remarks = node.Remarks, CoreType = node.CoreType
+            };
+            var proxies = new Dictionary<string, ProfileItem>(mainContext.AllProxiesMap);
+            proxies[node.IndexId] = local;
+            mainContext = mainContext with { Node = local, AllProxiesMap = proxies };
+        }
         var fileName = Utils.GetBinConfigPath(Global.CoreConfigFileName);
         var result = await CoreConfigHandler.GenerateClientConfig(mainContext, fileName);
         if (result.Success != true)
@@ -91,8 +164,19 @@ public class CoreManager
             await WindowsUtils.RemoveTunDevice();
         }
 
+        if (bridgePort != 0)
+        {
+            try { await StartYamabiko(node, bridgePort); }
+            catch (Exception ex)
+            {
+                StopYamabiko();
+                await UpdateFunc(true, $"Tsubasa: {ex.Message}");
+                return;
+            }
+        }
         if (!await CoreStart(mainContext))
         {
+            StopYamabiko();
             return;
         }
 
@@ -156,6 +240,7 @@ public class CoreManager
 
     public async Task CoreStop()
     {
+        StopYamabiko();
         try
         {
             if (_linuxSudo)
