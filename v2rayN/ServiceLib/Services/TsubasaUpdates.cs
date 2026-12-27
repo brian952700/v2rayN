@@ -98,10 +98,12 @@ public static class TsubasaUpdates
             best = v;
             selected = r;
         }
-        var status = $"{current.Release} · 协议 {current.Wire}";
+        var status = $"{current.Release.Major}.{current.Release.Minor:D2} · 协议 {current.Wire}";
         if (best == current.Release) return new(false, status + (skipped ? " · 已跳过跨代更新" : " · 未找到新版"));
         if (!stage) return new(true, new SemanticVersion(best.Major, best.Minor, 0));
-        var name = "yamabiko-" + selected.GetProperty("tag_name").GetString()![1..] + "-windows-amd64.zip";
+        // Keep leading zeros from the exact release tag for both the asset and the UI.
+        var releaseText = selected.GetProperty("tag_name").GetString()![1..];
+        var name = $"yamabiko-{releaseText}-windows-amd64.zip";
         var path = Utils.GetTempPath(Utils.GetGuid() + ".zip");
         var candidate = Installed + "." + Guid.NewGuid().ToString("N") + ".exe";
         try
@@ -113,7 +115,7 @@ public static class TsubasaUpdates
             entry.ExtractToFile(candidate);
             var next = await ReadVersion(candidate, ct);
             if (next.Release != best || !Compatible(current, next)) throw new InvalidDataException("线协议或版本不匹配，已保留原内核。");
-            return new UpdateResult(true, $"{status} → {best}") { Url = candidate };
+            return new UpdateResult(true, $"{status} → {releaseText}") { Url = candidate };
         }
         catch { File.Delete(candidate); throw; }
         finally { File.Delete(path); }
