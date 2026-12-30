@@ -2112,4 +2112,32 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   <data name="MsgMuxMinStreamsIgnored" xml:space="preserve">
     <value>MUX uses max_streams mode, min_streams ({0}) will be ignored</value>
   </data>
+  <data name="ShellNodes" xml:space="preserve"><value>Nodes</value></data>
+  <data name="ShellLog" xml:space="preserve"><value>Activity log</value></data>
+  <data name="ShellAdd" xml:space="preserve"><value>Add node</value></data>
+  <data name="ShellImport" xml:space="preserve"><value>Import clipboard</value></data>
+  <data name="ShellFind" xml:space="preserve"><value>Search nodes · Enter to filter</value></data>
+  <data name="ShellNow" xml:space="preserve"><value>Current node</value></data>
+  <data name="ShellTest" xml:space="preserve"><value>Test latency</value></data>
+  <data name="ShellSpeed" xml:space="preserve"><value>Speed test</value></data>
+  <data name="ShellSwitch" xml:space="preserve"><value>Collapse or expand navigation</value></data>
+  <data name="ShellEmpty" xml:space="preserve"><value>No nodes to display</value></data>
+  <data name="ShellEmptyHelp" xml:space="preserve"><value>Clear the filter or import a link with Ctrl+V</value></data>
+  <data name="ShellFailed" xml:space="preserve"><value>Failed</value></data>
+  <data name="ShellRefresh" xml:space="preserve"><value>Test current connection</value></data>
+  <data name="ShellClose" xml:space="preserve"><value>Close</value></data>
+  <data name="ShellShortRouting" xml:space="preserve"><value>Routing</value></data>
+  <data name="ShellGroup" xml:space="preserve"><value>Groups</value></data>
+  <data name="ShellDetails" xml:space="preserve"><value>Details</value></data>
+  <data name="ShellSummary" xml:space="preserve"><value>Summary</value></data>
+  <data name="ShellCount" xml:space="preserve"><value>{0} nodes</value></data>
+  <data name="ShellManual" xml:space="preserve"><value>Add by protocol</value></data>
+  <data name="ShellTidy" xml:space="preserve"><value>Clean up nodes</value></data>
+  <data name="ShellInclude" xml:space="preserve"><value>Include</value></data>
+  <data name="ShellComponent" xml:space="preserve"><value>Component</value></data>
+  <data name="ShellPreview" xml:space="preserve"><value>Pre-release</value></data>
+  <data name="ShellResult" xml:space="preserve"><value>Status</value></data>
+  <data name="ShellSystemTheme" xml:space="preserve"><value>Use system setting</value></data>
+  <data name="ShellLightTheme" xml:space="preserve"><value>Light</value></data>
+  <data name="ShellDarkTheme" xml:space="preserve"><value>Dark</value></data>
 </root>
