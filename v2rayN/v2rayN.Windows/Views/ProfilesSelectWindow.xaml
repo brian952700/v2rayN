@@ -22,10 +22,11 @@
         <conv:DelayColorConverter x:Key="DelayColorConverter" />
     </Window.Resources>
 
-    <DockPanel Margin="{StaticResource Margin8}">
+    <DockPanel Margin="20,14">
+            <TextBlock DockPanel.Dock="Top" FontSize="20" Foreground="{DynamicResource Ink}" FontWeight="SemiBold" Margin="0,0,0,12" Text="{Binding Title, RelativeSource={RelativeSource AncestorType=Window}}" TextTrimming="CharacterEllipsis"/>
         <StackPanel
             Margin="{StaticResource Margin4}"
-            HorizontalAlignment="Center"
+            HorizontalAlignment="Right"
             DockPanel.Dock="Bottom"
             Orientation="Horizontal">
             <Button
@@ -40,7 +41,7 @@
                 Margin="{StaticResource MarginLeftRight8}"
                 Content="{x:Static resx:ResUI.TbCancel}"
                 IsCancel="true"
-                Style="{StaticResource DefButton}" />
+                Style="{StaticResource Action}" />
         </StackPanel>
         <Grid>
             <DockPanel>
@@ -65,9 +66,9 @@
                         Height="30"
                         Margin="{StaticResource MarginLeftRight8}"
                         AutomationProperties.Name="{x:Static resx:ResUI.menuProfileAutofitColumnWidth}"
-                        Style="{StaticResource MaterialDesignFloatingActionMiniLightButton}"
+                        Style="{StaticResource Bare}"
                         ToolTip="{x:Static resx:ResUI.menuProfileAutofitColumnWidth}">
-                        <materialDesign:PackIcon VerticalAlignment="Center" Kind="ArrowSplitVertical" />
+                        <TextBlock Style="{StaticResource Symbol}" VerticalAlignment="Center" Text="&#xE8A4;" />
                     </Button>
                     <TextBox
                         x:Name="txtServerFilter"
@@ -90,7 +91,7 @@
                     CanUserSortColumns="False"
                     EnableRowVirtualization="True"
                     Focusable="True"
-                    GridLinesVisibility="All"
+                    GridLinesVisibility="Horizontal"
                     HeadersVisibility="All"
                     IsReadOnly="True"
                     RowHeaderWidth="40"
@@ -111,9 +112,9 @@
                             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding IsActive}" Value="True">
-                                    <Setter Property="Background" Value="{DynamicResource MaterialDesign.Brush.Primary.Light}" />
-                                    <Setter Property="Foreground" Value="Black" />
-                                    <Setter Property="BorderBrush" Value="{DynamicResource MaterialDesign.Brush.Primary.Light}" />
+                                    <Setter Property="Background" Value="{DynamicResource Selection}" />
+                                    <Setter Property="Foreground" Value="{DynamicResource SelectedInk}" />
+                                    <Setter Property="BorderBrush" Value="{DynamicResource Selection}" />
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>

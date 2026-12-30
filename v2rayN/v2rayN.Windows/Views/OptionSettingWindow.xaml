@@ -24,10 +24,11 @@
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Window.Resources>
-    <DockPanel Margin="{StaticResource Margin8}">
+    <DockPanel Margin="22,16" Background="{DynamicResource Surface}">
+        <TextBlock DockPanel.Dock="Top" Text="{x:Static resx:ResUI.menuSetting}" Foreground="{DynamicResource Ink}" FontSize="22" FontWeight="SemiBold" Margin="0,0,0,12"/>
         <StackPanel
             Margin="{StaticResource Margin4}"
-            HorizontalAlignment="Center"
+            HorizontalAlignment="Right"
             DockPanel.Dock="Bottom"
             Orientation="Horizontal">
             <Button
@@ -42,12 +43,15 @@
                 Margin="{StaticResource MarginLeftRight8}"
                 Content="{x:Static resx:ResUI.TbCancel}"
                 IsCancel="true"
-                Style="{StaticResource DefButton}" />
+                Style="{StaticResource Action}" />
         </StackPanel>
 
-        <TabControl HorizontalContentAlignment="Left">
+        <TabControl Style="{StaticResource SectionTabs}" HorizontalContentAlignment="Stretch" Background="{DynamicResource Surface}" FontSize="{DynamicResource StdFontSize}">
             <TabItem Header="{x:Static resx:ResUI.TbSettingsCore}">
-                <ScrollViewer VerticalScrollBarVisibility="Visible">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <ScrollViewer.Resources>
+                        <Style TargetType="ScrollBar" BasedOn="{StaticResource SlimScroll}"/>
+                    </ScrollViewer.Resources>
                     <Grid Margin="{StaticResource Margin8}">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
@@ -99,7 +103,7 @@
                             Grid.Column="2"
                             Margin="{StaticResource Margin4}"
                             VerticalAlignment="Center"
-                            Style="{StaticResource ToolbarTextBlock}"
+                            Style="{StaticResource ToolbarTextBlock}" Foreground="{DynamicResource Muted}"
                             Text="{x:Static resx:ResUI.TbSettingsSocksPortTip}"
                             TextWrapping="Wrap" />
 
@@ -110,7 +114,8 @@
                             VerticalAlignment="Center"
                             Style="{StaticResource ToolbarTextBlock}"
                             Text="{x:Static resx:ResUI.TbSettingsSecondLocalPortEnabled}" />
-                        <ToggleButton
+                        <ToggleButton AutomationProperties.Name="{x:Static resx:ResUI.TbSettingsSecondLocalPortEnabled}"
+                            Style="{StaticResource NetworkSwitch}"
                             x:Name="togSecondLocalPortEnabled"
                             Grid.Row="2"
                             Grid.Column="1"
@@ -124,7 +129,8 @@
                             VerticalAlignment="Center"
                             Style="{StaticResource ToolbarTextBlock}"
                             Text="{x:Static resx:ResUI.TbSettingsUdpEnabled}" />
-                        <ToggleButton
+                        <ToggleButton AutomationProperties.Name="{x:Static resx:ResUI.TbSettingsUdpEnabled}"
+                            Style="{StaticResource NetworkSwitch}"
                             x:Name="togudpEnabled"
                             Grid.Row="3"
                             Grid.Column="1"
@@ -138,7 +144,8 @@
                             VerticalAlignment="Center"
                             Style="{StaticResource ToolbarTextBlock}"
                             Text="{x:Static resx:ResUI.TbSettingsSniffingEnabled}" />
-                        <ToggleButton
+                        <ToggleButton AutomationProperties.Name="{x:Static resx:ResUI.TbSettingsSniffingEnabled}"
+                            Style="{StaticResource NetworkSwitch}"
                             x:Name="togsniffingEnabled"
                             Grid.Row="4"
                             Grid.Column="1"
@@ -160,7 +167,12 @@
                             Margin="{StaticResource Margin4}"
                             HorizontalAlignment="Left"
                             FontSize="{DynamicResource StdFontSize}"
-                            Style="{StaticResource MaterialDesignFilterChipPrimaryListBox}" />
+                            SelectionMode="Multiple" Background="Transparent" BorderThickness="0"
+                            ItemContainerStyle="{StaticResource GroupItem}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                            <ListBox.ItemsPanel>
+                                <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                            </ListBox.ItemsPanel>
+                        </ListBox>
 
                         <TextBlock
                             Grid.Row="6"
@@ -169,7 +181,8 @@
                             VerticalAlignment="Center"
                             Style="{StaticResource ToolbarTextBlock}"
                             Text="{x:Static resx:ResUI.TbSettingsRouteOnly}" />
-                        <ToggleButton
+                        <ToggleButton AutomationProperties.Name="{x:Static resx:ResUI.TbSettingsRouteOnly}"
+                            Style="{StaticResource NetworkSwitch}"
                             x:Name="togrouteOnly"
                             Grid.Row="6"
                             Grid.Column="1"
@@ -183,7 +196,8 @@
                             VerticalAlignment="Center"
                             Style="{StaticResource ToolbarTextBlock}"
                             Text="{x:Static resx:ResUI.TbSettingsAllowLAN}" />
-                        <ToggleButton
+                        <ToggleButton AutomationProperties.Name="{x:Static resx:ResUI.TbSettingsAllowLAN}"
+                            Style="{StaticResource NetworkSwitch}"
                             x:Name="togAllowLANConn"
                             Grid.Row="7"
                             Grid.Column="1"
@@ -197,7 +211,8 @@
                             VerticalAlignment="Center"
                             Style="{StaticResource ToolbarTextBlock}"
                             Text="{x:Static resx:ResUI.TbSettingsNewPort4LAN}" />
-                        <ToggleButton
+                        <ToggleButton AutomationProperties.Name="{x:Static resx:ResUI.TbSettingsNewPort4LAN}"
+                            Style="{StaticResource NetworkSwitch}"
                             x:Name="togNewPort4LAN"
                             Grid.Row="8"
                             Grid.Column="1"
@@ -241,7 +256,8 @@
                             VerticalAlignment="Center"
                             Style="{StaticResource ToolbarTextBlock}"
                             Text="{x:Static resx:ResUI.TbSettingsLogEnabledToFile}" />
-                        <ToggleButton
+                        <ToggleButton AutomationProperties.Name="{x:Static resx:ResUI.TbSettingsLogEnabledToFile}"
+                            Style="{StaticResource NetworkSwitch}"
                             x:Name="toglogEnabled"
                             Grid.Row="12"
                             Grid.Column="1"
@@ -309,7 +325,8 @@
                             VerticalAlignment="Center"
                             Style="{StaticResource ToolbarTextBlock}"
                             Text="{x:Static resx:ResUI.TbSettingsEnableCacheFile4Sbox}" />
-                        <ToggleButton
+                        <ToggleButton AutomationProperties.Name="{x:Static resx:ResUI.TbSettingsEnableCacheFile4Sbox}"
+                            Style="{StaticResource NetworkSwitch}"
                             x:Name="togenableCacheFile4Sbox"
                             Grid.Row="17"
                             Grid.Column="1"
@@ -350,7 +367,8 @@
                             VerticalAlignment="Center"
                             Style="{StaticResource ToolbarTextBlock}"
                             Text="{x:Static resx:ResUI.TbSettingsEnableFragment}" />
-                        <ToggleButton
+                        <ToggleButton AutomationProperties.Name="{x:Static resx:ResUI.TbSettingsEnableFragment}"
+                            Style="{StaticResource NetworkSwitch}"
                             x:Name="togenableFragment"
                             Grid.Row="19"
                             Grid.Column="1"
@@ -458,7 +476,8 @@
                             VerticalAlignment="Center"
                             Style="{StaticResource ToolbarTextBlock}"
                             Text="{x:Static resx:ResUI.TbEnableFinalFragment}" />
-                        <ToggleButton
+                        <ToggleButton AutomationProperties.Name="{x:Static resx:ResUI.TbEnableFinalFragment}"
+                            Style="{StaticResource NetworkSwitch}"
                             x:Name="togenableFinalFragment"
                             Grid.Row="20"
                             Grid.Column="1"
@@ -469,7 +488,7 @@
                             Grid.Column="2"
                             Margin="{StaticResource Margin8}"
                             VerticalAlignment="Center"
-                            Style="{StaticResource ToolbarTextBlock}"
+                            Style="{StaticResource ToolbarTextBlock}" Foreground="{DynamicResource Muted}"
                             Text="{x:Static resx:ResUI.TbEnableFinalFragmentTip}"
                             TextWrapping="Wrap" />
 
@@ -493,7 +512,7 @@
                             Grid.Column="2"
                             Margin="{StaticResource Margin8}"
                             VerticalAlignment="Center"
-                            Style="{StaticResource ToolbarTextBlock}"
+                            Style="{StaticResource ToolbarTextBlock}" Foreground="{DynamicResource Muted}"
                             Text="{x:Static resx:ResUI.TbSettingsBindInterfaceTip}"
                             TextWrapping="Wrap" />
 
@@ -517,7 +536,7 @@
                             Grid.Column="2"
                             Margin="{StaticResource Margin8}"
                             VerticalAlignment="Center"
-                            Style="{StaticResource ToolbarTextBlock}"
+                            Style="{StaticResource ToolbarTextBlock}" Foreground="{DynamicResource Muted}"
                             Text="{x:Static resx:ResUI.TbSettingsSendThroughTip}"
                             TextWrapping="Wrap" />
                     </Grid>
@@ -525,7 +544,10 @@
             </TabItem>
 
             <TabItem Header="{x:Static resx:ResUI.TbSettingsN}">
-                <ScrollViewer VerticalScrollBarVisibility="Visible">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <ScrollViewer.Resources>
+                        <Style TargetType="ScrollBar" BasedOn="{StaticResource SlimScroll}"/>
+                    </ScrollViewer.Resources>
                     <Grid Grid.Row="2" Margin="{StaticResource Margin8}">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
@@ -561,7 +583,8 @@
                             VerticalAlignment="Center"
                             Style="{StaticResource ToolbarTextBlock}"
                             Text="{x:Static resx:ResUI.TbSettingsStartBoot}" />
-                        <ToggleButton
+                        <ToggleButton AutomationProperties.Name="{x:Static resx:ResUI.TbSettingsStartBoot}"
+                            Style="{StaticResource NetworkSwitch}"
                             x:Name="togAutoRun"
                             Grid.Row="1"
                             Grid.Column="1"
@@ -572,7 +595,7 @@
                             Grid.Column="2"
                             Margin="{StaticResource Margin4}"
                             VerticalAlignment="Center"
-                            Style="{StaticResource ToolbarTextBlock}"
+                            Style="{StaticResource ToolbarTextBlock}" Foreground="{DynamicResource Muted}"
                             Text="{x:Static resx:ResUI.TbSettingsStartBootTip}"
                             TextWrapping="Wrap" />
 
@@ -583,7 +606,8 @@
                             VerticalAlignment="Center"
                             Style="{StaticResource ToolbarTextBlock}"
                             Text="{x:Static resx:ResUI.TbSettingsStatistics}" />
-                        <ToggleButton
+                        <ToggleButton AutomationProperties.Name="{x:Static resx:ResUI.TbSettingsStatistics}"
+                            Style="{StaticResource NetworkSwitch}"
                             x:Name="togEnableStatistics"
                             Grid.Row="2"
                             Grid.Column="1"
@@ -597,7 +621,8 @@
                             VerticalAlignment="Center"
                             Style="{StaticResource ToolbarTextBlock}"
                             Text="{x:Static resx:ResUI.TbSettingsDisplayRealTimeSpeed}" />
-                        <ToggleButton
+                        <ToggleButton AutomationProperties.Name="{x:Static resx:ResUI.TbSettingsDisplayRealTimeSpeed}"
+                            Style="{StaticResource NetworkSwitch}"
                             x:Name="togDisplayRealTimeSpeed"
                             Grid.Row="3"
                             Grid.Column="1"
@@ -611,7 +636,8 @@
                             VerticalAlignment="Center"
                             Style="{StaticResource ToolbarTextBlock}"
                             Text="{x:Static resx:ResUI.TbSettingsKeepOlderDedupl}" />
-                        <ToggleButton
+                        <ToggleButton AutomationProperties.Name="{x:Static resx:ResUI.TbSettingsKeepOlderDedupl}"
+                            Style="{StaticResource NetworkSwitch}"
                             x:Name="togKeepOlderDedupl"
                             Grid.Row="4"
                             Grid.Column="1"
@@ -625,7 +651,8 @@
                             VerticalAlignment="Center"
                             Style="{StaticResource ToolbarTextBlock}"
                             Text="{x:Static resx:ResUI.TbSettingsEnableAutoAdjustMainLvColWidth}" />
-                        <ToggleButton
+                        <ToggleButton AutomationProperties.Name="{x:Static resx:ResUI.TbSettingsEnableAutoAdjustMainLvColWidth}"
+                            Style="{StaticResource NetworkSwitch}"
                             x:Name="togEnableAutoAdjustMainLvColWidth"
                             Grid.Row="5"
                             Grid.Column="1"
@@ -639,7 +666,8 @@
                             VerticalAlignment="Center"
                             Style="{StaticResource ToolbarTextBlock}"
                             Text="{x:Static resx:ResUI.TbSettingsAutoHideStartup}" />
-                        <ToggleButton
+                        <ToggleButton AutomationProperties.Name="{x:Static resx:ResUI.TbSettingsAutoHideStartup}"
+                            Style="{StaticResource NetworkSwitch}"
                             x:Name="togAutoHideStartup"
                             Grid.Row="6"
                             Grid.Column="1"
@@ -653,7 +681,8 @@
                             VerticalAlignment="Center"
                             Style="{StaticResource ToolbarTextBlock}"
                             Text="{x:Static resx:ResUI.TbSettingsEnableDragDropSort}" />
-                        <ToggleButton
+                        <ToggleButton AutomationProperties.Name="{x:Static resx:ResUI.TbSettingsEnableDragDropSort}"
+                            Style="{StaticResource NetworkSwitch}"
                             x:Name="togEnableDragDropSort"
                             Grid.Row="7"
                             Grid.Column="1"
@@ -667,7 +696,8 @@
                             VerticalAlignment="Center"
                             Style="{StaticResource ToolbarTextBlock}"
                             Text="{x:Static resx:ResUI.TbSettingsDoubleClick2Activate}" />
-                        <ToggleButton
+                        <ToggleButton AutomationProperties.Name="{x:Static resx:ResUI.TbSettingsDoubleClick2Activate}"
+                            Style="{StaticResource NetworkSwitch}"
                             x:Name="togDoubleClick2Activate"
                             Grid.Row="8"
                             Grid.Column="1"
@@ -681,7 +711,8 @@
                             VerticalAlignment="Center"
                             Style="{StaticResource ToolbarTextBlock}"
                             Text="{x:Static resx:ResUI.TbSettingsEnableHWA}" />
-                        <ToggleButton
+                        <ToggleButton AutomationProperties.Name="{x:Static resx:ResUI.TbSettingsEnableHWA}"
+                            Style="{StaticResource NetworkSwitch}"
                             x:Name="togEnableHWA"
                             Grid.Row="9"
                             Grid.Column="1"
@@ -702,13 +733,13 @@
                             Width="300"
                             Margin="{StaticResource Margin8}"
                             MaxDropDownHeight="1000"
-                            Style="{StaticResource DefComboBox}" />
+                            Style="{StaticResource Choice}" />
                         <TextBlock
                             Grid.Row="10"
                             Grid.Column="2"
                             Margin="{StaticResource Margin4}"
                             VerticalAlignment="Center"
-                            Style="{StaticResource ToolbarTextBlock}"
+                            Style="{StaticResource ToolbarTextBlock}" Foreground="{DynamicResource Muted}"
                             Text="{x:Static resx:ResUI.TbRootCertificateProviderTip}"
                             TextWrapping="Wrap" />
 
@@ -726,13 +757,13 @@
                             Width="300"
                             Margin="{StaticResource Margin8}"
                             MaxDropDownHeight="1000"
-                            Style="{StaticResource DefComboBox}" />
+                            Style="{StaticResource Choice}" />
                         <TextBlock
                             Grid.Row="12"
                             Grid.Column="2"
                             Margin="{StaticResource Margin4}"
                             VerticalAlignment="Center"
-                            Style="{StaticResource ToolbarTextBlock}"
+                            Style="{StaticResource ToolbarTextBlock}" Foreground="{DynamicResource Muted}"
                             Text="{x:Static resx:ResUI.TbSettingsCurrentFontFamilyTip}"
                             TextWrapping="Wrap" />
 
@@ -766,7 +797,7 @@
                             Grid.Column="1"
                             Width="200"
                             Margin="{StaticResource Margin8}"
-                            Style="{StaticResource DefComboBox}" />
+                            Style="{StaticResource Choice}" />
 
                         <TextBlock
                             Grid.Row="15"
@@ -804,7 +835,7 @@
                             Grid.Column="2"
                             Margin="{StaticResource Margin4}"
                             VerticalAlignment="Center"
-                            Style="{StaticResource ToolbarTextBlock}"
+                            Style="{StaticResource ToolbarTextBlock}" Foreground="{DynamicResource Muted}"
                             Text="{x:Static resx:ResUI.TbSettingsChinaUserTip}"
                             TextWrapping="Wrap" />
 
@@ -828,7 +859,7 @@
                             Grid.Column="2"
                             Margin="{StaticResource Margin4}"
                             VerticalAlignment="Center"
-                            Style="{StaticResource ToolbarTextBlock}"
+                            Style="{StaticResource ToolbarTextBlock}" Foreground="{DynamicResource Muted}"
                             Text="{x:Static resx:ResUI.TbSettingsChinaUserTip}"
                             TextWrapping="Wrap" />
 
@@ -852,7 +883,7 @@
                             Grid.Column="2"
                             Margin="{StaticResource Margin4}"
                             VerticalAlignment="Center"
-                            Style="{StaticResource ToolbarTextBlock}"
+                            Style="{StaticResource ToolbarTextBlock}" Foreground="{DynamicResource Muted}"
                             Text="{x:Static resx:ResUI.TbSettingsChinaUserTip}"
                             TextWrapping="Wrap" />
                     </Grid>
@@ -860,7 +891,10 @@
             </TabItem>
 
             <TabItem Header="{x:Static resx:ResUI.TbSpeedtestSettings}">
-                <ScrollViewer VerticalScrollBarVisibility="Visible">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <ScrollViewer.Resources>
+                        <Style TargetType="ScrollBar" BasedOn="{StaticResource SlimScroll}"/>
+                    </ScrollViewer.Resources>
                     <Grid Grid.Row="2" Margin="{StaticResource Margin8}">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
@@ -890,7 +924,7 @@
                             Grid.Column="1"
                             Width="200"
                             Margin="{StaticResource Margin8}"
-                            Style="{StaticResource DefComboBox}" />
+                            Style="{StaticResource Choice}" />
 
                         <TextBlock
                             Grid.Row="2"
@@ -905,7 +939,7 @@
                             Grid.Column="1"
                             Width="200"
                             Margin="{StaticResource Margin8}"
-                            Style="{StaticResource DefComboBox}" />
+                            Style="{StaticResource Choice}" />
 
                         <TextBlock
                             Grid.Row="3"
@@ -975,7 +1009,7 @@
             </TabItem>
 
             <TabItem Header="{x:Static resx:ResUI.TbSettingsSystemproxy}">
-                <DockPanel Margin="{StaticResource Margin8}">
+                <DockPanel Margin="8">
                     <StackPanel DockPanel.Dock="Bottom" Orientation="Vertical">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock
@@ -983,7 +1017,8 @@
                                 VerticalAlignment="Center"
                                 Style="{StaticResource ToolbarTextBlock}"
                                 Text="{x:Static resx:ResUI.TbSettingsNotProxyLocalAddress}" />
-                            <ToggleButton
+                            <ToggleButton AutomationProperties.Name="{x:Static resx:ResUI.TbSettingsNotProxyLocalAddress}"
+                                Style="{StaticResource NetworkSwitch}"
                                 x:Name="tognotProxyLocalAddress"
                                 Margin="{StaticResource Margin8}"
                                 HorizontalAlignment="Left" />
@@ -1046,7 +1081,10 @@
             </TabItem>
 
             <TabItem Header="{x:Static resx:ResUI.TbSettingsTunMode}">
-                <ScrollViewer VerticalScrollBarVisibility="Visible">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <ScrollViewer.Resources>
+                        <Style TargetType="ScrollBar" BasedOn="{StaticResource SlimScroll}"/>
+                    </ScrollViewer.Resources>
                     <Grid Margin="{StaticResource Margin8}" DockPanel.Dock="Top">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
@@ -1078,7 +1116,7 @@
                             <Run Text="{x:Static resx:ResUI.TbSettingsRouteOnly}" />
                             <Run Text="(Xray)" />
                         </TextBlock>
-                        <ToggleButton
+                        <ToggleButton Style="{StaticResource NetworkSwitch}"
                             x:Name="togXrayRouteOnly"
                             Grid.Row="1"
                             Grid.Column="1"
@@ -1092,7 +1130,8 @@
                             VerticalAlignment="Center"
                             Style="{StaticResource ToolbarTextBlock}"
                             Text="{x:Static resx:ResUI.TbSettingsTunAutoRoute}" />
-                        <ToggleButton
+                        <ToggleButton AutomationProperties.Name="{x:Static resx:ResUI.TbSettingsTunAutoRoute}"
+                            Style="{StaticResource NetworkSwitch}"
                             x:Name="togAutoRoute"
                             Grid.Row="2"
                             Grid.Column="1"
@@ -1106,7 +1145,8 @@
                             VerticalAlignment="Center"
                             Style="{StaticResource ToolbarTextBlock}"
                             Text="{x:Static resx:ResUI.TbSettingsTunStrictRoute}" />
-                        <ToggleButton
+                        <ToggleButton AutomationProperties.Name="{x:Static resx:ResUI.TbSettingsTunStrictRoute}"
+                            Style="{StaticResource NetworkSwitch}"
                             x:Name="togStrictRoute"
                             Grid.Row="3"
                             Grid.Column="1"
@@ -1127,7 +1167,7 @@
                             Width="200"
                             Margin="{StaticResource Margin8}"
                             HorizontalAlignment="Left"
-                            Style="{StaticResource DefComboBox}" />
+                            Style="{StaticResource Choice}" />
 
                         <TextBlock
                             Grid.Row="5"
@@ -1160,7 +1200,7 @@
                             Width="200"
                             Margin="{StaticResource Margin8}"
                             HorizontalAlignment="Left"
-                            Style="{StaticResource DefComboBox}" />
+                            Style="{StaticResource Choice}" />
 
                         <TextBlock
                             Grid.Row="7"
@@ -1169,7 +1209,8 @@
                             VerticalAlignment="Center"
                             Style="{StaticResource ToolbarTextBlock}"
                             Text="{x:Static resx:ResUI.TbSettingsEnableIPv6Address}" />
-                        <ToggleButton
+                        <ToggleButton AutomationProperties.Name="{x:Static resx:ResUI.TbSettingsEnableIPv6Address}"
+                            Style="{StaticResource NetworkSwitch}"
                             x:Name="togEnableIPv6Address"
                             Grid.Row="7"
                             Grid.Column="1"
@@ -1183,7 +1224,8 @@
                             VerticalAlignment="Center"
                             Style="{StaticResource ToolbarTextBlock}"
                             Text="{x:Static resx:ResUI.TbLegacyProtect}" />
-                        <ToggleButton
+                        <ToggleButton AutomationProperties.Name="{x:Static resx:ResUI.TbLegacyProtect}"
+                            Style="{StaticResource NetworkSwitch}"
                             x:Name="togEnableLegacyProtect"
                             Grid.Row="8"
                             Grid.Column="1"
@@ -1194,7 +1236,7 @@
                             Grid.Column="2"
                             Margin="{StaticResource Margin4}"
                             VerticalAlignment="Center"
-                            Style="{StaticResource ToolbarTextBlock}"
+                            Style="{StaticResource ToolbarTextBlock}" Foreground="{DynamicResource Muted}"
                             Text="{x:Static resx:ResUI.TbLegacyProtectTip}"
                             TextWrapping="Wrap" />
 
@@ -1223,7 +1265,7 @@
                             Grid.Column="2"
                             Margin="{StaticResource Margin4}"
                             VerticalAlignment="Center"
-                            Style="{StaticResource ToolbarTextBlock}"
+                            Style="{StaticResource ToolbarTextBlock}" Foreground="{DynamicResource Muted}"
                             Text="{x:Static resx:ResUI.TbRouteExcludeAddressTip}"
                             TextWrapping="Wrap" />
 
@@ -1241,7 +1283,7 @@
                             Width="200"
                             Margin="{StaticResource Margin8}"
                             HorizontalAlignment="Left"
-                            Style="{StaticResource DefComboBox}" />
+                            Style="{StaticResource Choice}" />
 
                         <TextBlock
                             Grid.Row="11"
@@ -1257,7 +1299,7 @@
                             Width="200"
                             Margin="{StaticResource Margin8}"
                             HorizontalAlignment="Left"
-                            Style="{StaticResource DefComboBox}" />
+                            Style="{StaticResource Choice}" />
 
                         <TextBlock
                             Grid.Row="12"
@@ -1273,7 +1315,7 @@
                             Width="200"
                             Margin="{StaticResource Margin8}"
                             HorizontalAlignment="Left"
-                            Style="{StaticResource DefComboBox}" />
+                            Style="{StaticResource Choice}" />
                     </Grid>
                 </ScrollViewer>
             </TabItem>
@@ -1309,7 +1351,7 @@
                         Grid.Column="1"
                         Width="200"
                         Margin="{StaticResource Margin8}"
-                        Style="{StaticResource DefComboBox}" />
+                        Style="{StaticResource Choice}" />
 
                     <TextBlock
                         Grid.Row="2"
@@ -1324,7 +1366,7 @@
                         Grid.Column="1"
                         Width="200"
                         Margin="{StaticResource Margin8}"
-                        Style="{StaticResource DefComboBox}" />
+                        Style="{StaticResource Choice}" />
 
                     <TextBlock
                         Grid.Row="3"
@@ -1339,7 +1381,7 @@
                         Grid.Column="1"
                         Width="200"
                         Margin="{StaticResource Margin8}"
-                        Style="{StaticResource DefComboBox}" />
+                        Style="{StaticResource Choice}" />
 
                     <TextBlock
                         Grid.Row="4"
@@ -1354,7 +1396,7 @@
                         Grid.Column="1"
                         Width="200"
                         Margin="{StaticResource Margin8}"
-                        Style="{StaticResource DefComboBox}" />
+                        Style="{StaticResource Choice}" />
 
                     <TextBlock
                         Grid.Row="5"
@@ -1369,7 +1411,7 @@
                         Grid.Column="1"
                         Width="200"
                         Margin="{StaticResource Margin8}"
-                        Style="{StaticResource DefComboBox}" />
+                        Style="{StaticResource Choice}" />
 
                     <TextBlock
                         Grid.Row="6"
@@ -1384,7 +1426,7 @@
                         Grid.Column="1"
                         Width="200"
                         Margin="{StaticResource Margin8}"
-                        Style="{StaticResource DefComboBox}" />
+                        Style="{StaticResource Choice}" />
 
                     <TextBlock
                         Grid.Row="7"
@@ -1399,7 +1441,7 @@
                         Grid.Column="1"
                         Width="200"
                         Margin="{StaticResource Margin8}"
-                        Style="{StaticResource DefComboBox}" />
+                        Style="{StaticResource Choice}" />
 
                     <TextBlock
                         Grid.Row="8"
@@ -1414,7 +1456,7 @@
                         Grid.Column="1"
                         Width="200"
                         Margin="{StaticResource Margin8}"
-                        Style="{StaticResource DefComboBox}" />
+                        Style="{StaticResource Choice}" />
 
                     <TextBlock
                         Grid.Row="9"
@@ -1429,7 +1471,7 @@
                         Grid.Column="1"
                         Width="200"
                         Margin="{StaticResource Margin8}"
-                        Style="{StaticResource DefComboBox}" />
+                        Style="{StaticResource Choice}" />
                 </Grid>
             </TabItem>
         </TabControl>

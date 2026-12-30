@@ -23,58 +23,59 @@
         CloseOnClickAway="True"
         Identifier="SubDialog"
         Style="{StaticResource MaterialDesignEmbeddedDialogHost}">
-        <DockPanel>
-            <ToolBarTray DockPanel.Dock="Top">
+        <DockPanel Margin="20,14">
+            <TextBlock DockPanel.Dock="Top" FontSize="20" Foreground="{DynamicResource Ink}" FontWeight="SemiBold" Margin="0,0,0,12" Text="{Binding Title, RelativeSource={RelativeSource AncestorType=Window}}" TextTrimming="CharacterEllipsis"/>
+            <ToolBarTray DockPanel.Dock="Top" IsLocked="True" Margin="0,0,0,10" Background="{DynamicResource Subtle}">
                 <ToolBar
                     HorizontalAlignment="Center"
                     VerticalAlignment="Center"
                     ClipToBounds="True"
-                    Style="{StaticResource MaterialDesignToolBar}">
-                    <Button x:Name="menuSubAdd">
+                    Background="{DynamicResource Subtle}" Style="{StaticResource MaterialDesignToolBar}">
+                    <Button Style="{StaticResource ToolAction}" x:Name="menuSubAdd">
                         <StackPanel Orientation="Horizontal">
-                            <materialDesign:PackIcon
+                            <TextBlock Style="{StaticResource Symbol}"
                                 Margin="{StaticResource MarginRight8}"
                                 VerticalAlignment="Center"
-                                Kind="Plus" />
+                                Text="&#xE710;" />
                             <TextBlock Style="{StaticResource ToolbarTextBlock}" Text="{x:Static resx:ResUI.menuSubAdd}" />
                         </StackPanel>
                     </Button>
                     <Separator />
-                    <Button x:Name="menuSubDelete">
+                    <Button Style="{StaticResource ToolAction}" x:Name="menuSubDelete">
                         <StackPanel Orientation="Horizontal">
-                            <materialDesign:PackIcon
+                            <TextBlock Style="{StaticResource Symbol}"
                                 Margin="{StaticResource MarginRight8}"
                                 VerticalAlignment="Center"
-                                Kind="Delete" />
+                                Text="&#xE74D;" />
                             <TextBlock Style="{StaticResource ToolbarTextBlock}" Text="{x:Static resx:ResUI.menuSubDelete}" />
                         </StackPanel>
                     </Button>
                     <Separator />
-                    <Button x:Name="menuSubEdit">
+                    <Button Style="{StaticResource ToolAction}" x:Name="menuSubEdit">
                         <StackPanel Orientation="Horizontal">
-                            <materialDesign:PackIcon
+                            <TextBlock Style="{StaticResource Symbol}"
                                 Margin="{StaticResource MarginRight8}"
                                 VerticalAlignment="Center"
-                                Kind="Edit" />
+                                Text="&#xE70F;" />
                             <TextBlock Style="{StaticResource ToolbarTextBlock}" Text="{x:Static resx:ResUI.menuSubEdit}" />
                         </StackPanel>
                     </Button>
                     <Separator />
-                    <Button x:Name="menuSubShare">
+                    <Button Style="{StaticResource ToolAction}" x:Name="menuSubShare">
                         <StackPanel Orientation="Horizontal">
-                            <materialDesign:PackIcon
+                            <TextBlock Style="{StaticResource Symbol}"
                                 Margin="{StaticResource MarginRight8}"
                                 VerticalAlignment="Center"
-                                Kind="QrcodePlus" />
+                                Text="&#xE72D;" />
                             <TextBlock Style="{StaticResource ToolbarTextBlock}" Text="{x:Static resx:ResUI.menuSubShare}" />
                         </StackPanel>
                     </Button>
-                    <Button x:Name="menuClose" IsCancel="True">
+                    <Button Style="{StaticResource ToolAction}" x:Name="menuClose" IsCancel="True">
                         <StackPanel Orientation="Horizontal">
-                            <materialDesign:PackIcon
+                            <TextBlock Style="{StaticResource Symbol}"
                                 Margin="{StaticResource MarginRight8}"
                                 VerticalAlignment="Center"
-                                Kind="Close" />
+                                Text="&#xE711;" />
                             <TextBlock Style="{StaticResource ToolbarTextBlock}" Text="{x:Static resx:ResUI.menuClose}" />
                         </StackPanel>
                     </Button>
@@ -89,28 +90,24 @@
                 CanUserResizeRows="False"
                 CanUserSortColumns="False"
                 EnableRowVirtualization="True"
-                GridLinesVisibility="All"
+                GridLinesVisibility="Horizontal"
                 HeadersVisibility="Column"
                 IsReadOnly="True"
-                Style="{StaticResource DefDataGrid}">
+                ColumnHeaderStyle="{StaticResource AuxiliaryHeader}" Style="{StaticResource DefDataGrid}">
                 <DataGrid.ContextMenu>
                     <ContextMenu Style="{StaticResource DefContextMenu}">
                         <MenuItem
                             x:Name="menuSubAdd2"
-                            Height="{StaticResource MenuItemHeight}"
-                            Header="{x:Static resx:ResUI.menuSubAdd}" />
+                            Icon="&#xE710;" Header="{x:Static resx:ResUI.menuSubAdd}" />
                         <MenuItem
                             x:Name="menuSubDelete2"
-                            Height="{StaticResource MenuItemHeight}"
-                            Header="{x:Static resx:ResUI.menuSubDelete}" />
+                            Icon="&#xE74D;" Header="{x:Static resx:ResUI.menuSubDelete}" />
                         <MenuItem
                             x:Name="menuSubEdit2"
-                            Height="{StaticResource MenuItemHeight}"
-                            Header="{x:Static resx:ResUI.menuSubEdit}" />
+                            Icon="&#xE70F;" Header="{x:Static resx:ResUI.menuSubEdit}" />
                         <MenuItem
                             x:Name="menuSubShare2"
-                            Height="{StaticResource MenuItemHeight}"
-                            Header="{x:Static resx:ResUI.menuSubShare}" />
+                            Icon="&#xE72D;" Header="{x:Static resx:ResUI.menuSubShare}" />
                     </ContextMenu>
                 </DataGrid.ContextMenu>
                 <DataGrid.Columns>
@@ -127,7 +124,7 @@
                         Binding="{Binding Enabled}"
                         Header="{x:Static resx:ResUI.LvEnabled}" />
                     <DataGridTextColumn
-                        Width="150"
+                        Width="180"
                         Binding="{Binding AutoUpdateInterval}"
                         Header="{x:Static resx:ResUI.LvAutoUpdateInterval}" />
                     <DataGridTextColumn
