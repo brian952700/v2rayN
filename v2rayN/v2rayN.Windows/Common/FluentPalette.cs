@@ -67,6 +67,8 @@ internal static class FluentPalette
         Set("Accent", strong.ToString(), bright.ToString(), ink);
         Set("AccentFill", strong.ToString(), bright.ToString(), SystemColors.HighlightColor);
         Set("OnAccent", "#FFFFFF", "#101827", SystemColors.HighlightTextColor);
+        Set("ImportFill", strong.ToString(), strong.ToString(), SystemColors.HighlightColor);
+        Set("ImportInk", "#FFFFFF", "#FFFFFF", SystemColors.HighlightTextColor);
         Set("Selection", Mix(Colors.White, seed,.12).ToString(), tint.ToString(), SystemColors.HighlightColor);
         Set("SelectedInk", strong.ToString(), bright.ToString(), SystemColors.HighlightTextColor);
         Set("SelectedText", "#142942","#FFFFFF",SystemColors.HighlightTextColor);

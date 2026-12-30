@@ -9,6 +9,19 @@ public static class ShellText
     public static string Log => ResUI.ResourceManager.GetString("ShellLog", ResUI.Culture) ?? "Activity log";
     public static string Add => ResUI.ResourceManager.GetString("ShellAdd", ResUI.Culture) ?? "Add node";
     public static string Import => ResUI.ResourceManager.GetString("ShellImport", ResUI.Culture) ?? "Import clipboard";
+    private static string Locale => (ResUI.Culture ?? CultureInfo.CurrentUICulture).Name;
+    private static bool Simplified => Locale is "zh-Hans" or "zh-CN" or "zh-SG";
+    private static string? Label(string zh, string en) =>
+        Simplified ? zh : Locale.StartsWith("en", StringComparison.OrdinalIgnoreCase) ? en : null;
+
+    public static string Scan => Label("扫码导入", "Scan QR") ?? R3Text.Pick("掃碼匯入", "Scan QR");
+    // Keep the full localized command outside the languages with separate mode labels.
+    public static string UpdateAll => Label("更新全部订阅", "Update all") ?? ResUI.menuSubUpdate;
+    public static string UpdateAllProxy => Label("更新全部订阅", "Update all") ?? ResUI.menuSubUpdateViaProxy;
+    public static string UpdateCurrent => Label("更新当前订阅", "Update current") ?? ResUI.menuSubGroupUpdate;
+    public static string UpdateCurrentProxy => Label("更新当前订阅", "Update current") ?? ResUI.menuSubGroupUpdateViaProxy;
+    public static string? DirectLabel => Label("直连", "Direct");
+    public static string? ProxyLabel => Label("代理", "Proxy");
     public static string Find => ResUI.ResourceManager.GetString("ShellFind", ResUI.Culture) ?? "Search nodes";
     public static string Now => ResUI.ResourceManager.GetString("ShellNow", ResUI.Culture) ?? "Current node";
     public static string Test => ResUI.ResourceManager.GetString("ShellTest", ResUI.Culture) ?? "Test latency";
@@ -46,4 +59,14 @@ public static class ShellText
     public static string ClearBin => R3Text.Pick("清空回收站", "Empty bin");
     public static string Check => R3Text.Pick("重新检测", "Check again");
     public static string Message => R3Text.Pick("查看测试详情", "View test details");
+}
+
+// Informational text in the trailing column is not a keyboard gesture.
+public static class MenuHint
+{
+    public static readonly DependencyProperty TextProperty =
+        DependencyProperty.RegisterAttached("Text", typeof(string), typeof(MenuHint), new PropertyMetadata(null));
+
+    public static string? GetText(DependencyObject item) => (string?)item.GetValue(TextProperty);
+    public static void SetText(DependencyObject item, string? value) => item.SetValue(TextProperty, value);
 }
