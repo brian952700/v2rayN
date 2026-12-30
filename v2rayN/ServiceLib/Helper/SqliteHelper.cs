@@ -89,6 +89,8 @@ public sealed class SQLiteHelper
         return await _dbAsync.DeleteAllAsync<T>();
     }
 
+    internal Task Transaction(Action<SQLiteConnection> action) => _dbAsync.RunInTransactionAsync(action);
+
     public async Task<int> ExecuteAsync(string sql, params object[] args)
     {
         return await _dbAsync.ExecuteAsync(sql, args);
