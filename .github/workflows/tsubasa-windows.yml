@@ -44,4 +44,4 @@ jobs:
           set -eu
           sha256sum -c v2rayN-windows-64.zip.sha256
           tag="v8.1.$GITHUB_RUN_NUMBER"
-          gh release create "$tag" v2rayN-windows-64.zip v2rayN-windows-64.zip.sha256 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "v2rayN Tsubasa $tag · Fluent R3 · Windows x64" --notes "Fluent R3 for Windows x64. Safer cleanup with local undo, scoped testing, connection diagnostics, smarter recovery and staged updates. Ctrl+L to search, Esc to stop tests. Portable, .NET 10 included. Yamabiko 313.05 (wire 2, PolyForm Noncommercial). See TSUBASA.md in the package for migration and independent updates."
+          gh release create "$tag" v2rayN-windows-64.zip v2rayN-windows-64.zip.sha256 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "v2rayN Tsubasa $tag · Fluent R3 · Windows x64" --notes "Windows x64 · Fluent R3。订阅菜单分组显示全部与当前订阅，直连和代理方式右对齐。扫码导入与剪贴板导入使用统一样式。调整窗口大小后自动保存，重启可恢复普通尺寸或最大化状态。主程序更新保留节点、设置和已有内核。 Portable, .NET 10 included. Yamabiko 313.05 (wire 2, PolyForm Noncommercial). See TSUBASA.md in the package for migration and independent updates."
