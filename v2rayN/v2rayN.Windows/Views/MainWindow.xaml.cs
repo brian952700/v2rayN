@@ -12,6 +12,7 @@ public partial class MainWindow
     private readonly SingleReplaceableDisposable _layoutBindingsDisposable = new();
     private CheckUpdateView? _checkUpdateView;
     private BackupAndRestoreView? _backupAndRestoreView;
+    private readonly MainWindowSize _windowSize = new();
 
     public MainWindow()
     {
@@ -24,6 +25,7 @@ public partial class MainWindow
         };
 
         _config = ConfigTextHandler.Config;
+        _windowSize.Initialize(this, _config.UiItem.AutoHideStartup);
         ThreadPool.RegisterWaitForSingleObject(App.ProgramStarted, OnProgramStarted, null, -1, false);
 
         App.Current.SessionEnding += Current_SessionEnding;
@@ -347,7 +349,7 @@ public partial class MainWindow
             this?.Show();
             if (this?.WindowState == WindowState.Minimized)
             {
-                WindowState = WindowState.Normal;
+                WindowState = _windowSize.VisibleState;
             }
             this?.Activate();
             this?.Focus();
@@ -361,7 +363,9 @@ public partial class MainWindow
 
     protected override void OnLoaded(object? sender, RoutedEventArgs e)
     {
-        base.OnLoaded(sender, e);
+        // Size is restored before Show so the shell starts at the right breakpoint.
+        if (_windowSize.Loaded) return;
+        _windowSize.Loaded = true;
         if (_config.UiItem.AutoHideStartup)
         {
             ShowHideWindow(false);
@@ -388,7 +392,7 @@ public partial class MainWindow
 
     private void StorageUI()
     {
-        ConfigTextHandler.SaveWindowSizeItem(GetType().Name, Width, Height);
+        _windowSize.Remember(this);
 
         if (_config.UiItem.MainGirdOrientation == EGirdOrientation.Horizontal)
         {
@@ -483,6 +487,7 @@ public partial class MainWindow
     private void AdaptShell()
     {
         diagnoseLabel.Visibility = ActualWidth >= 920 ? Visibility.Visible : Visibility.Collapsed;
+        scanLabel.Visibility = pasteLabel.Visibility = ActualWidth < 810 ? Visibility.Collapsed : Visibility.Visible;
         var small = ActualWidth < 1040;
         var compact = small || _compact;
         railToggle.Visibility = small ? Visibility.Collapsed : Visibility.Visible;

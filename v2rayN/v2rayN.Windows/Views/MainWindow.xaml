@@ -30,6 +30,11 @@
                     Source="pack://application:,,,/MaterialDesignThemes.Wpf;component/Themes/MaterialDesignTheme.Popupbox.xaml"/>
             </ResourceDictionary.MergedDictionaries>
             <BooleanToVisibilityConverter x:Key="BoolToVisConverter"/>
+            <Style x:Key="ImportAction" TargetType="Button" BasedOn="{StaticResource PrimaryAction}">
+                <Setter Property="Background" Value="{DynamicResource ImportFill}"/>
+                <Setter Property="Foreground" Value="{DynamicResource ImportInk}"/>
+                <Setter Property="MinWidth" Value="40"/>
+            </Style>
         </ResourceDictionary>
     </Window.Resources>
     <materialDesign:DialogHost
@@ -388,21 +393,34 @@
                                     </Grid>
                                 </MenuItem.Header>
                                 <MenuItem
-                                    x:Name="menuSubSetting"
+                                    x:Name="menuSubSetting" MinWidth="236"
                                     Icon="&#xE8B7;" Header="{x:Static resx:ResUI.menuSubSetting}"/>
                                 <Separator/>
                                 <MenuItem
                                     x:Name="menuSubUpdate"
-                                    Icon="&#xE895;" Header="{x:Static resx:ResUI.menuSubUpdate}"/>
+                                    Icon="&#xE895;"
+                                    Header="{x:Static ui:ShellText.UpdateAll}"
+                                    ui:MenuHint.Text="{x:Static ui:ShellText.DirectLabel}"
+                                    AutomationProperties.Name="{x:Static resx:ResUI.menuSubUpdate}"/>
                                 <MenuItem
                                     x:Name="menuSubUpdateViaProxy"
-                                    Icon="&#xE72C;" Header="{x:Static resx:ResUI.menuSubUpdateViaProxy}"/>
+                                    Icon="&#xE774;"
+                                    Header="{x:Static ui:ShellText.UpdateAllProxy}"
+                                    ui:MenuHint.Text="{x:Static ui:ShellText.ProxyLabel}"
+                                    AutomationProperties.Name="{x:Static resx:ResUI.menuSubUpdateViaProxy}"/>
+                                <Separator/>
                                 <MenuItem
                                     x:Name="menuSubGroupUpdate"
-                                    Icon="&#xE895;" Header="{x:Static resx:ResUI.menuSubGroupUpdate}"/>
+                                    Icon="&#xE895;"
+                                    Header="{x:Static ui:ShellText.UpdateCurrent}"
+                                    ui:MenuHint.Text="{x:Static ui:ShellText.DirectLabel}"
+                                    AutomationProperties.Name="{x:Static resx:ResUI.menuSubGroupUpdate}"/>
                                 <MenuItem
                                     x:Name="menuSubGroupUpdateViaProxy"
-                                    Icon="&#xE72C;" Header="{x:Static resx:ResUI.menuSubGroupUpdateViaProxy}"/>
+                                    Icon="&#xE774;"
+                                    Header="{x:Static ui:ShellText.UpdateCurrentProxy}"
+                                    ui:MenuHint.Text="{x:Static ui:ShellText.ProxyLabel}"
+                                    AutomationProperties.Name="{x:Static resx:ResUI.menuSubGroupUpdateViaProxy}"/>
                                 <Separator/>
                                 <MenuItem
                                     x:Name="menuSubscriptionWorkflow"
@@ -531,22 +549,25 @@
                         </Button>
                         <Button
                             x:Name="scanNode"
-                            Style="{StaticResource Action}"
-                            Padding="11,4"
+                            Style="{StaticResource ImportAction}"
                             ToolTip="{x:Static resx:ResUI.menuAddServerViaScan}"
                             AutomationProperties.Name="{x:Static resx:ResUI.menuAddServerViaScan}">
-                            <TextBlock Style="{StaticResource Symbol}" Text="&#xE294;"/>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource Symbol}" Text="&#xE294;"/>
+                                <TextBlock x:Name="scanLabel" VerticalAlignment="Center" Margin="8,0,0,0" Text="{x:Static ui:ShellText.Scan}"/>
+                            </StackPanel>
                         </Button>
                         </StackPanel>
                         <Button
                             Grid.Column="4"
                             x:Name="pasteNode"
-                            Style="{StaticResource PrimaryAction}"
+                            Style="{StaticResource ImportAction}"
+                            AutomationProperties.Name="{x:Static resx:ResUI.menuAddServerViaClipboard}"
                             Margin="8,0,0,0"
                             ToolTip="{x:Static resx:ResUI.menuAddServerViaClipboard}">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Style="{StaticResource Symbol}" Text="&#xE77F;"/>
-                                <TextBlock VerticalAlignment="Center" Margin="8,0,0,0" Text="{x:Static ui:ShellText.Import}"/>
+                                <TextBlock x:Name="pasteLabel" VerticalAlignment="Center" Margin="8,0,0,0" Text="{x:Static ui:ShellText.Import}"/>
                             </StackPanel>
                         </Button>
                     </Grid>
