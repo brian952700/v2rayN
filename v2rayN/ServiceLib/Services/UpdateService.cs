@@ -112,7 +112,7 @@ public partial class UpdateService(DownloadService downloadService, Config confi
             var result = await CheckHasUpdateOnly(type, preRelease, cancellationToken);
             if (result.Success && result.Version != null)
             {
-                var msg = string.Format(ResUI.MsgCheckUpdateHasNewVersion, type, result.Version);
+                var msg = result.Msg ?? string.Format(ResUI.MsgCheckUpdateHasNewVersion, type, result.Version);
                 msgs.Add(msg);
                 AppManager.Instance.SetLastCheckUpdateResult(type, msg);
             }
@@ -132,8 +132,17 @@ public partial class UpdateService(DownloadService downloadService, Config confi
         requests.AddRange(await GetSrsFileAllRequest());
         // NOTE: srs files are more small, so we reverse the order to ensure a good download experience for the user.
         requests.Reverse();
-        await DownloadGeoFiles(requests, cancellationToken);
-        await UpdateFunc(true, string.Format(ResUI.MsgDownloadGeoFileSuccessfully, "geo"));
+        try
+        {
+            var changed = await DownloadGeoFiles(requests, cancellationToken);
+            await UpdateFunc(changed, changed ? string.Format(ResUI.MsgDownloadGeoFileSuccessfully, "geo")
+                : R3Text.Pick("规则已是最新", "Rules up to date"));
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            Logging.SaveLog(_tag, ex);
+            await UpdateFunc(false, R3Text.Pick("规则更新失败 · ", "Rule update failed · ") + ex.Message);
+        }
     }
 
     #region CheckUpdate private
@@ -287,6 +296,8 @@ public partial class UpdateService(DownloadService downloadService, Config confi
                 return new UpdateResult(false, message);
             }
 
+            if (version.Equals(SemanticVersion.Zero)) return new UpdateResult(false, R3Text.Pick("无法识别版本", "Unknown version"));
+            result.Msg = $"{curVersion} → {version}";
             result.Url = url;
             return result;
         }
@@ -521,67 +532,44 @@ public partial class UpdateService(DownloadService downloadService, Config confi
         };
     }
 
-    private async Task DownloadGeoFiles(List<FileDownloadRequest> requests, CancellationToken cancellationToken = default)
+    private async Task<bool> DownloadGeoFiles(List<FileDownloadRequest> requests, CancellationToken ct)
     {
-        var tmpFilePathDict = new Dictionary<string, string>();
-        var tmpFileRequests = new List<FileDownloadRequest>();
-        foreach (var request in requests)
+        var jobs = requests.DistinctBy(r => r.FilePath, StringComparer.OrdinalIgnoreCase)
+            .Select(r => (r.FilePath, Download: r with { FilePath = Utils.GetTempPath(Utils.GetGuid()) })).ToList();
+        if (jobs.Count == 0) return false;
+        Exception? error = null;
+        var complete = false;
+        void Failed(object? sender, ErrorEventArgs args) => error = args.GetException();
+        void Progress(object? sender, UpdateResult result)
         {
-            var tmpFilePath = Utils.GetTempPath(Utils.GetGuid());
-            tmpFilePathDict[request.FilePath] = tmpFilePath;
-            tmpFileRequests.Add(request with
-            {
-                FilePath = tmpFilePath,
-            });
+            if (result.Success) complete = true;
+            else _ = UpdateFunc(false, result.Msg);
         }
-
-        downloadService.UpdateCompleted += (sender2, args) =>
+        downloadService.UpdateCompleted += Progress;
+        downloadService.Error += Failed;
+        try
         {
-            if (args.Success)
+            await downloadService.DownloadSmallFilesAsync(jobs.Select(j => j.Download).ToList(), ct);
+            ct.ThrowIfCancellationRequested();
+            if (error != null) throw error;
+            if (!complete) throw new IOException(R3Text.Pick("下载未完成", "Incomplete download"));
+            foreach (var job in jobs)
             {
-                //_ = UpdateFunc(false, string.Format(ResUI.MsgDownloadGeoFileSuccessfully, fileName));
-
-                foreach (var request in requests)
-                {
-                    try
-                    {
-                        //if (File.Exists(tmpFileName))
-                        //{
-                        //    File.Copy(tmpFileName, targetPath, true);
-
-                        //    File.Delete(tmpFileName);
-                        //    //await    UpdateFunc(true, "");
-                        //}
-                        var tmpFileName = tmpFilePathDict[request.FilePath];
-                        if (File.Exists(tmpFileName))
-                        {
-                            File.Copy(tmpFileName, request.FilePath, true);
-                            File.Delete(tmpFileName);
-                        }
-                    }
-                    catch (Exception ex)
-                    {
-                        _ = UpdateFunc(false, ex.Message);
-                    }
-                }
+                using var stream = File.OpenRead(job.Download.FilePath);
+                var head = new byte[64];
+                var prefix = Encoding.ASCII.GetString(head, 0, stream.Read(head)).TrimStart();
+                if (stream.Length < 8 || prefix.StartsWith('<'))
+                    throw new InvalidDataException(Path.GetFileName(job.FilePath));
             }
-            else
-            {
-                _ = UpdateFunc(false, args.Msg);
-            }
-        };
-        downloadService.Error += (sender2, args) =>
+            return FileBatch.Install(jobs.Select(j => (j.Download.FilePath, j.FilePath)));
+        }
+        finally
         {
-            var ex = args.GetException();
-            var message = ex.Message;
-            if (ex.InnerException != null)
-            {
-                message += " | " + ex.InnerException.Message;
-            }
-            _ = UpdateFunc(false, message);
-        };
-
-        await downloadService.DownloadSmallFilesAsync(tmpFileRequests, cancellationToken);
+            downloadService.UpdateCompleted -= Progress;
+            downloadService.Error -= Failed;
+            foreach (var job in jobs)
+                try { File.Delete(job.Download.FilePath); } catch (IOException) { }
+        }
     }
 
     #endregion Geo private
