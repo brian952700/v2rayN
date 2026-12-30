@@ -1,6 +1,5 @@
 using System.Diagnostics;
 using System.IO.Compression;
-using System.Text;
 
 namespace AmazTool;
 
@@ -25,7 +24,7 @@ internal class UpgradeApp
             foreach (var pp in existing)
             {
                 var path = pp.MainModule?.FileName ?? "";
-                if (path.StartsWith(Utils.GetPath(Utils.V2rayN)))
+                if (path.Equals(Utils.GetPath("v2rayN.exe"), StringComparison.OrdinalIgnoreCase))
                 {
                     pp?.Kill();
                     pp?.WaitForExit(1000);
@@ -39,101 +38,63 @@ internal class UpgradeApp
         }
 
         Console.WriteLine(Resx.Resource.StartUnzipping);
-        StringBuilder sb = new();
         try
         {
-            var thisAppOldFile = $"{Utils.GetExePath()}.tmp";
-            File.Delete(thisAppOldFile);
-            var splitKey = "/";
-            var allowedBaseDir = Utils.StartupPath();
-            var pathComparison = Utils.GetPathComparison();
-
-            using var archive = ZipFile.OpenRead(fileName);
-            foreach (var entry in archive.Entries)
-            {
-                try
-                {
-                    if (entry.Length == 0)
-                    {
-                        continue;
-                    }
-
-                    Console.WriteLine(entry.FullName);
-
-                    var lst = entry.FullName.Split(splitKey);
-                    if (lst.Length == 1)
-                    {
-                        continue;
-                    }
-
-                    var fullName = string.Join(splitKey, lst[1..lst.Length]);
-                    if (fullName.Split('/')[0].Equals("guiConfigs", StringComparison.OrdinalIgnoreCase)
-                        || fullName.Split('/')[0].Equals("binConfigs", StringComparison.OrdinalIgnoreCase)
-                        || fullName.Split('/')[0].Equals("guiLogs", StringComparison.OrdinalIgnoreCase))
-                        continue;
-                    var entryOutputPath = Utils.GetPath(fullName);
-                    if (!Utils.IsPathUnderDirectory(allowedBaseDir, entryOutputPath))
-                    {
-                        Console.WriteLine($"{Resx.Resource.FailedUpgrade} blocked potential path traversal: {entry.FullName}");
-                        return;
-                    }
-
-                    if (string.Equals(Utils.GetExePath(), entryOutputPath, pathComparison))
-                    {
-                        File.Move(Utils.GetExePath(), thisAppOldFile);
-                    }
-
-                    Directory.CreateDirectory(Path.GetDirectoryName(entryOutputPath)!);
-                    //In the bin folder, if the file already exists, it will be skipped
-                    if (fullName.StartsWith("bin", pathComparison) && File.Exists(entryOutputPath))
-                    {
-                        continue;
-                    }
-
-                    TryExtractToFile(entry, entryOutputPath);
-
-                    Console.WriteLine(entryOutputPath);
-                }
-                catch (Exception ex)
-                {
-                    sb.Append(ex.StackTrace);
-                }
-            }
+            InstallPackage(fileName, Utils.StartupPath());
         }
         catch (Exception ex)
         {
-            Console.WriteLine(Resx.Resource.FailedUpgrade + ex.StackTrace);
-            //return;
+            Console.Error.WriteLine($"{Resx.Resource.FailedUpgrade} {ex.Message}");
+            Environment.ExitCode = 1;
+            return;
         }
-        if (sb.Length > 0)
-        {
-            Console.WriteLine(Resx.Resource.FailedUpgrade + sb.ToString());
-            //return;
-        }
-
         Console.WriteLine(Resx.Resource.Restartv2rayN);
-        Utils.Waiting(2);
-
         Utils.StartV2RayN();
     }
 
-    private static bool TryExtractToFile(ZipArchiveEntry entry, string outputPath)
+    internal static void InstallPackage(string zip, string root)
     {
-        var retryCount = 5;
-        var delayMs = 1000;
-
-        for (var i = 1; i <= retryCount; i++)
+        var staging = Path.Combine(root, ".update-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(staging);
+        try
         {
-            try
+            var files = new List<(string Source, string Target)>();
+            using var archive = ZipFile.OpenRead(zip);
+            var required = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+                { "v2rayN.exe", "v2rayN.dll", "ServiceLib.dll", "AmazTool.exe" };
+            foreach (var entry in archive.Entries)
             {
-                entry.ExtractToFile(outputPath, true);
-                return true;
+                if (entry.Name.Length == 0) continue;
+                var parts = entry.FullName.Split('/');
+                if (parts.Length < 2 || parts[0] != "v2rayN-windows-64" ||
+                    parts.Any(p => p.Length == 0 || p.TrimEnd(' ', '.') != p || p.Contains('\\') || p.Contains(':')))
+                    throw new InvalidDataException(entry.FullName);
+                if (new[] { "guiConfigs", "binConfigs", "guiLogs", "guiTemps", "guiBackups", "guiFonts" }
+                    .Contains(parts[1], StringComparer.OrdinalIgnoreCase)) continue;
+                var relative = Path.Combine(parts[1..]);
+                var target = Path.GetFullPath(Path.Combine(root, relative));
+                if (!Utils.IsPathUnderDirectory(root, target)) throw new InvalidDataException(relative);
+                var path = root;
+                foreach (var part in parts.Skip(1))
+                {
+                    path = Path.Combine(path, part);
+                    if ((Directory.Exists(path) || File.Exists(path)) && File.GetAttributes(path).HasFlag(FileAttributes.ReparsePoint))
+                        throw new InvalidDataException(relative);
+                }
+                if (parts[1].Equals("bin", StringComparison.OrdinalIgnoreCase) && File.Exists(target)) continue;
+                if (entry.Length == 0) continue;
+                var temp = Path.Combine(staging, Guid.NewGuid().ToString("N"));
+                entry.ExtractToFile(temp);
+                if (new FileInfo(temp).Length != entry.Length) throw new InvalidDataException(relative);
+                required.Remove(relative);
+                files.Add((temp, target));
             }
-            catch
-            {
-                Thread.Sleep(delayMs * i);
-            }
+            if (required.Count != 0) throw new InvalidDataException(string.Join(", ", required));
+            ServiceLib.Services.FileBatch.Install(files.OrderBy(x => x.Target.Equals(Utils.GetExePath(), StringComparison.OrdinalIgnoreCase)));
         }
-        return false;
+        finally
+        {
+            try { Directory.Delete(staging, true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+        }
     }
 }
