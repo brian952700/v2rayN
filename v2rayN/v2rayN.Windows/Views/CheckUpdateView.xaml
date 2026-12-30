@@ -17,7 +17,7 @@
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVisConverter"/>
     </UserControl.Resources>
-    <DockPanel Margin="22,16,22,18" Width="610" MaxHeight="472">
+    <DockPanel x:Name="updatePanel" Margin="22,16,22,18" Width="610" MaxHeight="412">
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
             <Button DockPanel.Dock="Right" Command="{x:Static materialDesign:DialogHost.CloseDialogCommand}"
                     Style="{StaticResource Bare}" AutomationProperties.Name="{x:Static ui:ShellText.Close}"
@@ -43,9 +43,9 @@
             <DockPanel>
                 <Grid DockPanel.Dock="Top" Background="{DynamicResource Subtle}" MinHeight="36">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="96"/>
-                        <ColumnDefinition Width="140"/>
-                        <ColumnDefinition Width="124"/>
+                        <ColumnDefinition Width="78"/>
+                        <ColumnDefinition Width="108"/>
+                        <ColumnDefinition Width="92"/>
                         <ColumnDefinition/>
                     </Grid.ColumnDefinitions>
                     <TextBlock Text="{x:Static ui:ShellText.Include}" Style="{StaticResource Caption}" HorizontalAlignment="Center"/>
@@ -63,9 +63,9 @@
                                 <Border BorderBrush="{DynamicResource Divider}" BorderThickness="0,1,0,0" MinHeight="48">
                                     <Grid Margin="0,4">
                                         <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="96"/>
-                                            <ColumnDefinition Width="140"/>
-                                            <ColumnDefinition Width="124"/>
+                                            <ColumnDefinition Width="78"/>
+                                            <ColumnDefinition Width="108"/>
+                                            <ColumnDefinition Width="92"/>
                                             <ColumnDefinition/>
                                         </Grid.ColumnDefinitions>
                                         <ToggleButton Style="{StaticResource NetworkSwitch}" HorizontalAlignment="Center"
@@ -78,8 +78,18 @@
                                                       ToolTip="{x:Static resx:ResUI.TbSettingsEnableCheckPreReleaseUpdate}"
                                                       AutomationProperties.Name="{x:Static resx:ResUI.TbSettingsEnableCheckPreReleaseUpdate}"
                                                       IsChecked="{Binding IsCheckPreRelease}"/>
-                                        <TextBlock Grid.Column="3" Margin="18,0,10,0" Style="{StaticResource ListItemSubTitle}"
-                                                   Foreground="{DynamicResource Muted}" Text="{Binding Remarks}" TextWrapping="Wrap"/>
+                                        <DockPanel Grid.Column="3" Margin="12,0,4,0">
+                                            <Button DockPanel.Dock="Right" Padding="4,0" Style="{StaticResource Bare}" MinWidth="30"
+                                                    Click="Retry" ToolTip="{x:Static ui:ShellText.Retry}" AutomationProperties.Name="{x:Static ui:ShellText.Retry}">
+                                                <TextBlock Style="{StaticResource Symbol}" Text="&#xE72C;"/>
+                                            </Button>
+                                            <Button DockPanel.Dock="Right" Padding="4,0" Style="{StaticResource Bare}" MinWidth="30"
+                                                    Click="CopyInfo" ToolTip="{x:Static ui:ShellText.CopyInfo}" AutomationProperties.Name="{x:Static ui:ShellText.CopyInfo}">
+                                                <TextBlock Style="{StaticResource Symbol}" Text="&#xE8C8;"/>
+                                            </Button>
+                                            <TextBlock Margin="4,0,4,0" Style="{StaticResource ListItemSubTitle}" TextWrapping="Wrap"
+                                                       Foreground="{DynamicResource Muted}" Text="{Binding Remarks}" ToolTip="{Binding Remarks}"/>
+                                        </DockPanel>
                                     </Grid>
                                 </Border>
                             </DataTemplate>

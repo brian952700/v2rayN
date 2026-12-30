@@ -66,15 +66,27 @@ public partial class ProfilesView
             this.BindCommand(ViewModel, vm => vm.MoveDownCmd, v => v.menuMoveDown).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.MoveBottomCmd, v => v.menuMoveBottom).DisposeWith(disposables);
 
+            this.OneWayBind(ViewModel, vm => vm.TestProgress, v => v.testProgress.Text).DisposeWith(disposables);
+            this.WhenAnyValue(v => v.ViewModel.Testing)
+                .ObserveOn(RxSchedulers.MainThreadScheduler)
+                .Subscribe(b =>
+                {
+                    cancelTests.Visibility = b ? Visibility.Visible : Visibility.Collapsed;
+                    btnFastRealPing.Visibility = menuMixedTestServer.Visibility = batchMenu.Visibility =
+                        b ? Visibility.Collapsed : Visibility.Visible;
+                    _lastWidth = -1;
+                    FitSummary();
+                }).DisposeWith(disposables);
+
             //servers ping
-            this.BindCommand(ViewModel, vm => vm.MixedTestServerCmd, v => v.menuMixedTestServer).DisposeWith(disposables);
+            this.BindCommand(ViewModel, vm => vm.SpeedServerCmd, v => v.menuMixedTestServer).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.TcpingServerCmd, v => v.menuTcpingServer).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.RealPingServerCmd, v => v.menuRealPingServer).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.UdpTestServerCmd, v => v.menuUdpTestServer).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.SpeedServerCmd, v => v.menuSpeedServer).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.SortServerResultCmd, v => v.menuSortServerResult).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.RemoveInvalidServerResultCmd, v => v.menuRemoveInvalidServerResult).DisposeWith(disposables);
-            this.BindCommand(ViewModel, vm => vm.FastRealPingCmd, v => v.btnFastRealPing).DisposeWith(disposables);
+            this.BindCommand(ViewModel, vm => vm.RealPingServerCmd, v => v.btnFastRealPing).DisposeWith(disposables);
 
             //servers export
             this.BindCommand(ViewModel, vm => vm.Export2ClientConfigCmd, v => v.menuExport2ClientConfig).DisposeWith(disposables);
@@ -86,7 +98,7 @@ public partial class ProfilesView
             ViewModel.ShowYesNoInteraction.RegisterHandler(interaction =>
             {
                 var message = interaction.Input;
-                var result = UI.ShowYesNo(message) != MessageBoxResult.No;
+                var result = UI.ShowYesNo(message) == MessageBoxResult.Yes;
                 interaction.SetOutput(result);
             }).DisposeWith(disposables);
 
@@ -165,6 +177,22 @@ public partial class ProfilesView
     private bool _showDetails;
     private int _lastWidth = -1;
 
+    private void CancelTests(object sender, RoutedEventArgs e) => ViewModel?.ServerSpeedtestStop();
+    private void ShowTestMenu(object sender, RoutedEventArgs e)
+    {
+        var menu = batchMenu.ContextMenu;
+        menu.PlacementTarget = batchMenu;
+        menu.Placement = PlacementMode.Bottom;
+        menu.IsOpen = true;
+    }
+    private async void ListPing(object sender, RoutedEventArgs e) => await ViewModel!.ServerSpeedtest(ESpeedActionType.FastRealping);
+    private async void ListSpeed(object sender, RoutedEventArgs e) => await ViewModel!.ServerSpeedtest(ESpeedActionType.Mixedtest);
+    private async void OpenBin(object sender, RoutedEventArgs e)
+    {
+        if (!DialogHost.IsDialogOpen("RootDialog") && ViewModel != null)
+            await DialogHost.Show(new ClientToolsView(ViewModel), "RootDialog");
+    }
+
     private void SwitchColumns(object sender, RoutedEventArgs e)
     {
         _showDetails = !_showDetails;
@@ -187,8 +215,10 @@ public partial class ProfilesView
     {
         int width = (int)Math.Floor(lstProfiles.ActualWidth);
         if (width < 1 || (_lastWidth == width && !_showDetails)) return;
-        nodeCount.Visibility = width >= 760 ? Visibility.Visible : Visibility.Collapsed;
-        var shortLabels = width < 570 ? Visibility.Collapsed : Visibility.Visible;
+        testProgress.Visibility = ViewModel?.Testing == true && width >= 435 ? Visibility.Visible : Visibility.Collapsed;
+        columnMode.Visibility = width < 340 && !_showDetails ? Visibility.Collapsed : Visibility.Visible;
+        nodeCount.Visibility = width >= 790 ? Visibility.Visible : Visibility.Collapsed;
+        var shortLabels = width < 646 ? Visibility.Collapsed : Visibility.Visible;
         testLabel.Visibility = speedLabel.Visibility = columnLabel.Visibility = groupLabel.Visibility = shortLabels;
         columnMode.ToolTip = columnLabel.Text;
         lstProfiles.CanUserResizeColumns = _showDetails;
@@ -201,12 +231,12 @@ public partial class ProfilesView
         {
             int size = column.ExName switch
             {
-                "ConfigType" => 96,
+                "ConfigType" when width >= 362 => 96,
                 "Remarks" => -1,
                 "Address" when width >= 590 => -1,
                 "Port" when width >= 700 => 68,
                 "SubRemarks" when width >= 840 => 110,
-                "DelayVal" => 100,
+                "DelayVal" => width < 335 ? 76 : 100,
                 "SpeedVal" when width >= 485 => 118,
                 _ => 0
             };
@@ -222,7 +252,7 @@ public partial class ProfilesView
         foreach (var column in _details.Keys.Where(c => c.Visibility == Visibility.Visible && c.ExName is "Remarks" or "Address"))
         {
             var weight = column.ExName == "Remarks" ? 1 : 1.28;
-            column.Width = new DataGridLength(Math.Max(90, Math.Floor(available * weight / weights)));
+            column.Width = new DataGridLength(Math.Max(54, Math.Floor(available * weight / weights)));
         }
     }
 
@@ -253,6 +283,9 @@ public partial class ProfilesView
         if (ViewModel != null)
         {
             ViewModel.SelectedProfiles = lstProfiles.SelectedItems.Cast<ProfileItemModel>().ToList();
+            int count = ViewModel.SelectedProfiles.Count;
+            testLabel.Text = count > 0 ? $"{ShellText.Test} ({count})" : ShellText.Test;
+            speedLabel.Text = count > 0 ? $"{ShellText.Speed} ({count})" : ShellText.Speed;
         }
     }
 

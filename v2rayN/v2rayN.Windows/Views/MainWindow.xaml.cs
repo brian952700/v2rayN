@@ -16,7 +16,7 @@ public partial class MainWindow
     public MainWindow()
     {
         InitializeComponent();
-        edition.Text = $"Tsubasa  ·  {Utils.GetVersionInfo()}";
+        edition.Text = $"Fluent R3  ·  {Utils.GetVersionInfo()}";
         SizeChanged += (_, _) => AdaptShell();
         tabMain2.SelectionChanged += (_, e) =>
         {
@@ -222,6 +222,12 @@ public partial class MainWindow
 
     private void MainWindow_PreviewKeyDown(object sender, KeyEventArgs e)
     {
+        if (e.Key == Key.Escape && ViewModel?.ProfilesViewModel.Testing == true && !DialogHost.IsDialogOpen("RootDialog"))
+        {
+            ViewModel.ProfilesViewModel.ServerSpeedtestStop();
+            e.Handled = true;
+            return;
+        }
         if (Keyboard.IsKeyDown(Key.LeftCtrl) || Keyboard.IsKeyDown(Key.RightCtrl))
         {
             switch (e.Key)
@@ -476,6 +482,7 @@ public partial class MainWindow
 
     private void AdaptShell()
     {
+        diagnoseLabel.Visibility = ActualWidth >= 920 ? Visibility.Visible : Visibility.Collapsed;
         var small = ActualWidth < 1040;
         var compact = small || _compact;
         railToggle.Visibility = small ? Visibility.Collapsed : Visibility.Visible;
@@ -484,6 +491,12 @@ public partial class MainWindow
         Rail.Width = compact ? 46 : 180;
         RailWords.Visibility = compact ? Visibility.Collapsed : Visibility.Visible;
         workspace.Margin = new Thickness(small ? 12 : 22, 0, small ? 12 : 22, 0);
+    }
+
+    private async void OpenDiagnostics(object sender, RoutedEventArgs e)
+    {
+        if (!DialogHost.IsDialogOpen("RootDialog") && ViewModel != null)
+            await DialogHost.Show(new ClientToolsView(ViewModel.StatusBarViewModel), "RootDialog");
     }
 
     private void OpenTheme(object sender, RoutedEventArgs args) => themeFlyout.IsOpen = true;
