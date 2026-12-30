@@ -260,6 +260,7 @@ public class WindowSizeItem
     public string TypeName { get; set; }
     public int Width { get; set; }
     public int Height { get; set; }
+    public bool IsMaximized { get; set; }
 }
 
 public class SimpleDNSItem
