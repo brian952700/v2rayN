@@ -1,0 +1,33 @@
+namespace v2rayN.Common;
+
+public static class ShellText
+{
+    public static string Details => ResUI.ResourceManager.GetString("ShellDetails", ResUI.Culture) ?? "Details";
+    public static string Summary => ResUI.ResourceManager.GetString("ShellSummary", ResUI.Culture) ?? "Summary";
+    public static string Count => ResUI.ResourceManager.GetString("ShellCount", ResUI.Culture) ?? "{0} nodes";
+    public static string Nodes => ResUI.ResourceManager.GetString("ShellNodes", ResUI.Culture) ?? "Nodes";
+    public static string Log => ResUI.ResourceManager.GetString("ShellLog", ResUI.Culture) ?? "Activity log";
+    public static string Add => ResUI.ResourceManager.GetString("ShellAdd", ResUI.Culture) ?? "Add node";
+    public static string Import => ResUI.ResourceManager.GetString("ShellImport", ResUI.Culture) ?? "Import clipboard";
+    public static string Find => ResUI.ResourceManager.GetString("ShellFind", ResUI.Culture) ?? "Search nodes";
+    public static string Now => ResUI.ResourceManager.GetString("ShellNow", ResUI.Culture) ?? "Current node";
+    public static string Test => ResUI.ResourceManager.GetString("ShellTest", ResUI.Culture) ?? "Test latency";
+    public static string Speed => ResUI.ResourceManager.GetString("ShellSpeed", ResUI.Culture) ?? "Speed test";
+    public static string Switch => ResUI.ResourceManager.GetString("ShellSwitch", ResUI.Culture) ?? "Collapse or expand navigation";
+    public static string Empty => ResUI.ResourceManager.GetString("ShellEmpty", ResUI.Culture) ?? "No nodes to display";
+    public static string EmptyHelp => ResUI.ResourceManager.GetString("ShellEmptyHelp", ResUI.Culture) ?? "Clear the filter or import a link with Ctrl+V";
+    public static string Failed => ResUI.ResourceManager.GetString("ShellFailed", ResUI.Culture) ?? "Failed";
+    public static string Refresh => ResUI.ResourceManager.GetString("ShellRefresh", ResUI.Culture) ?? "Test current connection";
+    public static string Close => ResUI.ResourceManager.GetString("ShellClose", ResUI.Culture) ?? "Close";
+    public static string ShortRouting => ResUI.ResourceManager.GetString("ShellShortRouting", ResUI.Culture) ?? "Routing";
+    public static string Group => ResUI.ResourceManager.GetString("ShellGroup", ResUI.Culture) ?? "Groups";
+    public static string Manual => ResUI.ResourceManager.GetString("ShellManual", ResUI.Culture) ?? "Add by protocol";
+    public static string Tidy => ResUI.ResourceManager.GetString("ShellTidy", ResUI.Culture) ?? "Clean up nodes";
+    public static string Include => ResUI.ResourceManager.GetString("ShellInclude", ResUI.Culture) ?? "Include";
+    public static string Component => ResUI.ResourceManager.GetString("ShellComponent", ResUI.Culture) ?? "Component";
+    public static string Preview => ResUI.ResourceManager.GetString("ShellPreview", ResUI.Culture) ?? "Pre-release";
+    public static string Result => ResUI.ResourceManager.GetString("ShellResult", ResUI.Culture) ?? "Status";
+    public static string SystemTheme => ResUI.ResourceManager.GetString("ShellSystemTheme", ResUI.Culture) ?? "Use system setting";
+    public static string LightTheme => ResUI.ResourceManager.GetString("ShellLightTheme", ResUI.Culture) ?? "Light";
+    public static string DarkTheme => ResUI.ResourceManager.GetString("ShellDarkTheme", ResUI.Culture) ?? "Dark";
+}
