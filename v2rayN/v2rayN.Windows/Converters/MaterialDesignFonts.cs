@@ -20,6 +20,6 @@ public class MaterialDesignFonts
         catch
         {
         }
-        MyFont ??= new FontFamily("Microsoft YaHei");
+        MyFont ??= new FontFamily("Segoe UI Variable Text, Segoe UI, Microsoft YaHei UI, Microsoft YaHei, Microsoft JhengHei UI, Yu Gothic UI");
     }
 }

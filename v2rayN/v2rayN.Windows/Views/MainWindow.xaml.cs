@@ -16,6 +16,12 @@ public partial class MainWindow
     public MainWindow()
     {
         InitializeComponent();
+        edition.Text = $"Tsubasa  ·  {Utils.GetVersionInfo()}";
+        SizeChanged += (_, _) => AdaptShell();
+        tabMain2.SelectionChanged += (_, e) =>
+        {
+            if (e.OriginalSource == tabMain2 && gridMain2.IsVisible) UpdateNav(tabMain2.SelectedIndex > 0);
+        };
 
         _config = ConfigTextHandler.Config;
         ThreadPool.RegisterWaitForSingleObject(App.ProgramStarted, OnProgramStarted, null, -1, false);
@@ -76,6 +82,10 @@ public partial class MainWindow
             this.BindCommand(ViewModel, vm => vm.RegionalPresetRussiaCmd, v => v.menuRegionalPresetsRussia).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.RegionalPresetIranCmd, v => v.menuRegionalPresetsIran).DisposeWith(disposables);
 
+            this.BindCommand(ViewModel, vm => vm.AddServerViaClipboardCmd, v => v.pasteNode).DisposeWith(disposables);
+            this.BindCommand(ViewModel, vm => vm.AddServerViaScanCmd, v => v.scanNode).DisposeWith(disposables);
+            this.BindCommand(ViewModel, vm => vm.RoutingSettingCmd, v => v.routingNav).DisposeWith(disposables);
+            this.BindCommand(ViewModel, vm => vm.DNSSettingCmd, v => v.dnsNav).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.ReloadCmd, v => v.menuReload).DisposeWith(disposables);
             this.OneWayBind(ViewModel, vm => vm.BlReloadEnabled, v => v.menuReload.IsEnabled).DisposeWith(disposables);
 
@@ -216,6 +226,16 @@ public partial class MainWindow
         {
             switch (e.Key)
             {
+                case Key.L when Keyboard.Modifiers == ModifierKeys.Control && !DialogHost.IsDialogOpen("RootDialog"):
+                    var host = gridMain.IsVisible ? tabProfiles : gridMain1.IsVisible ? tabProfiles1 : (ContentControl)tabProfiles2;
+                    if (host.Content is ProfilesView profiles)
+                    {
+                        if (host == tabProfiles2) tabMain2.SelectedIndex = 0;
+                        Dispatcher.InvokeAsync(profiles.FocusFilter, DispatcherPriority.Input);
+                        e.Handled = true;
+                    }
+                    break;
+
                 case Key.V:
                     if (Keyboard.FocusedElement is TextBox)
                     {
@@ -444,6 +464,62 @@ public partial class MainWindow
         }
 
         RestoreUI();
+        ShowNodes(this, new RoutedEventArgs());
+    }
+
+    private bool _compact;
+    private void ToggleRail(object sender, RoutedEventArgs args)
+    {
+        _compact = !_compact;
+        AdaptShell();
+    }
+
+    private void AdaptShell()
+    {
+        var small = ActualWidth < 1040;
+        var compact = small || _compact;
+        railToggle.Visibility = small ? Visibility.Collapsed : Visibility.Visible;
+        var height = ActualHeight < 590 ? 30d : ActualHeight < 670 ? 36d : 44d;
+        if (!Equals(Rail.Resources["NavSize"], height)) Rail.Resources["NavSize"] = height;
+        Rail.Width = compact ? 46 : 180;
+        RailWords.Visibility = compact ? Visibility.Collapsed : Visibility.Visible;
+        workspace.Margin = new Thickness(small ? 12 : 22, 0, small ? 12 : 22, 0);
+    }
+
+    private void OpenTheme(object sender, RoutedEventArgs args) => themeFlyout.IsOpen = true;
+
+    private void UpdateNav(bool logs)
+    {
+        nodesNav.Tag = logs ? null : "Current";
+        logNav.Tag = logs ? "Current" : null;
+        heading.Text = logs && gridMain2.IsVisible && tabMain2.SelectedItem is TabItem tab
+            ? tab.Header?.ToString() : ShellText.Nodes;
+    }
+
+    private void ShowNodes(object sender, RoutedEventArgs args) => SetPane(false);
+
+    private void ShowLog(object sender, RoutedEventArgs args) => SetPane(logNav.Tag == null);
+
+    private void SetPane(bool show)
+    {
+        if (gridMain2.Visibility == Visibility.Visible)
+        {
+            tabMain2.SelectedIndex = show ? 1 : 0;
+        }
+        else
+        {
+            // Keep the persisted split dimensions intact when the detail pane is closed.
+            var visibility = show ? Visibility.Visible : Visibility.Collapsed;
+            splitH.Visibility = tabMain.Visibility = splitV.Visibility = tabMain1.Visibility = visibility;
+            Grid.SetColumnSpan(tabProfiles, show ? 1 : 3);
+            Grid.SetRowSpan(tabProfiles1, show ? 1 : 3);
+            if (show)
+            {
+                if (gridMain.Visibility == Visibility.Visible) tabMain.SelectedIndex = 0;
+                else tabMain1.SelectedIndex = 0;
+            }
+        }
+        UpdateNav(show);
     }
 
     private void AddHelpMenuItem()
@@ -455,6 +531,7 @@ public partial class MainWindow
         {
             var item = new MenuItem()
             {
+                Icon = "\uE8A7",
                 Tag = it.Url.Replace(@"/releases", ""),
                 Header = string.Format(ResUI.menuWebsiteItem, it.CoreType.ToString().Replace("_", " ")).UpperFirstChar()
             };

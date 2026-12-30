@@ -17,10 +17,11 @@
     Style="{StaticResource WindowGlobal}"
     WindowStartupLocation="CenterScreen"
     mc:Ignorable="d">
-    <DockPanel Margin="{StaticResource Margin8}">
+    <DockPanel Margin="20,14">
+            <TextBlock DockPanel.Dock="Top" FontSize="20" Foreground="{DynamicResource Ink}" FontWeight="SemiBold" Margin="0,0,0,12" Text="{Binding Title, RelativeSource={RelativeSource AncestorType=Window}}" TextTrimming="CharacterEllipsis"/>
         <StackPanel
             Margin="{StaticResource Margin4}"
-            HorizontalAlignment="Center"
+            HorizontalAlignment="Right"
             DockPanel.Dock="Bottom"
             Orientation="Horizontal">
             <Button
@@ -35,7 +36,7 @@
                 Margin="{StaticResource MarginLeftRight8}"
                 Content="{x:Static resx:ResUI.TbCancel}"
                 IsCancel="true"
-                Style="{StaticResource DefButton}" />
+                Style="{StaticResource Action}" />
         </StackPanel>
         <ScrollViewer
             materialDesign:ScrollViewerAssist.IsAutoHideEnabled="True"
@@ -170,7 +171,7 @@
                         Grid.Column="1"
                         Margin="{StaticResource Margin4}"
                         Orientation="Horizontal">
-                        <ToggleButton x:Name="togDisplayLog" HorizontalAlignment="Left" />
+                        <ToggleButton Style="{StaticResource NetworkSwitch}" x:Name="togDisplayLog" HorizontalAlignment="Left" />
                         <TextBlock
                             Margin="{StaticResource MarginLeftRight8}"
                             VerticalAlignment="Center"
@@ -238,7 +239,7 @@
                         VerticalAlignment="Center"
                         Style="{StaticResource ToolbarTextBlock}"
                         Text="Sing-Box Endpoint" />
-                    <ToggleButton
+                    <ToggleButton Style="{StaticResource NetworkSwitch}"
                         x:Name="togSingBoxEndpoint"
                         Grid.Row="0"
                         Grid.Column="1"

@@ -153,6 +153,77 @@ public partial class ProfilesView
         });
 
         RestoreUI();
+        _details = lstProfiles.Columns.Cast<MyDGTextColumn>()
+            .ToDictionary(c => c, c => (c.Width, c.Visibility));
+        lstProfiles.SizeChanged += (_, _) => FitSummary();
+        FitSummary();
+    }
+
+    // Adaptive columns are a view only. Keep original widths and visibility for
+    // full-detail mode and never save a narrow window's hidden columns.
+    private readonly Dictionary<MyDGTextColumn, (DataGridLength Width, Visibility Visibility)> _details;
+    private bool _showDetails;
+    private int _lastWidth = -1;
+
+    private void SwitchColumns(object sender, RoutedEventArgs e)
+    {
+        _showDetails = !_showDetails;
+        foreach (var (column, layout) in _details.ToArray())
+        {
+            if (_showDetails)
+            {
+                column.Width = layout.Width;
+                column.Visibility = layout.Visibility;
+            }
+            else _details[column] = (column.Width, column.Visibility);
+        }
+        columnLabel.Text = _showDetails ? ShellText.Summary : ShellText.Details;
+        btnAutofitColumnWidth.Visibility = _showDetails ? Visibility.Visible : Visibility.Collapsed;
+        _lastWidth = -1;
+        FitSummary();
+    }
+
+    private void FitSummary()
+    {
+        int width = (int)Math.Floor(lstProfiles.ActualWidth);
+        if (width < 1 || (_lastWidth == width && !_showDetails)) return;
+        nodeCount.Visibility = width >= 760 ? Visibility.Visible : Visibility.Collapsed;
+        var shortLabels = width < 570 ? Visibility.Collapsed : Visibility.Visible;
+        testLabel.Visibility = speedLabel.Visibility = columnLabel.Visibility = groupLabel.Visibility = shortLabels;
+        columnMode.ToolTip = columnLabel.Text;
+        lstProfiles.CanUserResizeColumns = _showDetails;
+        if (_showDetails) return;
+        _lastWidth = width;
+        // Pixel widths avoid stale WPF star-column allocations after a split/resize.
+        var available = width - 42 - SystemParameters.VerticalScrollBarWidth;
+        var weights = 0d;
+        foreach (var (column, saved) in _details)
+        {
+            int size = column.ExName switch
+            {
+                "ConfigType" => 96,
+                "Remarks" => -1,
+                "Address" when width >= 590 => -1,
+                "Port" when width >= 700 => 68,
+                "SubRemarks" when width >= 840 => 110,
+                "DelayVal" => 100,
+                "SpeedVal" when width >= 485 => 118,
+                _ => 0
+            };
+            column.Visibility = size == 0 ? Visibility.Collapsed : saved.Visibility;
+            if (column.Visibility != Visibility.Visible) continue;
+            if (size > 0)
+            {
+                column.Width = new DataGridLength(size);
+                available -= size;
+            }
+            else weights += column.ExName == "Remarks" ? 1 : 1.28;
+        }
+        foreach (var column in _details.Keys.Where(c => c.Visibility == Visibility.Visible && c.ExName is "Remarks" or "Address"))
+        {
+            var weight = column.ExName == "Remarks" ? 1 : 1.28;
+            column.Width = new DataGridLength(Math.Max(90, Math.Floor(available * weight / weights)));
+        }
     }
 
     #region Event
@@ -303,6 +374,7 @@ public partial class ProfilesView
     {
         try
         {
+            if (!_showDetails) SwitchColumns(this, new RoutedEventArgs());
             foreach (var it in lstProfiles.Columns)
             {
                 it.Width = new DataGridLength(1, DataGridLengthUnitType.Auto);
@@ -314,11 +386,24 @@ public partial class ProfilesView
         }
     }
 
+    internal void FocusFilter()
+    {
+        txtServerFilter.Focus();
+        txtServerFilter.SelectAll();
+    }
+
     private void TxtServerFilter_PreviewKeyDown(object sender, KeyEventArgs e)
     {
         if (e.Key is Key.Enter or Key.Return)
         {
             ViewModel?.RefreshServers();
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Escape)
+        {
+            if (txtServerFilter.Text.Length > 0) txtServerFilter.Clear();
+            else lstProfiles.Focus();
+            e.Handled = true;
         }
     }
 
@@ -372,10 +457,13 @@ public partial class ProfilesView
             List<ColumnItem> lvColumnItem = [];
             foreach (var item2 in lstProfiles.Columns.Cast<MyDGTextColumn>())
             {
+                var saved = _details[item2];
                 lvColumnItem.Add(new()
                 {
                     Name = item2.ExName,
-                    Width = (int)(item2.Visibility == Visibility.Visible ? item2.ActualWidth : -1),
+                    Width = _showDetails
+                        ? (int)(item2.Visibility == Visibility.Visible ? item2.ActualWidth : -1)
+                        : saved.Visibility == Visibility.Visible ? (int)(saved.Width.IsAbsolute ? saved.Width.Value : double.IsFinite(saved.Width.DisplayValue) ? Math.Max(60, saved.Width.DisplayValue) : 100) : -1,
                     Index = item2.DisplayIndex
                 });
             }

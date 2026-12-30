@@ -1,3 +1,6 @@
+using System.Windows.Controls.Primitives;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
 using v2rayN.Manager;
 using v2rayN.Views;
 
@@ -9,6 +12,28 @@ namespace v2rayN;
 public partial class App
 {
     public static EventWaitHandle ProgramStarted;
+
+    // Only animate user input. Binding and startup refreshes snap to the current state.
+    private void AnimateSwitch(object sender, RoutedEventArgs e)
+    {
+        if (!SystemParameters.ClientAreaAnimation || SystemParameters.HighContrast
+            || sender is not ToggleButton button
+            || button.Template?.FindName("thumb", button) is not FrameworkElement thumb
+            || thumb.RenderTransform is not TranslateTransform offset) return;
+
+        if (offset.IsFrozen)
+        {
+            offset = offset.Clone();
+            thumb.RenderTransform = offset;
+        }
+
+        var distance = button.IsChecked == true ? -18 : 18;
+        offset.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(distance, 0, TimeSpan.FromMilliseconds(125))
+        {
+            DecelerationRatio = 1,
+            FillBehavior = FillBehavior.Stop
+        });
+    }
 
     public App()
     {

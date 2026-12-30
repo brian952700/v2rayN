@@ -64,9 +64,9 @@
                 Width="24"
                 Height="24"
                 Margin="{StaticResource MarginLeftRight8}"
-                Style="{StaticResource MaterialDesignFloatingActionMiniLightButton}"
+                Style="{StaticResource Bare}"
                 ToolTip="{x:Static resx:ResUI.menuProxiesReload}">
-                <materialDesign:PackIcon VerticalAlignment="Center" Kind="Reload" />
+                <TextBlock Style="{StaticResource Symbol}" VerticalAlignment="Center" Text="&#xE72C;" />
             </Button>
 
             <Button
@@ -74,9 +74,9 @@
                 Width="24"
                 Height="24"
                 Margin="{StaticResource MarginLeftRight8}"
-                Style="{StaticResource MaterialDesignFloatingActionMiniLightButton}"
+                Style="{StaticResource Bare}"
                 ToolTip="{x:Static resx:ResUI.menuDelaytest}">
-                <materialDesign:PackIcon VerticalAlignment="Center" Kind="LightningBolt" />
+                <TextBlock Style="{StaticResource Symbol}" VerticalAlignment="Center" Text="&#xE945;" />
             </Button>
 
             <TextBlock
@@ -84,7 +84,7 @@
                 VerticalAlignment="Center"
                 Style="{StaticResource ToolbarTextBlock}"
                 Text="{x:Static resx:ResUI.TbAutoRefresh}" />
-            <ToggleButton
+            <ToggleButton Style="{StaticResource NetworkSwitch}"
                 x:Name="togAutoRefresh"
                 Margin="{StaticResource MarginLeftRight8}"
                 HorizontalAlignment="Left" />
@@ -143,10 +143,10 @@
                 Style="{StaticResource MaterialDesignListView}">
                 <ListView.ContextMenu>
                     <ContextMenu Style="{StaticResource DefContextMenu}">
-                        <MenuItem x:Name="menuProxyDelaytest" Header="{x:Static resx:ResUI.menuDelaytest}" />
+                        <MenuItem x:Name="menuProxyDelaytest" Icon="&#xE945;" Header="{x:Static resx:ResUI.menuDelaytest}" />
                         <MenuItem
                             x:Name="menuProxiesSelectActivity"
-                            Header="{x:Static resx:ResUI.menuProxiesSelectActivity}"
+                            Icon="&#xE73E;" Header="{x:Static resx:ResUI.menuProxiesSelectActivity}"
                             InputGestureText="Enter" />
                     </ContextMenu>
                 </ListView.ContextMenu>

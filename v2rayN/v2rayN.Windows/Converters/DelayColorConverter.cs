@@ -6,7 +6,9 @@ public class DelayColorConverter : IValueConverter
 {
     public object Convert(object value, Type targetType, object parameter, System.Globalization.CultureInfo culture)
     {
-        var delay = value.ToString().ToInt();
+        if (parameter is "Display") return value?.ToString() == "-1" ? ShellText.Failed : value;
+        var delay = value?.ToString().ToInt() ?? 0;
+        if (parameter is "Band") return delay switch { < 0 => "Error", 0 => "Pending", <= 500 => "Good", _ => "Slow" };
 
         return delay switch
         {

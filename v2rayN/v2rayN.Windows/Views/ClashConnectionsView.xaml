@@ -35,9 +35,9 @@
                 Width="24"
                 Height="24"
                 Margin="{StaticResource MarginLeftRight8}"
-                Style="{StaticResource MaterialDesignFloatingActionMiniLightButton}"
+                Style="{StaticResource Bare}"
                 ToolTip="{x:Static resx:ResUI.menuConnectionCloseAll}">
-                <materialDesign:PackIcon VerticalAlignment="Center" Kind="Close" />
+                <TextBlock Style="{StaticResource Symbol}" VerticalAlignment="Center" Text="&#xE711;" />
             </Button>
 
             <Button
@@ -45,9 +45,9 @@
                 Width="24"
                 Height="24"
                 Margin="{StaticResource MarginLeftRight8}"
-                Style="{StaticResource MaterialDesignFloatingActionMiniLightButton}"
+                Style="{StaticResource Bare}"
                 ToolTip="{x:Static resx:ResUI.menuProfileAutofitColumnWidth}">
-                <materialDesign:PackIcon VerticalAlignment="Center" Kind="ArrowSplitVertical" />
+                <TextBlock Style="{StaticResource Symbol}" VerticalAlignment="Center" Text="&#xE8A4;" />
             </Button>
 
             <TextBlock
@@ -55,7 +55,7 @@
                 VerticalAlignment="Center"
                 Style="{StaticResource ToolbarTextBlock}"
                 Text="{x:Static resx:ResUI.TbAutoRefresh}" />
-            <ToggleButton
+            <ToggleButton Style="{StaticResource NetworkSwitch}"
                 x:Name="togAutoRefresh"
                 Margin="{StaticResource MarginLeftRight8}"
                 HorizontalAlignment="Left" />
@@ -71,11 +71,11 @@
             GridLinesVisibility="All"
             HeadersVisibility="Column"
             IsReadOnly="True"
-            Style="{StaticResource DefDataGrid}">
+            ColumnHeaderStyle="{StaticResource AuxiliaryHeader}" Style="{StaticResource DefDataGrid}">
             <DataGrid.ContextMenu>
                 <ContextMenu Style="{StaticResource DefContextMenu}">
-                    <MenuItem x:Name="menuConnectionClose" Header="{x:Static resx:ResUI.menuConnectionClose}" />
-                    <MenuItem x:Name="menuConnectionCloseAll" Header="{x:Static resx:ResUI.menuConnectionCloseAll}" />
+                    <MenuItem x:Name="menuConnectionClose" Icon="&#xE711;" Header="{x:Static resx:ResUI.menuConnectionClose}" />
+                    <MenuItem x:Name="menuConnectionCloseAll" Icon="&#xE8BB;" Header="{x:Static resx:ResUI.menuConnectionCloseAll}" />
                 </ContextMenu>
             </DataGrid.ContextMenu>
             <DataGrid.Columns>

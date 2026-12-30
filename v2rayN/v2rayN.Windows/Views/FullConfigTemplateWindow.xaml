@@ -17,10 +17,11 @@
     Style="{StaticResource WindowGlobal}"
     WindowStartupLocation="CenterScreen"
     mc:Ignorable="d">
-    <DockPanel Margin="{StaticResource Margin8}">
+    <DockPanel Margin="20,14">
+            <TextBlock DockPanel.Dock="Top" FontSize="20" Foreground="{DynamicResource Ink}" FontWeight="SemiBold" Margin="0,0,0,12" Text="{Binding Title, RelativeSource={RelativeSource AncestorType=Window}}" TextTrimming="CharacterEllipsis"/>
         <StackPanel
             Margin="{StaticResource Margin4}"
-            HorizontalAlignment="Center"
+            HorizontalAlignment="Right"
             DockPanel.Dock="Bottom"
             Orientation="Horizontal">
             <Button
@@ -35,10 +36,10 @@
                 Margin="{StaticResource MarginLeftRight8}"
                 Content="{x:Static resx:ResUI.TbCancel}"
                 IsCancel="true"
-                Style="{StaticResource DefButton}" />
+                Style="{StaticResource Action}" />
         </StackPanel>
 
-        <TabControl HorizontalContentAlignment="Left">
+        <TabControl Style="{StaticResource SectionTabs}" HorizontalContentAlignment="Left">
             <TabItem HorizontalAlignment="Left" Header="{x:Static resx:ResUI.TbRayFullConfigTemplate}">
                 <DockPanel Margin="{StaticResource Margin8}">
                     <Grid DockPanel.Dock="Top">
@@ -63,7 +64,7 @@
                             Style="{StaticResource ToolbarTextBlock}">
                             <Hyperlink Click="linkFullConfigTemplateDoc_Click">
                                 <TextBlock Text="{x:Static resx:ResUI.TbRayFullConfigTemplateDesc}" />
-                                <materialDesign:PackIcon Kind="Link" />
+                                <TextBlock Style="{StaticResource Symbol}" Text="&#xE71B;" />
                             </Hyperlink>
                         </TextBlock>
 
@@ -73,7 +74,8 @@
                                 VerticalAlignment="Center"
                                 Style="{StaticResource ToolbarTextBlock}"
                                 Text="{x:Static resx:ResUI.TbFullConfigTemplateEnable}" />
-                            <ToggleButton
+                            <ToggleButton AutomationProperties.Name="{x:Static resx:ResUI.TbFullConfigTemplateEnable}"
+                                Style="{StaticResource NetworkSwitch}"
                                 x:Name="rayFullConfigTemplateEnable"
                                 Margin="{StaticResource Margin8}"
                                 HorizontalAlignment="Left" />
@@ -87,7 +89,8 @@
                                 VerticalAlignment="Center"
                                 Style="{StaticResource ToolbarTextBlock}"
                                 Text="{x:Static resx:ResUI.TbAddProxyProtocolOutboundOnly}" />
-                            <ToggleButton
+                            <ToggleButton AutomationProperties.Name="{x:Static resx:ResUI.TbAddProxyProtocolOutboundOnly}"
+                                Style="{StaticResource NetworkSwitch}"
                                 x:Name="togAddProxyProtocolOutboundOnly4Ray"
                                 Margin="{StaticResource Margin8}"
                                 HorizontalAlignment="Left" />
@@ -164,7 +167,7 @@
                             Style="{StaticResource ToolbarTextBlock}">
                             <Hyperlink Click="linkFullConfigTemplateDoc_Click">
                                 <TextBlock Text="{x:Static resx:ResUI.TbSBFullConfigTemplateDesc}" />
-                                <materialDesign:PackIcon Kind="Link" />
+                                <TextBlock Style="{StaticResource Symbol}" Text="&#xE71B;" />
                             </Hyperlink>
                         </TextBlock>
 
@@ -174,7 +177,8 @@
                                 VerticalAlignment="Center"
                                 Style="{StaticResource ToolbarTextBlock}"
                                 Text="{x:Static resx:ResUI.TbFullConfigTemplateEnable}" />
-                            <ToggleButton
+                            <ToggleButton AutomationProperties.Name="{x:Static resx:ResUI.TbFullConfigTemplateEnable}"
+                                Style="{StaticResource NetworkSwitch}"
                                 x:Name="sbFullConfigTemplateEnable"
                                 Margin="{StaticResource Margin8}"
                                 HorizontalAlignment="Left" />
@@ -188,7 +192,8 @@
                                 VerticalAlignment="Center"
                                 Style="{StaticResource ToolbarTextBlock}"
                                 Text="{x:Static resx:ResUI.TbAddProxyProtocolOutboundOnly}" />
-                            <ToggleButton
+                            <ToggleButton AutomationProperties.Name="{x:Static resx:ResUI.TbAddProxyProtocolOutboundOnly}"
+                                Style="{StaticResource NetworkSwitch}"
                                 x:Name="togAddProxyProtocolOutboundOnly4Singbox"
                                 Margin="{StaticResource Margin8}"
                                 HorizontalAlignment="Left" />

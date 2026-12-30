@@ -23,29 +23,30 @@
             <BooleanToVisibilityConverter x:Key="BoolToVisConverter" />
         </ResourceDictionary>
     </Window.Resources>
-    <DockPanel>
-        <ToolBarTray DockPanel.Dock="Top">
+    <DockPanel Margin="20,14">
+            <TextBlock DockPanel.Dock="Top" FontSize="20" Foreground="{DynamicResource Ink}" FontWeight="SemiBold" Margin="0,0,0,12" Text="{Binding Title, RelativeSource={RelativeSource AncestorType=Window}}" TextTrimming="CharacterEllipsis"/>
+        <ToolBarTray DockPanel.Dock="Top" IsLocked="True" Margin="0,0,0,10" Background="{DynamicResource Subtle}">
             <ToolBar
                 HorizontalAlignment="Center"
                 VerticalAlignment="Center"
                 ClipToBounds="True"
-                Style="{StaticResource MaterialDesignToolBar}">
-                <Button x:Name="menuRoutingAdvancedAdd2">
+                Background="{DynamicResource Subtle}" Style="{StaticResource MaterialDesignToolBar}">
+                <Button Style="{StaticResource ToolAction}" x:Name="menuRoutingAdvancedAdd2">
                     <StackPanel Orientation="Horizontal">
-                        <materialDesign:PackIcon
+                        <TextBlock Style="{StaticResource Symbol}"
                             Margin="{StaticResource MarginRight8}"
                             VerticalAlignment="Center"
-                            Kind="Plus" />
+                            Text="&#xE710;" />
                         <TextBlock Style="{StaticResource ToolbarTextBlock}" Text="{x:Static resx:ResUI.menuRoutingAdvancedAdd}" />
                     </StackPanel>
                 </Button>
                 <Separator />
-                <Button x:Name="menuRoutingAdvancedImportRules2">
+                <Button Style="{StaticResource ToolAction}" x:Name="menuRoutingAdvancedImportRules2">
                     <StackPanel Orientation="Horizontal">
-                        <materialDesign:PackIcon
+                        <TextBlock Style="{StaticResource Symbol}"
                             Margin="{StaticResource MarginRight8}"
                             VerticalAlignment="Center"
-                            Kind="Import" />
+                            Text="&#xE8B5;" />
                         <TextBlock Style="{StaticResource ToolbarTextBlock}" Text="{x:Static resx:ResUI.menuRoutingAdvancedImportRules}" />
                     </StackPanel>
                 </Button>
@@ -70,7 +71,7 @@
                 Style="{StaticResource ToolbarTextBlock}">
                 <Hyperlink Click="linkdomainStrategy_Click">
                     <TextBlock Text="{x:Static resx:ResUI.TbdomainStrategy}" />
-                    <materialDesign:PackIcon Kind="Link" />
+                    <TextBlock Style="{StaticResource Symbol}" Text="&#xE71B;" />
                 </Hyperlink>
             </TextBlock>
             <ComboBox
@@ -89,7 +90,7 @@
                 Style="{StaticResource ToolbarTextBlock}">
                 <Hyperlink Click="linkdomainStrategy4Singbox_Click">
                     <TextBlock Text="{x:Static resx:ResUI.TbdomainStrategy4Singbox}" />
-                    <materialDesign:PackIcon Kind="Link" />
+                    <TextBlock Style="{StaticResource Symbol}" Text="&#xE71B;" />
                 </Hyperlink>
             </TextBlock>
             <ComboBox
@@ -101,7 +102,7 @@
                 Style="{StaticResource DefComboBox}" />
         </Grid>
 
-        <TabControl x:Name="tabAdvanced">
+        <TabControl Style="{StaticResource SectionTabs}" x:Name="tabAdvanced">
             <TabItem HorizontalAlignment="Left" Header="{x:Static resx:ResUI.TbRoutingTabRuleList}">
                 <DataGrid
                     x:Name="lstRoutings"
@@ -111,45 +112,40 @@
                     CanUserResizeRows="False"
                     CanUserSortColumns="False"
                     EnableRowVirtualization="True"
-                    GridLinesVisibility="All"
+                    GridLinesVisibility="Horizontal"
                     HeadersVisibility="Column"
                     IsReadOnly="True"
-                    Style="{StaticResource DefDataGrid}">
+                    ColumnHeaderStyle="{StaticResource AuxiliaryHeader}" Style="{StaticResource DefDataGrid}">
                     <DataGrid.ContextMenu>
                         <ContextMenu Style="{StaticResource DefContextMenu}">
                             <MenuItem
                                 x:Name="menuRoutingAdvancedAdd"
-                                Height="{StaticResource MenuItemHeight}"
-                                Header="{x:Static resx:ResUI.menuRoutingAdvancedAdd}" />
+                                Icon="&#xE710;" Header="{x:Static resx:ResUI.menuRoutingAdvancedAdd}" />
                             <MenuItem
                                 x:Name="menuRoutingAdvancedRemove"
-                                Height="{StaticResource MenuItemHeight}"
-                                Header="{x:Static resx:ResUI.menuRoutingAdvancedRemove}"
+                                Icon="&#xE74D;" Header="{x:Static resx:ResUI.menuRoutingAdvancedRemove}"
                                 InputGestureText="Back" />
                             <MenuItem
                                 x:Name="menuRoutingAdvancedSelectAll"
-                                Height="{StaticResource MenuItemHeight}"
-                                Header="{x:Static resx:ResUI.menuSelectAll}"
+                                Icon="&#xE8B3;" Header="{x:Static resx:ResUI.menuSelectAll}"
                                 InputGestureText="Ctrl+A" />
                             <MenuItem
                                 x:Name="menuRoutingAdvancedSetDefault"
-                                Height="{StaticResource MenuItemHeight}"
-                                Header="{x:Static resx:ResUI.menuRoutingAdvancedSetDefault}"
+                                Icon="&#xE73E;" Header="{x:Static resx:ResUI.menuRoutingAdvancedSetDefault}"
                                 InputGestureText="Enter" />
                             <Separator />
                             <MenuItem
                                 x:Name="menuRoutingAdvancedImportRules"
-                                Height="{StaticResource MenuItemHeight}"
-                                Header="{x:Static resx:ResUI.menuRoutingAdvancedImportRules}" />
+                                Icon="&#xE896;" Header="{x:Static resx:ResUI.menuRoutingAdvancedImportRules}" />
                         </ContextMenu>
                     </DataGrid.ContextMenu>
                     <DataGrid.Resources>
                         <Style BasedOn="{StaticResource MaterialDesignDataGridCell}" TargetType="DataGridCell">
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding IsActive}" Value="True">
-                                    <Setter Property="Background" Value="{DynamicResource MaterialDesign.Brush.Primary.Light}" />
-                                    <Setter Property="Foreground" Value="Black" />
-                                    <Setter Property="BorderBrush" Value="{DynamicResource MaterialDesign.Brush.Primary.Light}" />
+                                    <Setter Property="Background" Value="{DynamicResource Selection}" />
+                                    <Setter Property="Foreground" Value="{DynamicResource SelectedInk}" />
+                                    <Setter Property="BorderBrush" Value="{DynamicResource Selection}" />
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>

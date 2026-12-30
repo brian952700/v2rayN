@@ -2113,4 +2113,51 @@
   <data name="MsgMuxMinStreamsIgnored" xml:space="preserve">
     <value>Mux 使用最大流数量模式，最小流数量 ({0}) 将被忽略</value>
   </data>
+  <data name="ShellNodes" xml:space="preserve"><value>节点管理</value></data>
+  <data name="ShellLog" xml:space="preserve"><value>运行日志</value></data>
+  <data name="ShellAdd" xml:space="preserve"><value>添加节点</value></data>
+  <data name="ShellImport" xml:space="preserve"><value>剪贴板导入</value></data>
+  <data name="ShellFind" xml:space="preserve"><value>搜索节点，按 Enter 筛选</value></data>
+  <data name="ShellNow" xml:space="preserve"><value>当前节点</value></data>
+  <data name="ShellTest" xml:space="preserve"><value>测延迟</value></data>
+  <data name="ShellSpeed" xml:space="preserve"><value>测速</value></data>
+  <data name="ShellSwitch" xml:space="preserve"><value>收起或展开导航</value></data>
+  <data name="ShellEmpty" xml:space="preserve"><value>暂无可显示的节点</value></data>
+  <data name="ShellEmptyHelp" xml:space="preserve"><value>清除筛选条件，或按 Ctrl+V 导入节点链接</value></data>
+  <data name="ShellFailed" xml:space="preserve"><value>失败</value></data>
+  <data name="ShellRefresh" xml:space="preserve"><value>测试当前连接</value></data>
+  <data name="ShellClose" xml:space="preserve"><value>关闭</value></data>
+  <data name="ShellShortRouting" xml:space="preserve"><value>路由规则</value></data>
+  <data name="ShellGroup" xml:space="preserve"><value>订阅分组</value></data>
+  <data name="ShellDetails" xml:space="preserve"><value>详细列</value></data>
+  <data name="ShellSummary" xml:space="preserve"><value>精简列</value></data>
+  <data name="ShellCount" xml:space="preserve"><value>{0} 个节点</value></data>
+  <data name="ShellManual" xml:space="preserve"><value>按协议添加</value></data>
+  <data name="ShellTidy" xml:space="preserve"><value>清理节点</value></data>
+  <data name="ShellInclude" xml:space="preserve"><value>参与更新</value></data>
+  <data name="ShellComponent" xml:space="preserve"><value>组件</value></data>
+  <data name="ShellPreview" xml:space="preserve"><value>预发布版</value></data>
+  <data name="ShellResult" xml:space="preserve"><value>检查结果</value></data>
+  <data name="ShellSystemTheme" xml:space="preserve"><value>跟随系统</value></data>
+  <data name="ShellLightTheme" xml:space="preserve"><value>浅色</value></data>
+  <data name="ShellDarkTheme" xml:space="preserve"><value>深色</value></data>
+  <data name="Swatch_red" xml:space="preserve"><value>红色</value></data>
+  <data name="Swatch_pink" xml:space="preserve"><value>粉色</value></data>
+  <data name="Swatch_purple" xml:space="preserve"><value>紫色</value></data>
+  <data name="Swatch_deeppurple" xml:space="preserve"><value>深紫色</value></data>
+  <data name="Swatch_indigo" xml:space="preserve"><value>靛蓝色</value></data>
+  <data name="Swatch_blue" xml:space="preserve"><value>蓝色</value></data>
+  <data name="Swatch_lightblue" xml:space="preserve"><value>浅蓝色</value></data>
+  <data name="Swatch_cyan" xml:space="preserve"><value>青色</value></data>
+  <data name="Swatch_teal" xml:space="preserve"><value>蓝绿色</value></data>
+  <data name="Swatch_green" xml:space="preserve"><value>绿色</value></data>
+  <data name="Swatch_lightgreen" xml:space="preserve"><value>浅绿色</value></data>
+  <data name="Swatch_lime" xml:space="preserve"><value>黄绿色</value></data>
+  <data name="Swatch_yellow" xml:space="preserve"><value>黄色</value></data>
+  <data name="Swatch_amber" xml:space="preserve"><value>琥珀色</value></data>
+  <data name="Swatch_orange" xml:space="preserve"><value>橙色</value></data>
+  <data name="Swatch_deeporange" xml:space="preserve"><value>深橙色</value></data>
+  <data name="Swatch_brown" xml:space="preserve"><value>棕色</value></data>
+  <data name="Swatch_grey" xml:space="preserve"><value>灰色</value></data>
+  <data name="Swatch_bluegrey" xml:space="preserve"><value>蓝灰色</value></data>
 </root>

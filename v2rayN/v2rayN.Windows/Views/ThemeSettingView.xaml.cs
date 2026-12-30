@@ -12,7 +12,12 @@ public partial class ThemeSettingView
         InitializeComponent();
         ViewModel = new ThemeSettingViewModel();
 
-        cmbCurrentTheme.ItemsSource = Utils.GetEnumNames<ETheme>().Take(3).ToList();
+        cmbCurrentTheme.ItemsSource = new[]
+        {
+            new { Value = nameof(ETheme.FollowSystem), Display = ShellText.SystemTheme },
+            new { Value = nameof(ETheme.Dark), Display = ShellText.DarkTheme },
+            new { Value = nameof(ETheme.Light), Display = ShellText.LightTheme }
+        };
         cmbCurrentFontSize.ItemsSource = Enumerable.Range(Global.MinFontSize, Global.MinFontSizeCount).ToList();
         cmbCurrentLanguage.ItemsSource = Global.LanguageOptions;
 

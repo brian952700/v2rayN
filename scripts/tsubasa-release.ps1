@@ -60,9 +60,10 @@ function Add-Core($Folder,$Url,$Hash,$Files) {
 }
 Add-Core 'xray' 'https://github.com/XTLS/Xray-core/releases/download/v26.12.22/Xray-windows-64.zip' '911102b2e68f91e38c44a54081657c25c586a1f4119a809b68e24c2e382a369d' @('xray.exe','wintun.dll','LICENSE','LICENSE-Wintun')
 Add-Core 'sing_box' 'https://github.com/SagerNet/sing-box/releases/download/v1.14.11/sing-box-1.14.11-windows-amd64.zip' '8cccfc8e6c8f1fe5c52095f62140b86c0b507a94b94010db4281b7dec7c27405' @('sing-box.exe','libcronet.dll','LICENSE')
-Add-Core 'yamabiko' 'https://github.com/AFK-in-RL/yamabiko/releases/download/v312.25/yamabiko-312.25-windows-amd64.zip' '1fcfcacb85bca2f5f449500c74894dd4e62c584f961ae97f81743472df55db0a' @('yamabiko.exe','wintun.dll','LICENSE','NOTICE','THIRD-PARTY-LICENSES.txt')
+Add-Core 'yamabiko' 'https://github.com/AFK-in-RL/yamabiko/releases/download/v313.05/yamabiko-313.05-windows-amd64.zip' '40d27cf98d5baf680eb81735b40d8cae4d42b304e87bcc8661b546dd13f306f3' @('yamabiko.exe','wintun.dll','LICENSE','NOTICE','THIRD-PARTY-LICENSES.txt')
 if ((& "$bin/yamabiko/yamabiko.exe" -version 2>&1 | Out-String) -notmatch 'wire protocol 2;') { throw 'Unexpected wire version' }
 Download-RuleAssets $bin
+Remove-Item -LiteralPath (Join-Path $app 'libSkiaSharp.pdb') -ErrorAction SilentlyContinue
 if (Get-ChildItem $app -Recurse -Force | Where-Object Name -Match '^(guiConfigs|binConfigs|guiLogs)$|\.(db|toml|log)$') { throw 'User files in build' }
 $package = "$dest/v2rayN-windows-64.zip"
 [IO.Compression.ZipFile]::CreateFromDirectory($app,$package,[IO.Compression.CompressionLevel]::Fastest,$true)

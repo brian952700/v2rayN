@@ -2,6 +2,7 @@
     x:Class="v2rayN.Views.ThemeSettingView"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:conv="clr-namespace:v2rayN.Converters"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:reactiveui="http://reactiveui.net"
@@ -12,7 +13,10 @@
     x:TypeArguments="vms:ThemeSettingViewModel"
     Style="{StaticResource ViewGlobal}"
     mc:Ignorable="d">
-    <StackPanel Margin="{StaticResource Margin8}">
+    <UserControl.Resources>
+        <conv:SwatchLabelConverter x:Key="SwatchLabel"/>
+    </UserControl.Resources>
+    <StackPanel Margin="4,2">
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
@@ -34,11 +38,13 @@
                 Text="{x:Static resx:ResUI.TbSettingsTheme}" />
             <ComboBox
                 x:Name="cmbCurrentTheme"
+                DisplayMemberPath="Display" SelectedValuePath="Value"
+                AutomationProperties.Name="{x:Static resx:ResUI.TbSettingsTheme}"
                 Grid.Row="1"
                 Grid.Column="1"
-                Width="120"
-                Margin="{StaticResource Margin8}"
-                Style="{StaticResource DefComboBox}" />
+                Width="174"
+                Margin="8,6"
+                Style="{StaticResource Choice}" />
 
             <TextBlock
                 Grid.Row="2"
@@ -48,12 +54,25 @@
                 Text="{x:Static resx:ResUI.TbSettingsColor}" />
             <ComboBox
                 x:Name="cmbSwatches"
+                AutomationProperties.Name="{x:Static resx:ResUI.TbSettingsColor}"
                 Grid.Row="2"
                 Grid.Column="1"
-                Width="120"
-                Margin="{StaticResource Margin8}"
-                DisplayMemberPath="Name"
-                Style="{StaticResource DefComboBox}" />
+                Width="174"
+                Margin="8,6"
+                Style="{StaticResource Choice}">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Orientation="Horizontal">
+                            <Border Width="14" Height="14" CornerRadius="4" Margin="0,0,9,0">
+                                <Border.Background>
+                                    <SolidColorBrush Color="{Binding ExemplarHue.Color}"/>
+                                </Border.Background>
+                            </Border>
+                            <TextBlock Text="{Binding Name, Converter={StaticResource SwatchLabel}}"/>
+                        </StackPanel>
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
 
             <TextBlock
                 Grid.Row="3"
@@ -63,11 +82,12 @@
                 Text="{x:Static resx:ResUI.TbSettingsFontSize}" />
             <ComboBox
                 x:Name="cmbCurrentFontSize"
+                AutomationProperties.Name="{x:Static resx:ResUI.TbSettingsFontSize}"
                 Grid.Row="3"
                 Grid.Column="1"
-                Width="120"
-                Margin="{StaticResource Margin8}"
-                Style="{StaticResource DefComboBox}" />
+                Width="174"
+                Margin="8,6"
+                Style="{StaticResource Choice}" />
 
             <TextBlock
                 Grid.Row="4"
@@ -77,13 +97,14 @@
                 Text="{x:Static resx:ResUI.TbSettingsLanguage}" />
             <ComboBox
                 x:Name="cmbCurrentLanguage"
+                AutomationProperties.Name="{x:Static resx:ResUI.TbSettingsLanguage}"
                 Grid.Row="4"
                 Grid.Column="1"
-                Width="120"
-                Margin="{StaticResource Margin8}"
+                Width="174"
+                Margin="8,6"
                 DisplayMemberPath="Display"
                 SelectedValuePath="Value"
-                Style="{StaticResource DefComboBox}" />
+                Style="{StaticResource Choice}" />
         </Grid>
     </StackPanel>
 </reactiveui:ReactiveUserControl>

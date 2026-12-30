@@ -19,10 +19,11 @@
     WindowStartupLocation="CenterScreen"
     mc:Ignorable="d">
 
-    <DockPanel Margin="{StaticResource Margin8}">
+    <DockPanel Margin="20,14">
+            <TextBlock DockPanel.Dock="Top" FontSize="20" Foreground="{DynamicResource Ink}" FontWeight="SemiBold" Margin="0,0,0,12" Text="{Binding Title, RelativeSource={RelativeSource AncestorType=Window}}" TextTrimming="CharacterEllipsis"/>
         <StackPanel
             Margin="{StaticResource Margin4}"
-            HorizontalAlignment="Center"
+            HorizontalAlignment="Right"
             DockPanel.Dock="Bottom"
             Orientation="Horizontal">
             <Button
@@ -37,7 +38,7 @@
                 Margin="{StaticResource MarginLeftRight8}"
                 Content="{x:Static resx:ResUI.TbCancel}"
                 IsCancel="true"
-                Style="{StaticResource DefButton}" />
+                Style="{StaticResource Action}" />
         </StackPanel>
 
         <Grid DockPanel.Dock="Top">
@@ -134,7 +135,7 @@
             </Grid>
         </Grid>
 
-        <TabControl
+        <TabControl Style="{StaticResource SectionTabs}"
             x:Name="tabControl"
             Margin="{StaticResource Margin8}"
             HorizontalContentAlignment="Left"
@@ -204,45 +205,38 @@
                     CanUserResizeRows="False"
                     CanUserSortColumns="False"
                     EnableRowVirtualization="True"
-                    GridLinesVisibility="All"
+                    GridLinesVisibility="Horizontal"
                     HeadersVisibility="Column"
                     IsReadOnly="True"
-                    Style="{StaticResource DefDataGrid}">
+                    ColumnHeaderStyle="{StaticResource AuxiliaryHeader}" Style="{StaticResource DefDataGrid}">
                     <DataGrid.ContextMenu>
                         <ContextMenu Style="{StaticResource DefContextMenu}">
                             <MenuItem
                                 x:Name="menuAddChildServer"
-                                Height="{StaticResource MenuItemHeight}"
-                                Header="{x:Static resx:ResUI.menuAddChildServer}" />
+                                Icon="&#xE710;" Header="{x:Static resx:ResUI.menuAddChildServer}" />
                             <MenuItem
                                 x:Name="menuRemoveChildServer"
-                                Height="{StaticResource MenuItemHeight}"
-                                Header="{x:Static resx:ResUI.menuRemoveChildServer}" />
+                                Icon="&#xE738;" Header="{x:Static resx:ResUI.menuRemoveChildServer}" />
                             <MenuItem
                                 x:Name="menuSelectAllChild"
-                                Height="{StaticResource MenuItemHeight}"
-                                Header="{x:Static resx:ResUI.menuSelectAll}"
+                                Icon="&#xE8B3;" Header="{x:Static resx:ResUI.menuSelectAll}"
                                 InputGestureText="Ctrl+A" />
                             <Separator />
                             <MenuItem
                                 x:Name="menuMoveTop"
-                                Height="{StaticResource MenuItemHeight}"
-                                Header="{x:Static resx:ResUI.menuMoveTop}"
+                                Icon="&#xE898;" Header="{x:Static resx:ResUI.menuMoveTop}"
                                 InputGestureText="T" />
                             <MenuItem
                                 x:Name="menuMoveUp"
-                                Height="{StaticResource MenuItemHeight}"
-                                Header="{x:Static resx:ResUI.menuMoveUp}"
+                                Icon="&#xE74A;" Header="{x:Static resx:ResUI.menuMoveUp}"
                                 InputGestureText="U" />
                             <MenuItem
                                 x:Name="menuMoveDown"
-                                Height="{StaticResource MenuItemHeight}"
-                                Header="{x:Static resx:ResUI.menuMoveDown}"
+                                Icon="&#xE74B;" Header="{x:Static resx:ResUI.menuMoveDown}"
                                 InputGestureText="D" />
                             <MenuItem
                                 x:Name="menuMoveBottom"
-                                Height="{StaticResource MenuItemHeight}"
-                                Header="{x:Static resx:ResUI.menuMoveBottom}"
+                                Icon="&#xE896;" Header="{x:Static resx:ResUI.menuMoveBottom}"
                                 InputGestureText="B" />
                         </ContextMenu>
                     </DataGrid.ContextMenu>
@@ -283,10 +277,10 @@
                     CanUserResizeRows="False"
                     CanUserSortColumns="False"
                     EnableRowVirtualization="True"
-                    GridLinesVisibility="All"
+                    GridLinesVisibility="Horizontal"
                     HeadersVisibility="Column"
                     IsReadOnly="True"
-                    Style="{StaticResource DefDataGrid}">
+                    ColumnHeaderStyle="{StaticResource AuxiliaryHeader}" Style="{StaticResource DefDataGrid}">
                     <DataGrid.Columns>
                         <DataGridTextColumn
                             Width="150"

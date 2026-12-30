@@ -47,15 +47,15 @@ public partial class ThemeSettingViewModel : MyReactiveObject
     private void BindingUI()
     {
         Swatches.AddRange(new SwatchesProvider().Swatches);
-        if (!_config.UiItem.ColorPrimaryName.IsNullOrEmpty())
-        {
-            SelectedSwatch = Swatches.FirstOrDefault(t => t.Name == _config.UiItem.ColorPrimaryName);
-        }
-        CurrentTheme = _config.UiItem.CurrentTheme;
-        CurrentFontSize = _config.UiItem.CurrentFontSize;
+        // Display the effective defaults in the flyout without writing them to disk on startup.
+        SelectedSwatch = Swatches.FirstOrDefault(t => t.Name == _config.UiItem.ColorPrimaryName)
+            ?? Swatches.FirstOrDefault(t => t.Name.Equals("blue", StringComparison.OrdinalIgnoreCase));
+        CurrentTheme = _config.UiItem.CurrentTheme.IsNullOrEmpty() ? nameof(ETheme.FollowSystem) : _config.UiItem.CurrentTheme;
+        CurrentFontSize = _config.UiItem.CurrentFontSize >= Global.MinFontSize ? _config.UiItem.CurrentFontSize : 14;
         CurrentLanguage = _config.UiItem.CurrentLanguage;
 
         this.WhenAnyValue(x => x.CurrentTheme)
+            .Skip(1)
             .Where(y => y != null && !y.IsNullOrEmpty())
             .SubscribeAsync(async _ =>
              {
@@ -68,6 +68,7 @@ public partial class ThemeSettingViewModel : MyReactiveObject
              });
 
         this.WhenAnyValue(x => x.SelectedSwatch)
+            .Skip(1)
              .Where(y => y != null && !y.Name.IsNullOrEmpty())
              .SubscribeAsync(async _ =>
              {
@@ -87,6 +88,7 @@ public partial class ThemeSettingViewModel : MyReactiveObject
              });
 
         this.WhenAnyValue(x => x.CurrentFontSize)
+            .Skip(1)
               .Where(y => y > 0)
               .SubscribeAsync(async _ =>
               {
@@ -124,6 +126,7 @@ public partial class ThemeSettingViewModel : MyReactiveObject
         var theme = _paletteHelper.GetTheme();
         theme.SetBaseTheme(baseTheme);
         _paletteHelper.SetTheme(theme);
+        FluentPalette.Apply(theme.Background, theme.PrimaryMid.Color);
 
         WindowsUtils.SetDarkBorder(Application.Current.MainWindow, CurrentTheme);
     }
@@ -138,7 +141,7 @@ public partial class ThemeSettingViewModel : MyReactiveObject
 
         Application.Current.Resources["StdFontSize"] = size;
         Application.Current.Resources["StdFontSize1"] = size + 1;
-        Application.Current.Resources["StdFontSize-1"] = size - 1;
+        Application.Current.Resources["StdFontSize-1"] = Math.Max(12, size - 1);
     }
 
     public void ChangePrimaryColor(System.Windows.Media.Color color)
@@ -150,6 +153,7 @@ public partial class ThemeSettingViewModel : MyReactiveObject
         theme.PrimaryDark = new ColorPair(color.Darken());
 
         _paletteHelper.SetTheme(theme);
+        FluentPalette.Apply(theme.Background, theme.PrimaryMid.Color);
     }
 
     public static void RegisterSystemColorSet(Config config, Action updateFunc)

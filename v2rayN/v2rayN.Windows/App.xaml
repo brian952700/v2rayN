@@ -13,11 +13,11 @@
                     PrimaryColor="Blue"
                     SecondaryColor="Lime" />
                 <ResourceDictionary Source="pack://application:,,,/MaterialDesignThemes.Wpf;component/Themes/MaterialDesign2.Defaults.xaml" />
+                <ResourceDictionary Source="Resources/Fluent.xaml" />
             </ResourceDictionary.MergedDictionaries>
-            <system:Double x:Key="MenuItemHeight">32</system:Double>
-            <system:Double x:Key="StdFontSize">12</system:Double>
-            <system:Double x:Key="StdFontSize1">13</system:Double>
-            <system:Double x:Key="StdFontSize-1">11</system:Double>
+            <system:Double x:Key="StdFontSize">14</system:Double>
+            <system:Double x:Key="StdFontSize1">15</system:Double>
+            <system:Double x:Key="StdFontSize-1">13</system:Double>
 
             <conv:InverseBooleanConverter x:Key="InverseBooleanConverter" />
             <Thickness
@@ -62,21 +62,29 @@
                 Left="0"
                 Right="8"
                 Top="0" />
+            <Style x:Key="FluentText" TargetType="TextBlock">
+                <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+                <Setter Property="FontFamily" Value="{x:Static conv:MaterialDesignFonts.MyFont}"/>
+                <Setter Property="FontWeight" Value="Normal"/>
+                <Setter Property="VerticalAlignment" Value="Center"/>
+            </Style>
             <Style
                 x:Key="ModuleTitle"
-                BasedOn="{StaticResource MaterialDesignTextBlock}"
+                BasedOn="{StaticResource FluentText}"
                 TargetType="{x:Type TextBlock}">
                 <Setter Property="FontSize" Value="{DynamicResource StdFontSize1}" />
+                <Setter Property="FontWeight" Value="SemiBold"/>
+                <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
             </Style>
             <Style
                 x:Key="ToolbarTextBlock"
-                BasedOn="{StaticResource MaterialDesignTextBlock}"
+                BasedOn="{StaticResource FluentText}"
                 TargetType="{x:Type TextBlock}">
                 <Setter Property="FontSize" Value="{DynamicResource StdFontSize}" />
             </Style>
             <Style
                 x:Key="StatusbarItem"
-                BasedOn="{StaticResource MaterialDesignTextBlock}"
+                BasedOn="{StaticResource FluentText}"
                 TargetType="{x:Type TextBlock}">
                 <Setter Property="FontSize" Value="{DynamicResource StdFontSize}" />
                 <Setter Property="Padding" Value="0" />
@@ -116,13 +124,13 @@
             </Style>
             <Style
                 x:Key="DefButton"
-                BasedOn="{StaticResource MaterialDesignRaisedButton}"
+                BasedOn="{StaticResource PrimaryAction}"
                 TargetType="{x:Type ButtonBase}">
                 <Setter Property="FontSize" Value="{DynamicResource StdFontSize}" />
             </Style>
             <Style
                 x:Key="DefContextMenu"
-                BasedOn="{StaticResource MaterialDesignContextMenu}"
+                BasedOn="{StaticResource FlyoutMenu}"
                 TargetType="{x:Type ContextMenu}">
                 <Setter Property="FontSize" Value="{DynamicResource StdFontSize}" />
                 <Setter Property="FontFamily" Value="{x:Static conv:MaterialDesignFonts.MyFont}" />
@@ -138,21 +146,47 @@
 
             <Style
                 x:Key="DefComboBox"
-                BasedOn="{StaticResource MaterialDesignComboBox}"
+                BasedOn="{StaticResource MaterialDesignOutlinedComboBox}"
                 TargetType="{x:Type ComboBox}">
+                <Setter Property="Padding" Value="9,6"/>
+                <Setter Property="Background" Value="{DynamicResource Surface}"/>
+                <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource Stroke}"/>
+                <Setter Property="FontFamily" Value="{x:Static conv:MaterialDesignFonts.MyFont}"/>
+                <Setter Property="ItemContainerStyle" Value="{StaticResource ChoiceItem}"/>
                 <Setter Property="FontSize" Value="{DynamicResource StdFontSize}" />
                 <Setter Property="HorizontalAlignment" Value="Left" />
+            </Style>
+            <Style x:Key="AuxiliaryHeader" TargetType="DataGridColumnHeader" BasedOn="{StaticResource MaterialDesignDataGridColumnHeader}">
+                <Setter Property="Padding" Value="12,4"/>
+                <Setter Property="Background" Value="{DynamicResource Subtle}"/>
+                <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
+                <Setter Property="FontWeight" Value="Normal"/>
+                <Setter Property="FontSize" Value="{DynamicResource StdFontSize-1}"/>
+                <Setter Property="ToolTip" Value="{Binding Content, RelativeSource={RelativeSource Self}}"/>
             </Style>
             <Style
                 x:Key="DefDataGrid"
                 BasedOn="{StaticResource MaterialDesignDataGrid}"
                 TargetType="{x:Type DataGrid}">
+                <Setter Property="FontFamily" Value="{x:Static conv:MaterialDesignFonts.MyFont}" />
+                <Setter Property="RowBackground" Value="{DynamicResource Surface}"/>
+                <Setter Property="Background" Value="{DynamicResource Surface}"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource Stroke}"/>
+                <Setter Property="HorizontalGridLinesBrush" Value="{DynamicResource Divider}"/>
+                <Setter Property="MinRowHeight" Value="38"/>
+                <Setter Property="ColumnHeaderHeight" Value="38"/>
                 <Setter Property="FontSize" Value="{DynamicResource StdFontSize}" />
             </Style>
             <Style
                 x:Key="DefTextBox"
-                BasedOn="{StaticResource MaterialDesignTextBox}"
+                BasedOn="{StaticResource MaterialDesignOutlinedTextBox}"
                 TargetType="{x:Type TextBox}">
+                <Setter Property="Padding" Value="9,6"/>
+                <Setter Property="Background" Value="{DynamicResource Surface}"/>
+                <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource Stroke}"/>
+                <Setter Property="FontFamily" Value="{x:Static conv:MaterialDesignFonts.MyFont}"/>
                 <Setter Property="FontSize" Value="{DynamicResource StdFontSize}" />
             </Style>
             <Style
@@ -186,19 +220,19 @@
             </Style>
             <Style
                 x:Key="ListItemTitle"
-                BasedOn="{StaticResource MaterialDesignTextBlock}"
+                BasedOn="{StaticResource FluentText}"
                 TargetType="{x:Type TextBlock}">
                 <Setter Property="FontSize" Value="{DynamicResource StdFontSize}" />
             </Style>
             <Style
                 x:Key="ListItemSubTitle"
-                BasedOn="{StaticResource MaterialDesignTextBlock}"
+                BasedOn="{StaticResource FluentText}"
                 TargetType="{x:Type TextBlock}">
                 <Setter Property="FontSize" Value="{DynamicResource StdFontSize}" />
             </Style>
             <Style
                 x:Key="ListItemSubTitle2"
-                BasedOn="{StaticResource MaterialDesignTextBlock}"
+                BasedOn="{StaticResource FluentText}"
                 TargetType="{x:Type TextBlock}">
                 <Setter Property="FontSize" Value="{DynamicResource StdFontSize-1}" />
             </Style>
@@ -207,29 +241,36 @@
                 x:Key="WindowGlobal"
                 BasedOn="{StaticResource {x:Type Window}}"
                 TargetType="{x:Type Window}">
-                <Setter Property="TextOptions.TextFormattingMode" Value="Display" />
-                <Setter Property="TextOptions.TextRenderingMode" Value="ClearType" />
-                <Setter Property="TextOptions.TextHintingMode" Value="Fixed" />
-                <Setter Property="TextElement.Foreground" Value="{DynamicResource MaterialDesignBody}" />
-                <Setter Property="Background" Value="{DynamicResource MaterialDesignPaper}" />
+                <Setter Property="TextOptions.TextFormattingMode" Value="Ideal" />
+                <Setter Property="TextOptions.TextRenderingMode" Value="Grayscale" />
+                <Setter Property="TextOptions.TextHintingMode" Value="Animated" />
+                <Setter Property="TextElement.Foreground" Value="{DynamicResource Ink}" />
+                <Setter Property="Background" Value="{DynamicResource Surface}" />
+                <Setter Property="FontSize" Value="{DynamicResource StdFontSize}" />
                 <Setter Property="TextElement.FontFamily" Value="{x:Static conv:MaterialDesignFonts.MyFont}" />
                 <Setter Property="FontFamily" Value="{x:Static conv:MaterialDesignFonts.MyFont}" />
+                <Setter Property="UseLayoutRounding" Value="True"/>
+                <Setter Property="Icon" Value="/Resources/v2rayN.ico"/>
                 <Setter Property="ResizeMode" Value="CanResize" />
             </Style>
             <Style
                 x:Key="ViewGlobal"
                 BasedOn="{StaticResource {x:Type UserControl}}"
                 TargetType="{x:Type UserControl}">
-                <Setter Property="TextOptions.TextFormattingMode" Value="Display" />
-                <Setter Property="TextOptions.TextRenderingMode" Value="ClearType" />
-                <Setter Property="TextOptions.TextHintingMode" Value="Fixed" />
-                <Setter Property="TextElement.Foreground" Value="{DynamicResource MaterialDesignBody}" />
-                <Setter Property="Background" Value="{DynamicResource MaterialDesignPaper}" />
+                <Setter Property="TextOptions.TextFormattingMode" Value="Ideal" />
+                <Setter Property="TextOptions.TextRenderingMode" Value="Grayscale" />
+                <Setter Property="TextOptions.TextHintingMode" Value="Animated" />
+                <Setter Property="TextElement.Foreground" Value="{DynamicResource Ink}" />
+                <Setter Property="Background" Value="{DynamicResource Surface}" />
+                <Setter Property="FontSize" Value="{DynamicResource StdFontSize}" />
                 <Setter Property="TextElement.FontFamily" Value="{x:Static conv:MaterialDesignFonts.MyFont}" />
                 <Setter Property="FontFamily" Value="{x:Static conv:MaterialDesignFonts.MyFont}" />
             </Style>
+            <Style x:Key="NetworkSwitch" TargetType="ToggleButton" BasedOn="{StaticResource SwitchBase}">
+                <EventSetter Event="Click" Handler="AnimateSwitch"/>
+            </Style>
             <Style x:Key="FlatExpander" TargetType="{x:Type Expander}">
-                <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBody}" />
+                <Setter Property="Foreground" Value="{DynamicResource Ink}" />
                 <Setter Property="Template">
                     <Setter.Value>
                         <ControlTemplate TargetType="{x:Type Expander}">
@@ -241,7 +282,7 @@
                                     BorderThickness="0"
                                     Content="{TemplateBinding Header}"
                                     Cursor="Hand"
-                                    Focusable="False"
+                                    Focusable="True"
                                     IsChecked="{Binding IsExpanded, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
                                     Style="{x:Null}">
                                     <ToggleButton.Template>
@@ -263,7 +304,7 @@
                                                     ContentSource="Content"
                                                     TextElement.FontSize="{DynamicResource StdFontSize}"
                                                     TextElement.Foreground="{DynamicResource MaterialDesignBody}" />
-                                                <materialDesign:PackIcon
+                                                <TextBlock Style="{StaticResource Symbol}"
                                                     x:Name="Arrow"
                                                     Grid.Column="1"
                                                     Width="16"
@@ -271,7 +312,7 @@
                                                     HorizontalAlignment="Right"
                                                     VerticalAlignment="Center"
                                                     Foreground="{DynamicResource MaterialDesignBody}"
-                                                    Kind="ChevronDown" />
+                                                    Text="&#xE70D;" />
                                             </Grid>
                                             <ControlTemplate.Triggers>
                                                 <Trigger Property="IsChecked" Value="True">

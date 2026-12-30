@@ -52,10 +52,11 @@
             </Style>
         </ResourceDictionary>
     </Window.Resources>
-    <DockPanel Margin="{StaticResource Margin8}">
+    <DockPanel Margin="20,14">
+            <TextBlock DockPanel.Dock="Top" FontSize="20" Foreground="{DynamicResource Ink}" FontWeight="SemiBold" Margin="0,0,0,12" Text="{Binding Title, RelativeSource={RelativeSource AncestorType=Window}}" TextTrimming="CharacterEllipsis"/>
         <StackPanel
             Margin="0,8,0,4"
-            HorizontalAlignment="Center"
+            HorizontalAlignment="Right"
             DockPanel.Dock="Bottom"
             Orientation="Horizontal">
             <Button
@@ -70,7 +71,7 @@
                 Margin="{StaticResource MarginLeftRight8}"
                 Content="{x:Static resx:ResUI.TbCancel}"
                 IsCancel="true"
-                Style="{StaticResource DefButton}" />
+                Style="{StaticResource Action}" />
         </StackPanel>
         <Separator
             Margin="0,4,0,0"
@@ -277,7 +278,8 @@
                             Grid.Column="0"
                             Style="{StaticResource FormLabel}"
                             Text="{x:Static resx:ResUI.TbUot}" />
-                        <ToggleButton
+                        <ToggleButton AutomationProperties.Name="{x:Static resx:ResUI.TbUot}"
+                            Style="{StaticResource NetworkSwitch}"
                             x:Name="togUotEnabled3"
                             Grid.Row="2"
                             Grid.Column="1"
@@ -813,7 +815,7 @@
                             Grid.Column="1"
                             VerticalAlignment="Center"
                             Orientation="Horizontal">
-                            <ToggleButton
+                            <ToggleButton Style="{StaticResource NetworkSwitch}"
                                 x:Name="togNaiveQuic12"
                                 Margin="{StaticResource Margin4}"
                                 VerticalAlignment="Center" />
@@ -844,7 +846,8 @@
                             Grid.Column="0"
                             Style="{StaticResource FormLabel}"
                             Text="{x:Static resx:ResUI.TbUot}" />
-                        <ToggleButton
+                        <ToggleButton AutomationProperties.Name="{x:Static resx:ResUI.TbUot}"
+                            Style="{StaticResource NetworkSwitch}"
                             x:Name="togUotEnabled12"
                             Grid.Row="4"
                             Grid.Column="1"
@@ -991,7 +994,7 @@
                                     VerticalAlignment="Center"
                                     Style="{StaticResource ToolbarTextBlock}"
                                     Text="Xray" />
-                                <ToggleButton
+                                <ToggleButton Style="{StaticResource NetworkSwitch}"
                                     x:Name="togMux4Ray"
                                     Margin="{StaticResource Margin4}"
                                     VerticalAlignment="Center" />
@@ -1005,7 +1008,7 @@
                                     VerticalAlignment="Center"
                                     Style="{StaticResource ToolbarTextBlock}"
                                     Text="sing-box" />
-                                <ToggleButton
+                                <ToggleButton Style="{StaticResource NetworkSwitch}"
                                     x:Name="togMux4Box"
                                     Margin="{StaticResource Margin4}"
                                     VerticalAlignment="Center" />
@@ -1211,7 +1214,8 @@
                                                     Style="{StaticResource ToolbarTextBlock}"
                                                     Text="{x:Static resx:ResUI.TbSettingsMux4SboxPadding}"
                                                     TextWrapping="Wrap" />
-                                                <ToggleButton
+                                                <ToggleButton AutomationProperties.Name="{x:Static resx:ResUI.TbSettingsMux4SboxPadding}"
+                                                    Style="{StaticResource NetworkSwitch}"
                                                     x:Name="togMuxPadding4Box"
                                                     Grid.Row="4"
                                                     Grid.Column="1"
@@ -1499,7 +1503,8 @@
                                     Grid.Column="0"
                                     Style="{StaticResource FormLabel}"
                                     Text="{x:Static resx:ResUI.XdriveS3PathStyle}" />
-                                <ToggleButton
+                                <ToggleButton AutomationProperties.Name="{x:Static resx:ResUI.XdriveS3PathStyle}"
+                                    Style="{StaticResource NetworkSwitch}"
                                     x:Name="togPathStyleXdrive"
                                     Grid.Row="7"
                                     Grid.Column="1"
@@ -1815,7 +1820,8 @@
                             Grid.Column="0"
                             Style="{StaticResource FormLabel}"
                             Text="{x:Static resx:ResUI.TbAllowInsecure}" />
-                        <ToggleButton
+                        <ToggleButton AutomationProperties.Name="{x:Static resx:ResUI.TbAllowInsecure}"
+                            Style="{StaticResource NetworkSwitch}"
                             x:Name="togAllowInsecure"
                             Grid.Row="3"
                             Grid.Column="1"
