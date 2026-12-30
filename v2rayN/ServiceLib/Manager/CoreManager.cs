@@ -164,22 +164,37 @@ public class CoreManager
 
     /// <param name="mainContext">Resolved main context (with pre-socks ports already merged if applicable).</param>
     /// <param name="preContext">Optional pre-socks context passed to <see cref="CoreStartPreService"/>.</param>
-    public async Task LoadCore(CoreConfigContext? mainContext, CoreConfigContext? preContext)
+    public async Task<bool> LoadCore(CoreConfigContext? mainContext, CoreConfigContext? preContext)
     {
         if (mainContext == null)
         {
             await UpdateFunc(false, ResUI.CheckServerSettings);
-            return;
+            return false;
         }
 
         var node = mainContext.Node;
+        if (node.ConfigType == EConfigType.Tsubasa && !File.Exists(Utils.GetBinPath("yamabiko.exe", "yamabiko")))
+        {
+            await UpdateFunc(true, R3Text.Pick("缺少 Yamabiko，无法启动。", "Yamabiko is missing."));
+            return false;
+        }
+        foreach (var core in new ECoreType?[] { mainContext.RunCoreType, preContext?.RunCoreType })
+        {
+            if (core == null) continue;
+            var info = CoreInfoManager.Instance.GetCoreInfo(core.Value);
+            if (string.IsNullOrEmpty(CoreInfoManager.Instance.GetCoreExecFile(info, out var msg)))
+            {
+                await UpdateFunc(true, msg);
+                return false;
+            }
+        }
         var bridgePort = 0;
         if (node.ConfigType == EConfigType.Tsubasa)
         {
             if (!OperatingSystem.IsWindows())
             {
                 await UpdateFunc(true, "Tsubasa requires Windows.");
-                return;
+                return false;
             }
             bridgePort = Utils.GetFreePort(Random.Shared.Next(32000, 48000));
             var local = new ProfileItem
@@ -196,7 +211,7 @@ public class CoreManager
         if (result.Success != true)
         {
             await UpdateFunc(true, result.Msg);
-            return;
+            return false;
         }
 
         await UpdateFunc(false, $"{node.GetSummary()}");
@@ -218,30 +233,31 @@ public class CoreManager
             {
                 StopYamabiko();
                 await UpdateFunc(true, $"Tsubasa: {ex.Message}");
-                return;
+                return false;
             }
         }
         if (!await CoreStart(mainContext))
         {
             StopYamabiko();
-            return;
+            return false;
         }
 
-        await WaitForProxyPort(preContext);
-        if (!await CoreStartPreService(preContext))
+        if (!await WaitForProxyPort(preContext) || !await CoreStartPreService(preContext)
+            || (node.ConfigType != EConfigType.Custom && !await LocalReady()))
         {
-            // Keep the ordinary proxy core available when only the optional TUN
-            // protection core failed. The error is reported above and the caller
-            // must not treat this as a successful TUN startup.
-            return;
+            await CoreStop();
+            await UpdateFunc(true, ResUI.FailedToRunCore);
+            return false;
         }
 
+        LiveNode = node.IndexId;
         AppManager.Instance.RunningCoreType = preContext?.RunCoreType ?? mainContext.RunCoreType;
 
         if (_processService != null)
         {
             await UpdateFunc(true, $"{node.GetSummary()}");
         }
+        return true;
     }
 
     public async Task<ProcessService?> LoadCoreConfigSpeedtest(List<ServerTestItem> selecteds)
@@ -287,6 +303,7 @@ public class CoreManager
 
     public async Task CoreStop()
     {
+        LiveNode = null;
         StopYamabiko();
         try
         {
@@ -374,15 +391,32 @@ public class CoreManager
         await _updateFunc?.Invoke(notify, msg);
     }
 
-    private static async Task WaitForProxyPort(CoreConfigContext? preContext)
+    public string? LiveNode { get; private set; }
+    public bool IsLive => _processService is { HasExited: false }
+        && (_processPreService == null || !_processPreService.HasExited)
+        && (_yamabiko == null || !_yamabiko.HasExited);
+
+    private async Task<bool> LocalReady()
+    {
+        var port = AppManager.Instance.GetLocalPort(EInboundProtocol.socks);
+        for (var i = 0; i < 60 && IsLive; i++)
+        {
+            if (IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpListeners().Any(e => e.Port == port))
+                return IsLive;
+            await Task.Delay(80);
+        }
+        return false;
+    }
+
+    private static async Task<bool> WaitForProxyPort(CoreConfigContext? preContext)
     {
         if (preContext is null)
         {
-            return;
+            return true;
         }
         if (!preContext.IsTunEnabled)
         {
-            return;
+            return true;
         }
 
         using var rootCts = new CancellationTokenSource(Global.LocalFetch);
@@ -396,7 +430,7 @@ public class CoreManager
         while (!rootToken.IsCancellationRequested)
         {
             using var tcp = new TcpClient();
-            using var attemptCts = new CancellationTokenSource(TimeSpan.FromMilliseconds(50));
+            using var attemptCts = new CancellationTokenSource(TimeSpan.FromMilliseconds(400));
             using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(rootToken, attemptCts.Token);
             var linkedToken = linkedCts.Token;
             try
@@ -406,12 +440,12 @@ public class CoreManager
 
                 await stream.WriteAsync(greeting, linkedToken);
 
-                var read = await stream.ReadAsync(buf.AsMemory(0, 2), linkedToken);
+                await stream.ReadExactlyAsync(buf, linkedToken);
 
                 // Server selection: VER=5, METHOD=0x00 — proxy is fully ready
-                if (read == 2 && buf[0] == 0x05)
+                if (buf[0] == 0x05 && buf[1] == 0x00)
                 {
-                    return;
+                    return true;
                 }
             }
             catch (OperationCanceledException)
@@ -421,7 +455,7 @@ public class CoreManager
                     continue;
                 }
                 Logging.SaveLog($"WaitForProxyPort Timeout waiting for proxy port {port} to be ready.");
-                return;
+                return false;
             }
             catch (SocketException ex) when (ex.SocketErrorCode == SocketError.ConnectionRefused)
             {
@@ -433,7 +467,7 @@ public class CoreManager
                 catch (OperationCanceledException)
                 {
                     Logging.SaveLog($"WaitForProxyPort Timeout waiting for proxy port {port} to be ready.");
-                    return;
+                    return false;
                 }
             }
             catch
@@ -441,6 +475,7 @@ public class CoreManager
                 // Ignore other exceptions and continue
             }
         }
+        return false;
     }
 
     #endregion Private
