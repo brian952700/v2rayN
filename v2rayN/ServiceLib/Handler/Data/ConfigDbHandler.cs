@@ -120,8 +120,13 @@ public static class ConfigDbHandler
     /// <param name="config">Current configuration</param>
     /// <param name="indexes">List of server profiles to remove</param>
     /// <returns>0 if successful</returns>
-    public static async Task<int> RemoveServers(List<ProfileItem> indexes)
+    public static async Task<int> RemoveServers(List<ProfileItem> indexes, bool refresh = false)
     {
+        if (!refresh)
+        {
+            var moved = await ProfileBin.Move(indexes.Select(x => x.IndexId), false);
+            return moved == indexes.Select(x => x.IndexId).Distinct().Count() ? 0 : -1;
+        }
         var subid = "TempRemoveSubId";
         foreach (var item in indexes)
         {
@@ -977,9 +982,10 @@ public static class ConfigDbHandler
                 lstKeep.Add(item);
             }
         }
-        await RemoveServers(lstRemove);
+        lstRemove.RemoveAll(p => p.IndexId == CurrentConfig.IndexId);
+        var moved = await ProfileBin.Move(lstRemove.Select(p => p.IndexId), group: subId);
 
-        return new Tuple<int, int>(lstProfile.Count, lstKeep.Count);
+        return new Tuple<int, int>(lstProfile.Count, lstProfile.Count - moved);
     }
 
     /// <summary>
@@ -999,11 +1005,8 @@ public static class ConfigDbHandler
                 item, AppManager.Instance.GetCoreType(item, item.ConfigType)))
             .ToList();
 
-        if (matches.Count > 0 && await RemoveServers(matches) != 0)
-        {
-            return -1;
-        }
-        return matches.Count;
+        return await ProfileBin.Move(matches.Select(p => p.IndexId), group: subId);
+
     }
 
     /// <summary>
@@ -1367,23 +1370,15 @@ public static class ConfigDbHandler
     /// <param name="config">Current configuration</param>
     /// <param name="subid">Subscription ID to filter servers</param>
     /// <returns>Number of removed servers or -1 if failed</returns>
-    public static async Task<int> RemoveInvalidServerResult(string subid)
+    public static async Task<int> RemoveInvalidServerResult(string subid, ProbeBatch? batch = null,
+        IEnumerable<string>? visible = null)
     {
-        var lstModel = await ConfigDbQuery.ProfileModels(subid, "");
-        lstModel.RemoveAll(t => t.ConfigType.IsComplexType());
-        if (lstModel is { Count: <= 0 })
-        {
-            return -1;
-        }
-        var lstProfileExs = await ProfileExManager.Instance.GetProfileExs();
-        var lstProfile = (from t in lstModel
-                          join t2 in lstProfileExs on t.IndexId equals t2.IndexId
-                          where t2.Delay == -1
-                          select t).ToList();
-
-        await RemoveServers(JsonUtils.Deserialize<List<ProfileItem>>(JsonUtils.Serialize(lstProfile)));
-
-        return lstProfile.Count;
+        if (batch?.CanClean != true) return 0;
+        var scope = visible?.ToHashSet();
+        var items = await ConfigDbQuery.ProfileModels(subid, "");
+        var ids = items.Where(t => !t.ConfigType.IsComplexType() && (scope == null || scope.Contains(t.IndexId))
+            && batch.Failed(t.IndexId)).Select(t => t.IndexId);
+        return await ProfileBin.Move(ids, group: subid, stillEligible: id => batch.CanClean && batch.Failed(id));
     }
 
     #endregion Server
@@ -1967,7 +1962,7 @@ public static class ConfigDbHandler
 
         if (counter > 0 && lstOriSub is { Count: > 0 })
         {
-            await RemoveServers(lstOriSub.Where(item => item.IsSub).ToList());
+            await RemoveServers(lstOriSub.Where(item => item.IsSub).ToList(), refresh: true);
         }
 
         //Select active node
