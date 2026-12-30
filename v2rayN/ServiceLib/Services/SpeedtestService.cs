@@ -7,6 +7,10 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
     private static readonly string _tag = "SpeedtestService";
     private readonly Config? _config = config;
     private readonly Func<SpeedTestResult, Task>? _updateFunc = updateFunc;
+    public ProbeBatch Batch { get; private set; } = new();
+    private bool _testingSpeed;
+    private readonly ConcurrentDictionary<string, byte> _finished = new();
+    public int Finished => _finished.Count;
     private readonly Lock _runLock = new();
     private readonly List<CancellationTokenSource> _runCtsList = [];
     private readonly int _speedTestPageSize = config.SpeedTestItem.SpeedTestPageSize ?? Global.SpeedTestPageSize;
@@ -18,6 +22,10 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
 
         lock (_runLock)
         {
+            if (_runCtsList.Count != 0) return Task.CompletedTask;
+            Batch = new ProbeBatch();
+            _finished.Clear();
+            _testingSpeed = actionType is ESpeedActionType.Speedtest or ESpeedActionType.Mixedtest;
             runCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
 
             _runCtsList.Add(runCts);
@@ -28,13 +36,11 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
 
     public void ExitLoop()
     {
-        var counter = 0;
         List<CancellationTokenSource> listToCancel;
 
         lock (_runLock)
         {
             listToCancel = _runCtsList.ToList();
-            counter = listToCancel.Count;
         }
 
         foreach (var cts in listToCancel)
@@ -49,39 +55,36 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
             }
         }
 
-        if (counter > 0)
-        {
-            _ = UpdateFunc("", ResUI.SpeedtestingStop);
-        }
     }
 
     private async Task RunLoopAsync(ESpeedActionType actionType, List<ProfileItem> selecteds, CancellationTokenSource runCts)
     {
+        var failed = false;
         try
         {
             await RunAsync(actionType, selecteds, runCts.Token);
         }
-        catch (OperationCanceledException) when (runCts.IsCancellationRequested)
+        catch (OperationCanceledException) when (runCts.IsCancellationRequested) { }
+        catch (Exception ex)
         {
-            // Ignored
+            failed = true;
+            Logging.SaveLog(_tag, ex);
         }
         finally
         {
+            var cancelled = runCts.IsCancellationRequested;
+            Batch.Finish(cancelled || failed);
             try
             {
                 await ProfileExManager.Instance.SaveTo();
+                await UpdateFunc("", cancelled ? R3Text.Pick("测试已取消", "Test cancelled") :
+                    failed ? R3Text.Pick("测试未完成", "Test failed") : ResUI.SpeedtestingCompleted);
             }
             finally
             {
-                await UpdateFunc("", ResUI.SpeedtestingCompleted);
+                lock (_runLock) _runCtsList.Remove(runCts);
+                runCts.Dispose();
             }
-
-            lock (_runLock)
-            {
-                _runCtsList.Remove(runCts);
-            }
-
-            runCts.Dispose();
         }
     }
 
@@ -119,8 +122,12 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
                 catch (Exception ex)
                 {
                     Logging.SaveLog(_tag, ex);
-                    ProfileExManager.Instance.SetTestDelay(item.IndexId, -1);
-                    await UpdateFunc(item.IndexId, "-1", "Tsubasa: " + ex.Message);
+                    Batch.Invalidate(item.IndexId);
+                    ProfileExManager.Instance.SetTestDelay(item.IndexId, 0);
+                    var label = ex is FileNotFoundException ? R3Text.Pick("缺少内核", "Missing core")
+                        : ex is FormatException ? R3Text.Pick("配置错误", "Invalid config") : R3Text.Pick("启动失败", "Start failed");
+                    await UpdateFunc(item.IndexId, label, ResUI.SpeedtestingSkip);
+                    ItemError?.Invoke(item.IndexId, "Yamabiko · " + label);
                 }
                 completedIds.TryAdd(item.IndexId, 0);
             }
@@ -152,14 +159,13 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
-            _ = UpdateFunc("", ResUI.SpeedtestingStop);
             await SetTestResultAsync(lstSelected.Where(it => !completedIds.ContainsKey(it.IndexId)).ToList(),
                 actionType, ResUI.SpeedtestingSkip).ConfigureAwait(false);
         }
         catch (Exception ex)
         {
             Logging.SaveLog(_tag, ex);
-            _ = UpdateFunc("", ex.Message);
+            throw;
         }
     }
 
@@ -309,7 +315,7 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
             }
             else
             {
-                await RunMixedTestAsync(lstSelected, completedIds, _config.SpeedTestItem.MixedConcurrencyCount, false, ct);
+                await RunMixedTestAsync(lstFailed, completedIds, _config.SpeedTestItem.MixedConcurrencyCount, false, ct);
             }
         }
     }
@@ -485,7 +491,7 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
                 processService = await CoreManager.Instance.LoadCoreConfigSpeedtest(it);
                 if (processService is null)
                 {
-                    await UpdateFunc(it.IndexId, "", ResUI.FailedToRunCore);
+                    await UpdateFunc(it.IndexId, R3Text.Pick("内核异常","Core error"), ResUI.SpeedtestingSkip);
                     return;
                 }
 
@@ -532,6 +538,14 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
             handler.ConnectTimeout = Global.LocalFetch;
             using var client = new HttpClient(handler, false);
             responseTime = await ConnectionHandler.GetRealPingTime(client, ct);
+            if (responseTime < 0)
+            {
+                await Task.Delay(180, ct);
+                responseTime = await ConnectionHandler.GetRealPingTime(client, ct);
+            }
+            ct.ThrowIfCancellationRequested();
+            Batch.Record(it.IndexId, responseTime);
+            if (responseTime < 0) ItemError?.Invoke(it.IndexId, R3Text.Pick("两次真连接测试均未成功，请检查网络与测试地址。", "Both connection attempts failed. Check network and test URL."));
 
             ProfileExManager.Instance.SetTestDelay(it.IndexId, responseTime);
             await UpdateFunc(it.IndexId, responseTime.ToString());
@@ -569,6 +583,7 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
     private async Task DoSpeedTest(ServerTestItem it,
         ConcurrentDictionary<string, byte> completedIds, CancellationToken ct = default)
     {
+        completedIds.TryRemove(it.IndexId, out _);
         await UpdateFunc(it.IndexId, "", ResUI.Speedtesting);
 
         var handler = HttpClientHelper.CreateProxySocketsHttpHandler(it.Port, new());
@@ -582,15 +597,29 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
             Handler = handler,
             DisposeHandler = true,
         };
-        await downloadHandle.DownloadDataAsync(url, async (success, msg) =>
+        try
+        {
+            await downloadHandle.DownloadDataAsync(url, async (success, msg) =>
         {
             decimal.TryParse(msg, out var dec);
             if (dec > 0)
             {
                 ProfileExManager.Instance.SetTestSpeed(it.IndexId, dec);
             }
+            if (!decimal.TryParse(msg, out _))
+            {
+                ItemError?.Invoke(it.IndexId, msg);
+                msg = R3Text.Pick("下载失败","Failed");
+            }
             await UpdateFunc(it.IndexId, "", msg);
-        }, linkedCt);
+            }, linkedCt);
+        }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+        {
+            if (!((await ProfileExManager.Instance.GetProfileExs()).FirstOrDefault(p => p.IndexId == it.IndexId)?.Speed > 0))
+                await UpdateFunc(it.IndexId, "", R3Text.Pick("超时", "Timeout"));
+        }
+        _finished.TryAdd(it.IndexId, 0);
         completedIds.TryAdd(it.IndexId, 0);
     }
 
@@ -679,8 +708,12 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
         return lstTest;
     }
 
+    public Action<string,string>? ItemError { get; set; }
+
     private async Task UpdateFunc(string indexId, string delay, string speed = "")
     {
+        if (!string.IsNullOrEmpty(indexId) && ((!_testingSpeed && !string.IsNullOrEmpty(delay) && delay != ResUI.Speedtesting)
+            || (_testingSpeed && speed == ResUI.SpeedtestingSkip))) _finished.TryAdd(indexId, 0);
         await _updateFunc?.Invoke(new() { IndexId = indexId, Delay = delay, Speed = speed });
         if (indexId.IsNotEmpty() && speed.IsNotEmpty())
         {

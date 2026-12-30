@@ -25,15 +25,23 @@
         <DockPanel>
             <DockPanel DockPanel.Dock="Top" Margin="10,8" LastChildFill="True">
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <TextBlock x:Name="testProgress" Style="{StaticResource Caption}" Margin="2,0,8,0" Visibility="Collapsed"/>
+                    <Button x:Name="cancelTests" Click="CancelTests" Visibility="Collapsed" Style="{StaticResource Bare}"
+                            Padding="6,0" ToolTip="{x:Static ui:ShellText.Stop}" AutomationProperties.Name="{x:Static ui:ShellText.Stop}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource Symbol}" Text="&#xE71A;" Foreground="{DynamicResource Fault}"/>
+                            <TextBlock Text="{x:Static ui:ShellText.Stop}" VerticalAlignment="Center" Margin="5,0,0,0"/>
+                        </StackPanel>
+                    </Button>
                     <Button
                         x:Name="btnFastRealPing"
                         Style="{StaticResource Bare}"
                         Margin="2,0"
                         Padding="6,0"
-                        ToolTip="{x:Static resx:ResUI.menuFastRealPing}"
-                        AutomationProperties.Name="{x:Static resx:ResUI.menuFastRealPing}">
+                        ToolTip="{x:Static ui:ShellText.Measure}"
+                        AutomationProperties.Name="{x:Static ui:ShellText.Measure}">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Style="{StaticResource Symbol}" Text="&#xE945;"/>
+                            <TextBlock Style="{StaticResource Symbol}" Text="&#xE9D9;"/>
                             <TextBlock
                                 Margin="7,0,0,0"
                                 VerticalAlignment="Center"
@@ -46,16 +54,26 @@
                         Style="{StaticResource Bare}"
                         Margin="2,0"
                         Padding="6,0"
-                        ToolTip="{x:Static resx:ResUI.menuMixedTestServer}"
-                        AutomationProperties.Name="{x:Static resx:ResUI.menuMixedTestServer}">
+                        ToolTip="{x:Static ui:ShellText.Download}"
+                        AutomationProperties.Name="{x:Static ui:ShellText.Download}">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Style="{StaticResource Symbol}" Text="&#xE9D9;"/>
+                            <TextBlock Style="{StaticResource Symbol}" Text="&#xE945;"/>
                             <TextBlock
                                 Margin="7,0,0,0"
                                 VerticalAlignment="Center"
                                 x:Name="speedLabel"
                                 Text="{x:Static ui:ShellText.Speed}"/>
                         </StackPanel>
+                    </Button>
+                    <Button x:Name="batchMenu" Style="{StaticResource Bare}" Padding="5,0" MinWidth="28"
+                            Click="ShowTestMenu" ToolTip="{x:Static ui:ShellText.Scope}" AutomationProperties.Name="{x:Static ui:ShellText.Scope}">
+                        <Button.ContextMenu>
+                            <ContextMenu Style="{StaticResource DefContextMenu}">
+                                <MenuItem Header="{x:Static ui:ShellText.ListPing}" Icon="&#xE9D9;" Click="ListPing"/>
+                                <MenuItem Header="{x:Static ui:ShellText.ListSpeed}" Icon="&#xE945;" Click="ListSpeed" InputGestureText="Ctrl+E"/>
+                            </ContextMenu>
+                        </Button.ContextMenu>
+                        <TextBlock Style="{StaticResource Symbol}" Text="&#xE70D;" FontSize="11"/>
                     </Button>
                     <Border Width="1" Height="18" Margin="6,0" Background="{DynamicResource Stroke}"/>
                     <Button
@@ -130,6 +148,10 @@
             </DockPanel>
             <DockPanel DockPanel.Dock="Top" Margin="12,0,10,6">
                 <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+                    <Button Style="{StaticResource Bare}" Padding="6,0" Margin="2,0" Click="OpenBin"
+                            ToolTip="{x:Static ui:ShellText.Bin}" AutomationProperties.Name="{x:Static ui:ShellText.Bin}">
+                        <TextBlock Style="{StaticResource Symbol}" Text="&#xE74D;"/>
+                    </Button>
                     <Button
                         x:Name="btnEditSub"
                         Style="{StaticResource Bare}"
@@ -246,6 +268,8 @@
                                 <MenuItem
                                     x:Name="menuRemoveInvalidServerResult"
                                     Icon="&#xE7BA;" Header="{x:Static resx:ResUI.menuRemoveInvalidServerResult}"/>
+                                <Separator/>
+                                <MenuItem Header="{x:Static ui:ShellText.Bin}" Icon="&#xE74D;" Click="OpenBin"/>
                             </MenuItem>
                             <Separator/>
                             <MenuItem
@@ -400,6 +424,8 @@
                             </Setter>
                         </Style>
                         <Style BasedOn="{StaticResource MaterialDesignDataGridRow}" TargetType="DataGridRow">
+                            <Setter Property="ToolTip" Value="{Binding TestDetail}"/>
+                            <Setter Property="ToolTipService.ShowDuration" Value="16000"/>
                             <Setter Property="Background" Value="{DynamicResource Surface}"/>
                             <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
                             <EventSetter Event="MouseDoubleClick" Handler="LstProfiles_MouseDoubleClick"/>
@@ -462,6 +488,7 @@
                             Header="{x:Static resx:ResUI.LvRemarks}">
                             <DataGridTextColumn.ElementStyle>
                                 <Style TargetType="TextBlock">
+                                    <Setter Property="ToolTip" Value="{Binding Remarks}"/>
                                     <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
                                     <Setter Property="VerticalAlignment" Value="Center"/>
                                     <Style.Triggers>

@@ -40,6 +40,7 @@ public class SubscriptionWorkflowHandler(Config config, Func<bool, string, Task>
         {
             var profiles = await ConfigDbQuery.ProfileItems(subId)
                 ?? throw new InvalidOperationException($"Could not query profiles for subscription '{subId}'.");
+            ProbeBatch? tested = null;
             if (autoTest)
             {
                 if (profiles.Count == 0)
@@ -48,11 +49,12 @@ public class SubscriptionWorkflowHandler(Config config, Func<bool, string, Task>
                 }
                 var speedtestService = new SpeedtestService(config, _ => Task.CompletedTask);
                 await speedtestService.RunLoop(ESpeedActionType.Realping, profiles);
+                tested = speedtestService.Batch;
             }
 
-            if (autoRemove && profiles.Any(profile => !profile.ConfigType.IsComplexType()))
+            if (autoRemove && tested?.CanClean == true && profiles.Any(profile => !profile.ConfigType.IsComplexType()))
             {
-                var removed = await ConfigDbHandler.RemoveInvalidServerResult(subId);
+                var removed = await ConfigDbHandler.RemoveInvalidServerResult(subId, tested);
                 if (removed < 0)
                 {
                     throw new InvalidOperationException($"Could not remove invalid profiles for subscription '{subId}'.");

@@ -122,13 +122,21 @@
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock
-                            Style="{StaticResource Symbol}"
-                            Text="&#xE774;"
-                            FontSize="15"
-                            Margin="0,0,7,0"
-                            Foreground="{DynamicResource Accent}"/>
-                        <TextBlock Text="{x:Static ui:ShellText.Now}" Style="{StaticResource Caption}"/>
+                        <Ellipse x:Name="stateDot" Width="8" Height="8" Margin="0,0,7,0" VerticalAlignment="Center">
+                            <Ellipse.Style>
+                                <Style TargetType="Ellipse">
+                                    <Setter Property="Fill" Value="{DynamicResource Muted}"/>
+                                    <Style.Triggers>
+                                        <Trigger Property="Tag" Value="Good"><Setter Property="Fill" Value="{DynamicResource Good}"/></Trigger>
+                                        <Trigger Property="Tag" Value="Warning"><Setter Property="Fill" Value="{DynamicResource Caution}"/></Trigger>
+                                        <Trigger Property="Tag" Value="Error"><Setter Property="Fill" Value="{DynamicResource Fault}"/></Trigger>
+                                        <Trigger Property="Tag" Value="Busy"><Setter Property="Fill" Value="{DynamicResource Accent}"/></Trigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Ellipse.Style>
+                        </Ellipse>
+                        <TextBlock x:Name="stateLabel" Text="{x:Static ui:ShellText.Now}" Style="{StaticResource Caption}"
+                                   AutomationProperties.LiveSetting="Polite"/>
                     </StackPanel>
                     <Button
                         Grid.Row="1"
@@ -145,7 +153,7 @@
                             FontSize="17"
                             ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
                     </Button>
-                    <TextBlock Grid.Row="2" x:Name="txtRunningInfoDisplay" Style="{StaticResource Caption}" Cursor="Hand" MinHeight="16"/>
+                    <TextBlock Grid.Row="2" x:Name="txtRunningInfoDisplay" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" Style="{StaticResource Caption}" Cursor="Hand" MinHeight="16"/>
                 </Grid>
                 <StackPanel Grid.Column="1" x:Name="spEnableTun" Margin="16,0,12,0" VerticalAlignment="Center">
                     <TextBlock Style="{StaticResource Caption}" HorizontalAlignment="Center" Text="TUN"/>

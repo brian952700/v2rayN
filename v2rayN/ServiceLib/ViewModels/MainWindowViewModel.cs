@@ -653,11 +653,15 @@ public partial class MainWindowViewModel : MyReactiveObject
 
     #region core job
 
-    private bool _hasNextReloadJob = false;
+    private volatile bool _hasNextReloadJob;
+    private string? _lastGood;
+    private bool _lastTun;
+
     private readonly SemaphoreSlim _reloadSemaphore = new(1, 1);
 
     public async Task Reload()
     {
+        StatusBarViewModel.BeginSwitch();
         //If there are unfinished reload job, marked with next job.
         if (!await _reloadSemaphore.WaitAsync(0))
         {
@@ -685,28 +689,49 @@ public partial class MainWindowViewModel : MyReactiveObject
             var profileItem = await ConfigTextHandler.GetDefaultServer();
             if (profileItem == null)
             {
+                StatusBarViewModel.StartFailed();
                 NoticeManager.Instance.Enqueue(ResUI.CheckServerSettings);
                 return;
             }
-            var allResult = await CoreConfigContextBuilder.BuildAll(_config, profileItem);
-            if (NoticeManager.Instance.NotifyValidatorResult(allResult.CombinedValidatorResult) && !allResult.Success)
+            var id = profileItem.IndexId;
+            var tun = _config.TunModeItem.EnableTun;
+            var started = await TryStart(profileItem);
+            if (_hasNextReloadJob || _config.IndexId != id) return;
+            if (!started)
             {
-                return;
-            }
-
-            await Task.Run(async () =>
-            {
-                await LoadCore(allResult.MainResult.Context, allResult.PreSocksResult?.Context);
-                await SysProxyHandler.UpdateSysProxy(_config, false);
-                await Task.Delay(1000);
-            });
-            RxSchedulers.MainThreadScheduler.Schedule(async () =>
-            {
-                var result = await StatusBarViewModel.TestServerAvailability();
-                if (result == null || profileItem.IndexId.IsNullOrEmpty())
+                var previous = _lastGood == null ? null : await ConfigDbQuery.GetProfileItem(_lastGood);
+                if (previous != null && (_lastGood != id || _lastTun != tun))
                 {
+                    _config.TunModeItem.EnableTun = _lastTun;
+                    StatusBarViewModel.EnableTun = _lastTun;
+                    if ((CoreManager.Instance.IsLive && CoreManager.Instance.LiveNode == previous.IndexId) || await TryStart(previous))
+                    {
+                        if (_hasNextReloadJob || _config.IndexId != id) return;
+                        await ConfigTextHandler.SetDefaultServerIndex(previous.IndexId);
+                        profileItem = previous;
+                        await RefreshServers();
+                        NoticeManager.Instance.Enqueue(R3Text.Pick("切换失败，已恢复上次可用连接。","Switch failed. Previous connection restored."));
+                        started = true;
+                    }
+                }
+                if (!started)
+                {
+                    StatusBarViewModel.StartFailed();
+                    if (!CoreManager.Instance.IsLive && _config.SystemProxyItem.SysProxyType is ESysProxyType.ForcedChange or ESysProxyType.Pac)
+                        await SysProxyHandler.UpdateSysProxy(_config, true);
                     return;
                 }
+            }
+            _lastGood = profileItem.IndexId;
+            _lastTun = _config.TunModeItem.EnableTun;
+            await SysProxyHandler.UpdateSysProxy(_config, false);
+            StatusBarViewModel.Ready();
+            RxSchedulers.MainThreadScheduler.Schedule(async () =>
+            {
+                if (_config.IndexId != profileItem.IndexId) return;
+                var result = await StatusBarViewModel.TestServerAvailability();
+                if (result == null || profileItem.IndexId.IsNullOrEmpty() || _config.IndexId != profileItem.IndexId)
+                    return;
 
                 await ProfilesViewModel.SetSpeedTestResult(new()
                 {
@@ -763,9 +788,23 @@ public partial class MainWindowViewModel : MyReactiveObject
         RxSchedulers.MainThreadScheduler.Schedule(() => BlReloadEnabled = enabled);
     }
 
-    private async Task LoadCore(CoreConfigContext? mainContext, CoreConfigContext? preContext)
+    private async Task<bool> TryStart(ProfileItem node)
     {
-        await CoreManager.Instance.LoadCore(mainContext, preContext);
+        try
+        {
+            var built = await CoreConfigContextBuilder.BuildAll(_config, node);
+            if (!built.Success)
+            {
+                NoticeManager.Instance.NotifyValidatorResult(built.CombinedValidatorResult);
+                return false;
+            }
+            return await Task.Run(() => CoreManager.Instance.LoadCore(built.MainResult.Context, built.PreSocksResult?.Context));
+        }
+        catch (Exception ex)
+        {
+            Logging.SaveLog("Core startup", ex);
+            return false;
+        }
     }
 
     #endregion core job

@@ -141,7 +141,7 @@
                     Text="{x:Static resx:ResUI.LvSubscriptionWorkflowAutoTest}" />
 
                 <ToggleButton Style="{StaticResource NetworkSwitch}"
-                    x:Name="chkAutoRemove"
+                    x:Name="chkAutoRemove" IsEnabled="{Binding ElementName=chkAutoTest,Path=IsChecked}"
                     Grid.Row="2"
                     Grid.Column="0"
                     Margin="{StaticResource Margin4}"

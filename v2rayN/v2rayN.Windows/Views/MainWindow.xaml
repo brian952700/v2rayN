@@ -521,8 +521,15 @@
                             Content="{x:Static resx:ResUI.menuNewUpdate}"
                             Style="{StaticResource Action}"
                             Visibility="Collapsed"/>
+                        <StackPanel Orientation="Horizontal" Grid.Column="3">
+                        <Button Style="{StaticResource Bare}" Click="OpenDiagnostics" Margin="0,0,8,0" Padding="8,0"
+                                ToolTip="{x:Static ui:ShellText.Diag}" AutomationProperties.Name="{x:Static ui:ShellText.Diag}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource Symbol}" Text="&#xE9F9;"/>
+                                <TextBlock x:Name="diagnoseLabel" Margin="7,0,0,0" VerticalAlignment="Center" Text="{x:Static ui:ShellText.Diag}"/>
+                            </StackPanel>
+                        </Button>
                         <Button
-                            Grid.Column="3"
                             x:Name="scanNode"
                             Style="{StaticResource Action}"
                             Padding="11,4"
@@ -530,6 +537,7 @@
                             AutomationProperties.Name="{x:Static resx:ResUI.menuAddServerViaScan}">
                             <TextBlock Style="{StaticResource Symbol}" Text="&#xE294;"/>
                         </Button>
+                        </StackPanel>
                         <Button
                             Grid.Column="4"
                             x:Name="pasteNode"
@@ -571,7 +579,7 @@
                     <Grid>
                         <Grid x:Name="gridMain" Visibility="Collapsed">
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="1*"/>
+                                <ColumnDefinition Width="1*" MinWidth="362"/>
                                 <ColumnDefinition Width="10"/>
                                 <ColumnDefinition Width="1*"/>
                             </Grid.ColumnDefinitions>
