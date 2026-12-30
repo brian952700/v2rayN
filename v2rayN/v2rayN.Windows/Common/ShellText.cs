@@ -30,4 +30,20 @@ public static class ShellText
     public static string SystemTheme => ResUI.ResourceManager.GetString("ShellSystemTheme", ResUI.Culture) ?? "Use system setting";
     public static string LightTheme => ResUI.ResourceManager.GetString("ShellLightTheme", ResUI.Culture) ?? "Light";
     public static string DarkTheme => ResUI.ResourceManager.GetString("ShellDarkTheme", ResUI.Culture) ?? "Dark";
+
+    public static string Bin => R3Text.Pick("节点回收站", "Recycle bin");
+    public static string Diag => R3Text.Pick("连接诊断", "Connection diagnostics");
+    public static string Measure => R3Text.Pick("测选中延迟", "Selected latency");
+    public static string Download => R3Text.Pick("测选中速度", "Selected speed");
+    public static string Stop => R3Text.Pick("停止测试", "Stop tests");
+    public static string Scope => R3Text.Pick("更多测试范围", "More test options");
+    public static string ListPing => R3Text.Pick("测当前列表延迟", "Test list latency");
+    public static string ListSpeed => R3Text.Pick("测当前列表速度", "Test list speed");
+    public static string Retry => R3Text.Pick("单独检查并更新此项", "Check and update this component");
+    public static string CopyInfo => R3Text.Pick("复制脱敏结果", "Copy redacted result");
+    public static string Restore => R3Text.Pick("恢复上一次移除", "Undo last removal");
+    public static string RestoreAll => R3Text.Pick("全部恢复", "Restore all");
+    public static string ClearBin => R3Text.Pick("清空回收站", "Empty bin");
+    public static string Check => R3Text.Pick("重新检测", "Check again");
+    public static string Message => R3Text.Pick("查看测试详情", "View test details");
 }
