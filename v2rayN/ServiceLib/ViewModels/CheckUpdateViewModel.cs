@@ -48,7 +48,7 @@ public partial class CheckUpdateViewModel : MyReactiveObject
 
     private void RefreshCheckUpdateItems(bool hasUpdate)
     {
-        if (!hasUpdate)
+        if (!hasUpdate || IsBusy)
         {
             return;
         }
@@ -127,14 +127,32 @@ public partial class CheckUpdateViewModel : MyReactiveObject
         await ConfigTextHandler.SaveConfig();
     }
 
+    private int _busy;
+    private bool _geoChanged;
+    [Reactive] public partial bool IsBusy { get; set; }
+
     private async Task CheckOnly()
     {
-        await Task.Run(CheckOnlyTask);
+        await ExecuteCheck(CheckOnlyTask);
     }
 
     private async Task CheckUpdate()
     {
-        await Task.Run(CheckUpdateTask);
+        await ExecuteCheck(() => CheckUpdateTask(null));
+    }
+
+    private async Task ExecuteCheck(Func<Task> operation)
+    {
+        if (Interlocked.Exchange(ref _busy, 1) != 0) return;
+        IsBusy = true;
+        try { await Task.Run(operation); }
+        finally { IsBusy = false; Volatile.Write(ref _busy, 0); }
+    }
+
+    public async Task Retry(CheckUpdateModel target)
+    {
+        if (IsBusy) return;
+        await ExecuteCheck(() => CheckUpdateTask(target));
     }
 
     private async Task CheckOnlyTask()
@@ -168,7 +186,7 @@ public partial class CheckUpdateViewModel : MyReactiveObject
             var result = await updateService.CheckHasUpdateOnly(item.CoreType.Value, item.IsCheckPreRelease);
             if (result.Success && result.Version != null)
             {
-                await UpdateView(item.CoreType, string.Format(ResUI.MsgCheckUpdateHasNewVersion, item.CoreType, result.Version));
+                await UpdateView(item.CoreType, result.Msg ?? string.Format(ResUI.MsgCheckUpdateHasNewVersion, item.CoreType, result.Version));
             }
             else
             {
@@ -177,27 +195,21 @@ public partial class CheckUpdateViewModel : MyReactiveObject
         }
     }
 
-    private async Task CheckUpdateTask()
+    private async Task CheckUpdateTask(CheckUpdateModel? only)
     {
+        _geoChanged = false;
         _lstUpdated.Clear();
-        _lstUpdated = CheckUpdateModels
-            .Where(x => x.IsSelected == true)
+        var jobs = CheckUpdateModels.Where(x => only == null ? x.IsSelected == true : x == only).ToArray();
+        _lstUpdated = jobs
             .Select(x => new CheckUpdateModel()
             {
                 CoreType = x.CoreType,
                 IsGeoFile = x.IsGeoFile
             })
             .ToList();
-        await SaveSelectedCoreTypes();
-
-        for (var k = CheckUpdateModels.Count - 1; k >= 0; k--)
+        if (only == null) await SaveSelectedCoreTypes();
+        foreach (var item in jobs.Reverse())
         {
-            var item = CheckUpdateModels[k];
-            if (item.IsSelected != true)
-            {
-                continue;
-            }
-
             await UpdateView(item.CoreType, "...");
 
             if (item.IsGeoFile)
@@ -209,6 +221,7 @@ public partial class CheckUpdateViewModel : MyReactiveObject
                 if (Utils.IsPackagedInstall())
                 {
                     await UpdateView(_v2rayN, ResUI.MsgNotSupport);
+                    UpdatedPlusPlus(_v2rayN, "");
                     continue;
                 }
                 await CheckUpdateN(item.IsCheckPreRelease);
@@ -258,12 +271,13 @@ public partial class CheckUpdateViewModel : MyReactiveObject
             await UpdateView(null, msg);
             if (success)
             {
-                UpdatedPlusPlus(null, "");
+                _geoChanged = true;
             }
         }
         using var downloadService = await DownloadService.CreateDownloadServiceWithCheck(EnableUpdateViaProxy);
-        await new UpdateService(downloadService, _config, _updateUI).UpdateGeoFileAll()
-            .ContinueWith(t => UpdatedPlusPlus(null, ""));
+        try { await new UpdateService(downloadService, _config, _updateUI).UpdateGeoFileAll(); }
+        catch (Exception ex) { await UpdateView(null, ex.Message); }
+        finally { UpdatedPlusPlus(null, ""); }
     }
 
     private async Task CheckUpdateN(bool preRelease)
@@ -273,7 +287,7 @@ public partial class CheckUpdateViewModel : MyReactiveObject
             await UpdateView(_v2rayN, msg);
             if (success)
             {
-                await UpdateView(_v2rayN, ResUI.OperationSuccess);
+                await UpdateView(_v2rayN, R3Text.Pick("下载已校验，等待安装","Verified · ready to install"));
                 UpdatedPlusPlus(_v2rayN, msg);
             }
         }
@@ -306,18 +320,22 @@ public partial class CheckUpdateViewModel : MyReactiveObject
     {
         if (_lstUpdated.Count > 0 && _lstUpdated.Count(x => x.IsFinished == true) == _lstUpdated.Count)
         {
-            if (!_lstUpdated.Any(x => x.IsGeoFile || !string.IsNullOrEmpty(x.FileName))) return;
-            await CoreManager.Instance.CoreStop();
-            await Task.Delay(2000);
-            await UpgradeCore();
-
-            if (_lstUpdated.Any(x => x.CoreType == _v2rayN && x.IsFinished == true))
+            if (!_geoChanged && !_lstUpdated.Any(x => !string.IsNullOrEmpty(x.FileName))) return;
+            var binaries = _lstUpdated.Any(x => !x.IsGeoFile && x.CoreType != _v2rayN && !string.IsNullOrEmpty(x.FileName));
+            try
             {
-                await Task.Delay(1000);
-                await UpgradeN();
+                if (binaries)
+                {
+                    await CoreManager.Instance.CoreStop();
+                    await UpgradeCore();
+                }
+                if (_lstUpdated.Any(x => x.CoreType == _v2rayN && !string.IsNullOrEmpty(x.FileName)))
+                    await UpgradeN();
             }
-            await Task.Delay(1000);
-            await UpdateFinishedSub(true);
+            finally
+            {
+                if (binaries || _geoChanged) await UpdateFinishedSub(true);
+            }
         }
     }
 
@@ -387,6 +405,8 @@ public partial class CheckUpdateViewModel : MyReactiveObject
             }
 
             if (item.CoreType == ECoreType.v2rayN) continue;
+            try
+            {
             if (item.CoreType == ECoreType.Yamabiko)
             {
                 try
@@ -436,6 +456,12 @@ public partial class CheckUpdateViewModel : MyReactiveObject
             if (File.Exists(fileName))
             {
                 File.Delete(fileName);
+            }
+            }
+            catch (Exception ex)
+            {
+                Logging.SaveLog(_tag, ex);
+                await UpdateView(item.CoreType, R3Text.Pick("安装失败 · ", "Install failed · ") + ex.Message);
             }
         }
     }

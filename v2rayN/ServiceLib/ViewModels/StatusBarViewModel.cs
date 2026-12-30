@@ -272,17 +272,53 @@ public partial class StatusBarViewModel : MyReactiveObject
         return Utils.IsLinux() ? Global.AppName : serverInfo;
     }
 
+    [Reactive] public partial string ConnectionState { get; set; } = R3Text.Pick("未连接", "Offline");
+    [Reactive] public partial string ConnectionTone { get; set; } = "Idle";
+    private long _generation;
+    private volatile bool _switching;
+
+    public void BeginSwitch()
+    {
+        _switching = true;
+        Interlocked.Increment(ref _generation);
+        RunningInfoDisplay = "";
+        ConnectionState = R3Text.Pick("正在切换", "Switching");
+        ConnectionTone = "Busy";
+    }
+
+    public void StartFailed()
+    {
+        _switching = false;
+        ConnectionTone = "Error";
+        ConnectionState = R3Text.Pick("启动失败", "Start failed");
+        RunningInfoDisplay = R3Text.Pick("检查内核或运行日志", "Check core and logs");
+    }
+
+    public void Ready()
+    {
+        _switching = false;
+        ConnectionTone = "Busy";
+        ConnectionState = R3Text.Pick("本地就绪", "Local ready");
+    }
+
     public async Task<AvailabilityCheckResult?> TestServerAvailability()
     {
+        if (_switching) return null;
+        var request = Interlocked.Increment(ref _generation);
+        var id = _config.IndexId;
+        bool Current() => request == Interlocked.Read(ref _generation) && id == _config.IndexId && !_switching;
         var item = await ConfigTextHandler.GetDefaultServer();
         if (item == null)
         {
             return null;
         }
 
-        await TestServerAvailabilitySub(ResUI.Speedtesting);
-
+        if (!Current() || item.IndexId != id) return null;
+        RunningInfoDisplay = ResUI.Speedtesting;
         var result = await Task.Run(ConnectionHandler.RunAvailabilityCheck);
+        if (!Current()) return null;
+        ConnectionTone = result.Time > 0 ? "Good" : "Warning";
+        ConnectionState = result.Time > 0 ? R3Text.Pick("已连接", "Connected") : R3Text.Pick("出口检测失败", "Check failed");
         var msg = string.Format(ResUI.TestMeOutput, result.Time, result.Ip);
 
         var ip = result.GetValidIp();
@@ -296,23 +332,8 @@ public partial class StatusBarViewModel : MyReactiveObject
         }
 
         NoticeManager.Instance.SendMessageEx(msg);
-        await TestServerAvailabilitySub(msg);
+        RunningInfoDisplay = result.Time > 0 ? msg : R3Text.Pick("点击诊断查看详情", "Open diagnostics for details");
         return result;
-    }
-
-    private async Task TestServerAvailabilitySub(string msg)
-    {
-        RxSchedulers.MainThreadScheduler.Schedule(() =>
-        {
-            _ = TestServerAvailabilityResult(msg);
-        });
-        await Task.CompletedTask;
-    }
-
-    public async Task TestServerAvailabilityResult(string msg)
-    {
-        RunningInfoDisplay = msg;
-        await Task.CompletedTask;
     }
 
     #region System proxy and Routings
@@ -333,7 +354,9 @@ public partial class StatusBarViewModel : MyReactiveObject
 
     public async Task ChangeSystemProxyAsync(ESysProxyType type, bool blChange)
     {
-        await SysProxyHandler.UpdateSysProxy(_config, false);
+        // Never point Windows at a service that has not started.
+        if (type is ESysProxyType.ForcedClear or ESysProxyType.Unchanged || CoreManager.Instance.IsLive)
+            await SysProxyHandler.UpdateSysProxy(_config, false);
 
         BlSystemProxyClear = type == ESysProxyType.ForcedClear;
         BlSystemProxySet = type == ESysProxyType.ForcedChange;

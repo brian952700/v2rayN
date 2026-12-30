@@ -19,6 +19,24 @@ public partial class ProfilesViewModel : MyReactiveObject
     private readonly Dictionary<string, bool> _dicHeaderSort = new();
     private SpeedtestService? _speedtestService;
     private string? _pendingSelectIndexId;
+    private Dictionary<string, ProfileItemModel> _byId = new();
+    [Reactive] public partial bool Testing { get; set; }
+    [Reactive] public partial string TestProgress { get; set; }
+    private CancellationTokenSource? _cancelTests;
+    private readonly ConcurrentQueue<SpeedTestResult> _updates = new();
+    private readonly ConcurrentDictionary<string,string> _details = new();
+
+    private ProfileItemModel? FindRow(string id)
+    {
+        if (_byId.Count != ProfileItems.Count || !_byId.TryGetValue(id, out var item))
+        {
+            if (_byId.Count == ProfileItems.Count) return null;
+            _byId = ProfileItems.ToDictionary(p => p.IndexId);
+            return _byId.GetValueOrDefault(id);
+        }
+        return item;
+    }
+
 
     #endregion private prop
 
@@ -281,7 +299,7 @@ public partial class ProfilesViewModel : MyReactiveObject
             NoticeManager.Instance.Enqueue(result.Delay);
             return;
         }
-        var item = ProfileItems.FirstOrDefault(it => it.IndexId == result.IndexId);
+        var item = FindRow(result.IndexId);
         if (item == null)
         {
             return;
@@ -314,7 +332,7 @@ public partial class ProfilesViewModel : MyReactiveObject
 
         try
         {
-            var item = ProfileItems.FirstOrDefault(it => it.IndexId == update.IndexId);
+            var item = FindRow(update.IndexId);
             if (item != null)
             {
                 item.TodayDown = Utils.HumanFy(update.TodayDown);
@@ -364,6 +382,9 @@ public partial class ProfilesViewModel : MyReactiveObject
     {
         var lstModel = await GetProfileItemsEx(_config.SubIndexId, _serverFilter);
 
+        _byId = (lstModel ?? []).ToDictionary(p => p.IndexId);
+        foreach (var (id, detail) in _details)
+            if (_byId.TryGetValue(id, out var row)) row.TestDetail = detail;
         ProfileItems.ReplaceRange(lstModel ?? []);
         if (lstModel?.Count > 0)
         {
@@ -516,7 +537,12 @@ public partial class ProfilesViewModel : MyReactiveObject
         }
         var exists = lstSelected.Exists(t => t.IndexId == _config.IndexId);
 
-        await ConfigDbHandler.RemoveServers(lstSelected);
+        if (await ConfigDbHandler.RemoveServers(lstSelected) != 0)
+        {
+            NoticeManager.Instance.Enqueue(R3Text.Pick("部分节点未移除，请检查回收站。","Some nodes were not moved. Check the recycle bin."));
+            await RefreshServers();
+            return;
+        }
         NoticeManager.Instance.Enqueue(ResUI.OperationSuccess);
         if (lstSelected.Count == ProfileItems.Count)
         {
@@ -669,9 +695,29 @@ public partial class ProfilesViewModel : MyReactiveObject
 
     public async Task RemoveInvalidServerResult()
     {
-        var count = await ConfigDbHandler.RemoveInvalidServerResult(_config.SubIndexId);
+        var batch = _speedtestService?.Batch;
+        var scope = ProfileItems.Where(p => p.IndexId != _config.IndexId && !p.ConfigType.IsComplexType()
+            && batch?.Failed(p.IndexId) == true).Select(p => p.IndexId).ToList();
+        if (Testing || batch?.CanClean != true || scope.Count == 0)
+        {
+            NoticeManager.Instance.Enqueue(R3Text.Pick("没有可安全清理的节点。请先完成真连接测试，整批失败时会保留全部节点。",
+                "No eligible nodes. Complete a connection test first. Entirely failed batches are protected."));
+            return;
+        }
+        var group = _config.SubIndexId;
+        var prompt = R3Text.Pick($"将当前列表中 {scope.Count} 个两次连接失败的节点移至回收站？当前节点和筛选外节点将保留。",
+            $"Recycle {scope.Count} visible nodes after two failed attempts? Active and hidden nodes are protected.");
+        if (await ShowYesNoInteraction.HandleSafe(prompt) != true || Testing || batch != _speedtestService?.Batch) return;
+        var count = await ConfigDbHandler.RemoveInvalidServerResult(group, batch, scope);
         await RefreshServers();
         NoticeManager.Instance.Enqueue(string.Format(ResUI.RemoveInvalidServerResultTip, count));
+    }
+
+    public async Task RestoreNodes(bool all)
+    {
+        var moved = await ProfileBin.Restore(all);
+        await RefreshServers();
+        NoticeManager.Instance.Enqueue(R3Text.Pick($"已恢复 {moved} 个节点。重名 ID 不会覆盖现有节点。", $"Restored {moved} nodes. Existing IDs were kept."));
     }
 
     //move server
@@ -748,41 +794,74 @@ public partial class ProfilesViewModel : MyReactiveObject
 
     public async Task ServerSpeedtest(ESpeedActionType actionType)
     {
-        List<ProfileItem>? lstSelected;
-        if (actionType is ESpeedActionType.Mixedtest or ESpeedActionType.FastRealping)
+        if (Testing) return;
+        var all = actionType is ESpeedActionType.Mixedtest or ESpeedActionType.FastRealping;
+        var type = actionType == ESpeedActionType.FastRealping ? ESpeedActionType.Realping : actionType;
+        var targets = (all ? ProfileItems.AsEnumerable() : SelectedProfiles ?? Array.Empty<ProfileItemModel>())
+            .Where(x => x.ConfigType != EConfigType.Custom && (x.ConfigType.IsComplexType() || x.Port > 0))
+            .DistinctBy(p => p.IndexId).ToArray();
+        if (targets.Length == 0) { NoticeManager.Instance.Enqueue(ResUI.PleaseSelectServer); return; }
+        if (all && type == ESpeedActionType.Mixedtest && targets.Length > 1 &&
+            await ShowYesNoInteraction.HandleSafe(R3Text.Pick($"测速将产生下载流量。测试当前列表的 {targets.Length} 个节点？",
+                $"Speed tests download data. Test all {targets.Length} visible nodes?")) != true) return;
+        if (Testing) return;
+        Testing = true;
+        TestProgress = "";
+        using var stop = _cancelTests = new CancellationTokenSource();
+        _details.Clear();
+        foreach (var t in ProfileItems) t.TestDetail = null;
+        try
         {
-            if (actionType == ESpeedActionType.FastRealping)
+            var nodes = await ConfigDbQuery.GetProfileItemsOrderedByIndexIds(targets.Select(p => p.IndexId));
+            if (nodes.Count == 0 || stop.IsCancellationRequested) return;
+            var service = _speedtestService = new SpeedtestService(_config, item =>
             {
-                actionType = ESpeedActionType.Realping;
-            }
-
-            lstSelected = JsonUtils.Deserialize<List<ProfileItem>>(JsonUtils.Serialize(ProfileItems?.OrderBy(t => t.Sort).ToList()));
-        }
-        else
-        {
-            lstSelected = await GetProfileItems(false);
-        }
-
-        if (lstSelected is null || lstSelected.Count <= 0)
-        {
-            return;
-        }
-
-        _speedtestService ??= new SpeedtestService(_config, async (SpeedTestResult result) =>
-        {
-            RxSchedulers.MainThreadScheduler.Schedule(() =>
+                _updates.Enqueue(item);
+                return Task.CompletedTask;
+            }) { ItemError = (id, reason) => _details[id] = reason };
+            var run = Task.Run(() => service.RunLoop(type, nodes, stop.Token));
+            do
             {
-                _ = SetSpeedTestResult(result);
-            });
-            await Task.CompletedTask;
-        });
-        _speedtestService?.RunLoop(actionType, lstSelected);
+                await Task.WhenAny(run, Task.Delay(100));
+                FlushProgress();
+                TestProgress = $"{service.Finished} / {nodes.Count}   ·   " +
+                    R3Text.Pick($"异常 {_details.Count}", $"Issues {_details.Count}");
+            } while (!run.IsCompleted);
+            await run;
+        }
+        catch (Exception ex)
+        {
+            Logging.SaveLog("Profiles.Speedtest", ex);
+            NoticeManager.Instance.Enqueue(R3Text.Pick("测试异常，请查看日志。","Test error. Check the log."));
+        }
+        finally
+        {
+            FlushProgress();
+            _cancelTests = null;
+            Testing = false;
+        }
     }
 
-    public void ServerSpeedtestStop()
+    private void FlushProgress()
     {
-        _speedtestService?.ExitLoop();
+        var changes = new Dictionary<string,SpeedTestResult>();
+        while (_updates.TryDequeue(out var r))
+        {
+            if (string.IsNullOrEmpty(r.IndexId)) { _ = SetSpeedTestResult(r); continue; }
+            if (!changes.TryGetValue(r.IndexId, out var item))
+                changes[r.IndexId] = item = new SpeedTestResult { IndexId = r.IndexId };
+            if (!string.IsNullOrEmpty(r.Delay)) item.Delay = r.Delay;
+            if (!string.IsNullOrEmpty(r.Speed)) item.Speed = r.Speed;
+            if (!string.IsNullOrEmpty(r.IpInfo)) item.IpInfo = r.IpInfo;
+        }
+        foreach (var item in changes.Values)
+        {
+            _ = SetSpeedTestResult(item);
+            if (_byId.TryGetValue(item.IndexId, out var row)) row.TestDetail = _details.GetValueOrDefault(item.IndexId);
+        }
     }
+
+    public void ServerSpeedtestStop() => _cancelTests?.Cancel();
 
     private async Task Export2ClientConfigAsync(bool blClipboard)
     {
