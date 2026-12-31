@@ -2,6 +2,16 @@ namespace v2rayN.Common;
 
 public static class ShellText
 {
+    public static string InUse => R3Text.Pick("当前使用的节点", "Active node");
+    public static string Latency => R3Text.Pick("当前延迟", "Latency");
+    public static string AliasType => R3Text.Pick("别名与类型", "Name and type");
+    public static string Endpoint => R3Text.Pick("地址 : 端口", "Address : port");
+    public static string DelayTitle => R3Text.Pick("延迟", "Latency");
+    public static string SpeedTitle => R3Text.Pick("速度 (MB/s)", "Speed (MB/s)");
+    public static string Edit => R3Text.Pick("编辑", "Edit");
+    public static string Delete => R3Text.Pick("删除", "Delete");
+    public static string On => R3Text.Pick("开", "On");
+    public static string Off => R3Text.Pick("关", "Off");
     public static string Details => ResUI.ResourceManager.GetString("ShellDetails", ResUI.Culture) ?? "Details";
     public static string Summary => ResUI.ResourceManager.GetString("ShellSummary", ResUI.Culture) ?? "Summary";
     public static string Count => ResUI.ResourceManager.GetString("ShellCount", ResUI.Culture) ?? "{0} nodes";
@@ -66,6 +76,16 @@ public static class MenuHint
 {
     public static readonly DependencyProperty TextProperty =
         DependencyProperty.RegisterAttached("Text", typeof(string), typeof(MenuHint), new PropertyMetadata(null));
+
+    public static string? GetText(DependencyObject item) => (string?)item.GetValue(TextProperty);
+    public static void SetText(DependencyObject item, string? value) => item.SetValue(TextProperty, value);
+}
+
+// Optional leading label inside a non-editable picker. The entire field stays clickable.
+public static class ChoiceLabel
+{
+    public static readonly DependencyProperty TextProperty =
+        DependencyProperty.RegisterAttached("Text", typeof(string), typeof(ChoiceLabel), new PropertyMetadata(null));
 
     public static string? GetText(DependencyObject item) => (string?)item.GetValue(TextProperty);
     public static void SetText(DependencyObject item, string? value) => item.SetValue(TextProperty, value);
