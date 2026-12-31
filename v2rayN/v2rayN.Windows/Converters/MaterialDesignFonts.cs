@@ -2,24 +2,34 @@ using System.Windows.Media;
 
 namespace v2rayN.Converters;
 
-public class MaterialDesignFonts
+public static class MaterialDesignFonts
 {
-    public static FontFamily MyFont { get; }
-
-    static MaterialDesignFonts()
+    // Called after InitApp: App.xaml resources can load before there is a configuration.
+    public static void Apply()
     {
-        try
+        var ui = ConfigTextHandler.Config.UiItem;
+        var script = ui.CurrentLanguage?.ToLowerInvariant() switch
         {
-            var fontFamily = ConfigTextHandler.Config.UiItem.CurrentFontFamily;
-            if (fontFamily.IsNotEmpty())
+            "zh-hans" or "zh-cn" or "zh-sg" => "Noto Sans SC, Microsoft YaHei UI, Microsoft YaHei",
+            "zh-hant" or "zh-tw" or "zh-hk" => "Microsoft JhengHei UI, Microsoft JhengHei",
+            "ja" or "ja-jp" => "Yu Gothic UI, Meiryo UI",
+            "ko" or "ko-kr" => "Malgun Gothic",
+            _ => "Microsoft YaHei UI, Microsoft JhengHei UI, Yu Gothic UI"
+        };
+        var faces = $"Segoe UI Variable Text, Segoe UI, {script}";
+        FontFamily family = new(faces);
+        if (!string.IsNullOrWhiteSpace(ui.CurrentFontFamily))
+        {
+            try
             {
-                var fontPath = Utils.GetFontsPath();
-                MyFont = new FontFamily(new Uri(@$"file:///{fontPath}\"), $"./#{fontFamily}");
+                var directory = new Uri(Path.GetFullPath(Utils.GetFontsPath()) + Path.DirectorySeparatorChar);
+                family = new FontFamily(directory, $"./#{ui.CurrentFontFamily}, {faces}");
+            }
+            catch (Exception ex)
+            {
+                Logging.SaveLog("LoadFont", ex);
             }
         }
-        catch
-        {
-        }
-        MyFont ??= new FontFamily("Segoe UI Variable Text, Segoe UI, Microsoft YaHei UI, Microsoft YaHei, Microsoft JhengHei UI, Yu Gothic UI");
+        Application.Current.Resources["UiTypeface"] = family;
     }
 }
