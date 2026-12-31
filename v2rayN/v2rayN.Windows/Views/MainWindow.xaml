@@ -12,8 +12,8 @@
     xmlns:vms="clr-namespace:ServiceLib.ViewModels;assembly=ServiceLib"
     x:Class="v2rayN.Views.MainWindow"
     Title="v2rayN"
-    Width="1200"
-    Height="800"
+    Width="1280"
+    Height="870"
     MinWidth="720"
     MinHeight="530"
     x:TypeArguments="vms:MainWindowViewModel"
@@ -23,580 +23,296 @@
     Style="{StaticResource WindowGlobal}"
     WindowStartupLocation="CenterScreen"
     mc:Ignorable="d">
-    <Window.Resources>
-        <ResourceDictionary>
-            <ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary
-                    Source="pack://application:,,,/MaterialDesignThemes.Wpf;component/Themes/MaterialDesignTheme.Popupbox.xaml"/>
-            </ResourceDictionary.MergedDictionaries>
-            <BooleanToVisibilityConverter x:Key="BoolToVisConverter"/>
-            <Style x:Key="ImportAction" TargetType="Button" BasedOn="{StaticResource PrimaryAction}">
-                <Setter Property="Background" Value="{DynamicResource ImportFill}"/>
-                <Setter Property="Foreground" Value="{DynamicResource ImportInk}"/>
-                <Setter Property="MinWidth" Value="40"/>
-            </Style>
-        </ResourceDictionary>
-    </Window.Resources>
-    <materialDesign:DialogHost
-        materialDesign:TransitionAssist.DisableTransitions="True"
-        CloseOnClickAway="True"
-        Identifier="RootDialog"
-        SnackbarMessageQueue="{Binding ElementName=MainSnackbar, Path=MessageQueue}"
+    <materialDesign:DialogHost x:Name="dialogRoot" materialDesign:TransitionAssist.DisableTransitions="True" CloseOnClickAway="True"
+        Identifier="RootDialog" SnackbarMessageQueue="{Binding ElementName=MainSnackbar,Path=MessageQueue}"
         Style="{StaticResource MaterialDesignEmbeddedDialogHost}">
-        <Grid
-            Background="{DynamicResource Shell}"
-            TextElement.Foreground="{DynamicResource Ink}"
-            TextElement.FontSize="{DynamicResource StdFontSize}">
+        <Grid Background="{DynamicResource Shell}" TextElement.Foreground="{DynamicResource Ink}"
+              TextElement.FontSize="{DynamicResource StdFontSize}" UseLayoutRounding="True">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto"/>
-                <ColumnDefinition Width="*"/>
+                <ColumnDefinition/>
             </Grid.ColumnDefinitions>
-            <DockPanel x:Name="Rail" Width="188" Margin="10,0">
-                <Grid DockPanel.Dock="Top" Margin="0,14,0,14">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="44"/>
-                        <ColumnDefinition/>
-                    </Grid.ColumnDefinitions>
-                    <Viewbox Width="36" Height="36" ToolTip="v2rayN · Tsubasa">
-                        <Canvas Width="64" Height="64">
-                            <Path Data="M2,14 Q1,11 4,11 L17,13 Q20,13 21.5,16 L38,51 L35,56 Q33,59 30,59 L27,59 Q23,59 21,55 Z">
-                                <Path.Fill>
-                                    <LinearGradientBrush StartPoint="0,0" EndPoint=".5,1">
-                                        <GradientStop Color="#4DABFF" Offset="0"/>
-                                        <GradientStop Color="#1247C0" Offset="1"/>
-                                    </LinearGradientBrush>
-                                </Path.Fill>
-                            </Path>
-                            <Path Data="M23,57 L39,12 Q40,9 43,8 L60,4 Q63,3.5 62,6 L38,54 Q36,59 32,59 L27,59 Q24,59 23,57 Z">
-                                <Path.Fill>
-                                    <LinearGradientBrush StartPoint="1,0" EndPoint=".7,1">
-                                        <GradientStop Color="#16DCCC" Offset="0"/>
-                                        <GradientStop Color="#008DAA" Offset="1"/>
-                                    </LinearGradientBrush>
-                                </Path.Fill>
-                            </Path>
-                            <Path Data="M23,57 L60,9 L38,54 Q36,59 32,59 L27,59 Q24,59 23,57 Z">
-                                <Path.Fill>
-                                    <LinearGradientBrush StartPoint="1,0" EndPoint=".5,1">
-                                        <GradientStop Color="#0EBACC" Offset="0"/>
-                                        <GradientStop Color="#1850D3" Offset="1"/>
-                                    </LinearGradientBrush>
-                                </Path.Fill>
-                            </Path>
-                        </Canvas>
-                    </Viewbox>
-                    <StackPanel Grid.Column="1" Name="RailWords" Margin="7,0,0,0">
-                        <TextBlock Text="v2rayN" FontSize="21" FontWeight="SemiBold" Foreground="{DynamicResource Ink}"/>
-                        <TextBlock x:Name="edition" Style="{StaticResource Caption}"/>
+            <DockPanel x:Name="Rail" Width="172" Margin="12,0" LastChildFill="True">
+                <DockPanel.Resources>
+                    <Visibility x:Key="NavLabels">Visible</Visibility>
+                    <system:Double xmlns:system="clr-namespace:System;assembly=mscorlib" x:Key="NavSize">44</system:Double>
+                </DockPanel.Resources>
+                <Button DockPanel.Dock="Top" x:Name="railToggle" Click="ToggleRail" Style="{StaticResource Bare}" Height="72"
+                        HorizontalContentAlignment="Stretch" AutomationProperties.Name="{x:Static ui:ShellText.Switch}">
+                    <Button.ToolTip><StackPanel>
+                        <TextBlock x:Name="edition"/>
+                        <TextBlock Text="{x:Static ui:ShellText.Switch}"/>
+                    </StackPanel></Button.ToolTip>
+                    <StackPanel Orientation="Horizontal">
+                        <Viewbox Width="24" Height="24" Margin="14,0,12,0">
+                            <Canvas Width="48" Height="48">
+                                <Line Stroke="#2946E7" StrokeThickness="14" X1="7" Y1="7" X2="24" Y2="41" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                <Line Stroke="#2DBB91" StrokeThickness="14" X1="41" Y1="7" X2="24" Y2="41" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                <Ellipse Width="14" Height="14" Fill="#2946E7" Canvas.Left="17" Canvas.Top="34"/>
+                            </Canvas>
+                        </Viewbox>
+                        <TextBlock Text="v2rayN" TextOptions.TextFormattingMode="Ideal" FontSize="21" FontWeight="Bold" VerticalAlignment="Center"
+                                   Visibility="{DynamicResource NavLabels}" Foreground="{DynamicResource Ink}"/>
                     </StackPanel>
-                </Grid>
-                <StackPanel DockPanel.Dock="Bottom" Margin="0,0,0,6" KeyboardNavigation.TabIndex="3">
-                    <Button
-                        Style="{StaticResource RailButton}"
-                        ToolTip="{x:Static resx:ResUI.menuCheckUpdate}"
-                        Click="MenuCheckUpdate_Click">
+                </Button>
+                <Popup
+                    x:Name="themeFlyout"
+                    AllowsTransparency="True"
+                    StaysOpen="False"
+                    Placement="Right"
+                    PlacementTarget="{Binding ElementName=themeButton}">
+                    <Grid>
+                        <Border Style="{StaticResource FlyoutShadow}"/>
+                        <Border Style="{StaticResource FlyoutPanel}" Padding="12">
+                            <ContentControl x:Name="pbTheme"/>
+                        </Border>
+                    </Grid>
+                </Popup>
+                <StackPanel DockPanel.Dock="Bottom" Margin="0,0,0,14" KeyboardNavigation.TabIndex="3">
+                    <Button Style="{StaticResource RailButton}" x:Name="menuReload" ToolTip="{x:Static resx:ResUI.menuReload}" AutomationProperties.Name="{x:Static resx:ResUI.menuReload}">
                         <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="44"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Style="{StaticResource Symbol}" Text="&#xE895;"/>
-                            <DockPanel Grid.Column="1" Visibility="{Binding ElementName=RailWords,Path=Visibility}">
-                                <TextBlock
-                                    Text="{x:Static resx:ResUI.menuCheckUpdate}"
-                                    VerticalAlignment="Center"
-                                    Margin="3,0,4,0"
-                                    TextTrimming="CharacterEllipsis"/>
-                            </DockPanel>
+                            <TextBlock Text="{x:Static resx:ResUI.menuReload}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                       Margin="48,0,16,0" Visibility="{DynamicResource NavLabels}"/>
+                            <ui:FluentIcon Kind="Reload" Style="{StaticResource Symbol}" HorizontalAlignment="Left" Width="20" IconSize="18" Margin="16,0,0,0"/>
                         </Grid>
                     </Button>
-                    <Button
-                        Style="{StaticResource RailButton}"
-                        ToolTip="{x:Static resx:ResUI.TbSettingsTheme}"
-                        x:Name="themeButton"
-                        Click="OpenTheme">
+                    <Grid>
+                        <Button Style="{StaticResource RailButton}" x:Name="updatesNav" ToolTip="{x:Static resx:ResUI.menuCheckUpdate}" AutomationProperties.Name="{x:Static resx:ResUI.menuCheckUpdate}" Click="MenuCheckUpdate_Click">
+                            <Grid>
+                                <TextBlock Text="{x:Static resx:ResUI.menuCheckUpdate}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                           Margin="48,0,16,0" Visibility="{DynamicResource NavLabels}"/>
+                                <ui:FluentIcon Kind="Update" Style="{StaticResource Symbol}" HorizontalAlignment="Left" Width="20" IconSize="18" Margin="16,0,0,0"/>
+                            </Grid>
+                        </Button>
+                        <Button x:Name="btnNewUpdate" Style="{StaticResource Bare}" MinHeight="20" MinWidth="20" HorizontalAlignment="Right" Margin="0,0,6,0"
+                                ToolTip="{x:Static resx:ResUI.menuNewUpdate}" Visibility="Collapsed">
+                            <Ellipse Fill="{DynamicResource Accent}" Width="8" Height="8"/>
+                        </Button>
+                    </Grid>
+                    <Button Style="{StaticResource RailButton}" x:Name="themeButton" ToolTip="{x:Static resx:ResUI.TbSettingsTheme}" AutomationProperties.Name="{x:Static resx:ResUI.TbSettingsTheme}" Click="OpenTheme">
                         <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="44"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Style="{StaticResource Symbol}" Text="&#xE790;"/>
-                            <DockPanel Grid.Column="1" Visibility="{Binding ElementName=RailWords,Path=Visibility}">
-                                <TextBlock
-                                    Text="{x:Static resx:ResUI.TbSettingsTheme}"
-                                    VerticalAlignment="Center"
-                                    Margin="3,0,4,0"
-                                    TextTrimming="CharacterEllipsis"/>
-                            </DockPanel>
+                            <TextBlock Text="{x:Static resx:ResUI.TbSettingsTheme}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                       Margin="48,0,16,0" Visibility="{DynamicResource NavLabels}"/>
+                            <ui:FluentIcon Kind="Palette" Style="{StaticResource Symbol}" HorizontalAlignment="Left" Width="20" IconSize="18" Margin="16,0,0,0"/>
                         </Grid>
                     </Button>
-                    <Popup
-                        x:Name="themeFlyout"
-                        AllowsTransparency="True"
-                        StaysOpen="False"
-                        Placement="Right"
-                        PlacementTarget="{Binding ElementName=themeButton}">
-                        <Grid>
-                            <Border Style="{StaticResource FlyoutShadow}"/>
-                            <Border Style="{StaticResource FlyoutPanel}" Padding="12">
-                                <ContentControl x:Name="pbTheme"/>
-                            </Border>
-                        </Grid>
-                    </Popup>
                     <Menu Style="{StaticResource NavMenu}">
-                        <MenuItem
-                            Style="{StaticResource NavFlyout}"
-                            AutomationProperties.Name="{x:Static resx:ResUI.menuSetting}"
-                            ToolTip="{x:Static resx:ResUI.menuSetting}">
+                        <MenuItem Style="{StaticResource NavFlyout}" x:Name="settingsNav" ToolTip="{x:Static resx:ResUI.menuSetting}" AutomationProperties.Name="{x:Static resx:ResUI.menuSetting}">
                             <MenuItem.Header>
                                 <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="44"/>
-                                        <ColumnDefinition Width="*"/>
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Style="{StaticResource Symbol}" Text="&#xE713;"/>
-                                    <DockPanel Grid.Column="1" Visibility="{Binding ElementName=RailWords,Path=Visibility}">
-                                        <TextBlock
-                                            DockPanel.Dock="Right"
-                                            Style="{StaticResource Symbol}"
-                                            Text="&#xE76C;"
-                                            FontSize="11"
-                                            Margin="4,0,13,0"/>
-                                        <TextBlock
-                                            Text="{x:Static resx:ResUI.menuSetting}"
-                                            VerticalAlignment="Center"
-                                            Margin="3,0,4,0"
-                                            TextTrimming="CharacterEllipsis"/>
-                                    </DockPanel>
+                                    <TextBlock Text="{x:Static resx:ResUI.menuSetting}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                               Margin="48,0,16,0" Visibility="{DynamicResource NavLabels}"/>
+                                    <ui:FluentIcon Kind="Settings" Style="{StaticResource Symbol}" HorizontalAlignment="Left" Width="20" IconSize="18" Margin="16,0,0,0"/>
                                 </Grid>
                             </MenuItem.Header>
                             <MenuItem
                                 x:Name="menuOptionSetting"
-                                Icon="&#xE713;" Header="{x:Static resx:ResUI.menuOptionSetting}"/>
+                                Icon="{x:Static ui:IconKind.Settings}" Header="{x:Static resx:ResUI.menuOptionSetting}"/>
                             <MenuItem
                                 x:Name="menuRoutingSetting"
-                                Icon="&#xE8AB;" Header="{x:Static resx:ResUI.menuRoutingSetting}"/>
+                                Icon="{x:Static ui:IconKind.Route}" Header="{x:Static resx:ResUI.menuRoutingSetting}"/>
                             <MenuItem
                                 x:Name="menuDNSSetting"
-                                Icon="&#xE774;" Header="{x:Static resx:ResUI.menuDNSSetting}"/>
+                                Icon="{x:Static ui:IconKind.Globe}" Header="{x:Static resx:ResUI.menuDNSSetting}"/>
                             <MenuItem
                                 x:Name="menuFullConfigTemplate"
-                                Icon="&#xE8A5;" Header="{x:Static resx:ResUI.menuFullConfigTemplate}"/>
+                                Icon="{x:Static ui:IconKind.Template}" Header="{x:Static resx:ResUI.menuFullConfigTemplate}"/>
                             <MenuItem
                                 x:Name="menuGlobalHotkeySetting"
-                                Icon="&#xE765;" Header="{x:Static resx:ResUI.menuGlobalHotkeySetting}"/>
+                                Icon="{x:Static ui:IconKind.Keyboard}" Header="{x:Static resx:ResUI.menuGlobalHotkeySetting}"/>
                             <Separator/>
                             <MenuItem
                                 x:Name="menuRebootAsAdmin"
-                                Icon="&#xEA18;" Header="{x:Static resx:ResUI.menuRebootAsAdmin}"/>
+                                Icon="{x:Static ui:IconKind.Shield}" Header="{x:Static resx:ResUI.menuRebootAsAdmin}"/>
                             <MenuItem
                                 x:Name="menuSettingsSetUWP"
-                                Icon="&#xE8A9;" Header="{x:Static resx:ResUI.TbSettingsSetUWP}"/>
+                                Icon="{x:Static ui:IconKind.Grid}" Header="{x:Static resx:ResUI.TbSettingsSetUWP}"/>
                             <MenuItem
                                 x:Name="menuClearServerStatistics"
-                                Icon="&#xE74D;" Header="{x:Static resx:ResUI.menuClearServerStatistics}"/>
+                                Icon="{x:Static ui:IconKind.Delete}" Header="{x:Static resx:ResUI.menuClearServerStatistics}"/>
                             <Separator/>
-                            <MenuItem Icon="&#xE774;" Header="{x:Static resx:ResUI.menuRegionalPresets}">
+                            <MenuItem Icon="{x:Static ui:IconKind.Globe}" Header="{x:Static resx:ResUI.menuRegionalPresets}">
                                 <MenuItem
                                     x:Name="menuRegionalPresetsDefault"
-                                    Icon="&#xE774;" Header="{x:Static resx:ResUI.menuRegionalPresetsDefault}"/>
+                                    Icon="{x:Static ui:IconKind.Globe}" Header="{x:Static resx:ResUI.menuRegionalPresetsDefault}"/>
                                 <MenuItem
                                     x:Name="menuRegionalPresetsRussia"
-                                    Icon="&#xE774;" Header="{x:Static resx:ResUI.menuRegionalPresetsRussia}"/>
+                                    Icon="{x:Static ui:IconKind.Globe}" Header="{x:Static resx:ResUI.menuRegionalPresetsRussia}"/>
                                 <MenuItem
                                     x:Name="menuRegionalPresetsIran"
-                                    Icon="&#xE774;" Header="{x:Static resx:ResUI.menuRegionalPresetsIran}"/>
+                                    Icon="{x:Static ui:IconKind.Globe}" Header="{x:Static resx:ResUI.menuRegionalPresetsIran}"/>
                             </MenuItem>
                             <MenuItem
                                 x:Name="menuBackupAndRestore"
-                                Icon="&#xE896;" Header="{x:Static resx:ResUI.menuBackupAndRestore}"/>
+                                Icon="{x:Static ui:IconKind.Archive}" Header="{x:Static resx:ResUI.menuBackupAndRestore}"/>
                             <MenuItem
                                 x:Name="menuOpenTheFileLocation"
-                                Icon="&#xE8B7;" Header="{x:Static resx:ResUI.menuOpenTheFileLocation}"/>
+                                Icon="{x:Static ui:IconKind.Folder}" Header="{x:Static resx:ResUI.menuOpenTheFileLocation}"/>
                         </MenuItem>
                     </Menu>
                     <Menu Style="{StaticResource NavMenu}">
-                        <MenuItem
-                            x:Name="menuHelp"
-                            Style="{StaticResource NavFlyout}"
-                            AutomationProperties.Name="{x:Static resx:ResUI.menuHelp}"
-                            ToolTip="{x:Static resx:ResUI.menuHelp}">
+                        <MenuItem Style="{StaticResource NavFlyout}" x:Name="menuHelp" ToolTip="{x:Static resx:ResUI.menuHelp}" AutomationProperties.Name="{x:Static resx:ResUI.menuHelp}">
                             <MenuItem.Header>
                                 <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="44"/>
-                                        <ColumnDefinition Width="*"/>
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Style="{StaticResource Symbol}" Text="&#xE897;"/>
-                                    <DockPanel Grid.Column="1" Visibility="{Binding ElementName=RailWords,Path=Visibility}">
-                                        <TextBlock
-                                            DockPanel.Dock="Right"
-                                            Style="{StaticResource Symbol}"
-                                            Text="&#xE76C;"
-                                            FontSize="11"
-                                            Margin="4,0,13,0"/>
-                                        <TextBlock
-                                            Text="{x:Static resx:ResUI.menuHelp}"
-                                            VerticalAlignment="Center"
-                                            Margin="3,0,4,0"
-                                            TextTrimming="CharacterEllipsis"/>
-                                    </DockPanel>
+                                    <TextBlock Text="{x:Static resx:ResUI.menuHelp}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                               Margin="48,0,16,0" Visibility="{DynamicResource NavLabels}"/>
+                                    <ui:FluentIcon Kind="Help" Style="{StaticResource Symbol}" HorizontalAlignment="Left" Width="20" IconSize="18" Margin="16,0,0,0"/>
                                 </Grid>
                             </MenuItem.Header>
-                            <MenuItem x:Name="menuCheckUpdate" Icon="&#xE895;" Header="{x:Static resx:ResUI.menuCheckUpdate}"/>
-                            <MenuItem x:Name="menuPromotion" Icon="&#xE8A7;" Header="{x:Static resx:ResUI.menuPromotion}"/>
-                            <MenuItem x:Name="menuClose" Icon="&#xE711;" Header="{x:Static resx:ResUI.menuClose}"/>
-                            <Separator/>
+                            <MenuItem x:Name="menuCheckUpdate" Icon="{x:Static ui:IconKind.Update}" Header="{x:Static resx:ResUI.menuCheckUpdate}"/>
+                            <MenuItem x:Name="menuPromotion" Icon="{x:Static ui:IconKind.External}" Header="{x:Static resx:ResUI.menuPromotion}"/>
+                            <MenuItem x:Name="menuClose" Icon="{x:Static ui:IconKind.Close}" Header="{x:Static resx:ResUI.menuClose}"/>
                         </MenuItem>
                     </Menu>
                 </StackPanel>
-                <ScrollViewer VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
                     <StackPanel>
-                        <Button
-                            Style="{StaticResource RailButton}"
-                            ToolTip="{x:Static ui:ShellText.Nodes}"
-                            x:Name="nodesNav"
-                            Tag="Current"
-                            Click="ShowNodes">
+                        <Button Style="{StaticResource RailButton}" x:Name="nodesNav" ToolTip="{x:Static ui:ShellText.Nodes}" AutomationProperties.Name="{x:Static ui:ShellText.Nodes}" Click="ShowNodes">
                             <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="44"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Style="{StaticResource Symbol}" Text="&#xE8A9;"/>
-                                <DockPanel Grid.Column="1" Visibility="{Binding ElementName=RailWords,Path=Visibility}">
-                                    <TextBlock
-                                        Text="{x:Static ui:ShellText.Nodes}"
-                                        VerticalAlignment="Center"
-                                        Margin="3,0,4,0"
-                                        TextTrimming="CharacterEllipsis"/>
-                                </DockPanel>
+                                <TextBlock Text="{x:Static ui:ShellText.Nodes}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                           Margin="48,0,16,0" Visibility="{DynamicResource NavLabels}"/>
+                                <ui:FluentIcon Kind="Grid" Style="{StaticResource Symbol}" HorizontalAlignment="Left" Width="20" IconSize="18" Margin="16,0,0,0"/>
                             </Grid>
                         </Button>
                         <Menu Style="{StaticResource NavMenu}">
-                            <MenuItem
-                                Style="{StaticResource NavFlyout}"
-                                AutomationProperties.Name="{x:Static ui:ShellText.Add}"
-                                ToolTip="{x:Static ui:ShellText.Add}">
+                            <MenuItem Style="{StaticResource NavFlyout}" x:Name="subscriptionsNav" ToolTip="{x:Static resx:ResUI.menuSubscription}" AutomationProperties.Name="{x:Static resx:ResUI.menuSubscription}">
                                 <MenuItem.Header>
                                     <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="44"/>
-                                            <ColumnDefinition Width="*"/>
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Style="{StaticResource Symbol}" Text="&#xE710;"/>
-                                        <DockPanel Grid.Column="1" Visibility="{Binding ElementName=RailWords,Path=Visibility}">
-                                            <TextBlock
-                                                DockPanel.Dock="Right"
-                                                Style="{StaticResource Symbol}"
-                                                Text="&#xE76C;"
-                                                FontSize="11"
-                                                Margin="4,0,13,0"/>
-                                            <TextBlock
-                                                Text="{x:Static ui:ShellText.Add}"
-                                                VerticalAlignment="Center"
-                                                Margin="3,0,4,0"
-                                                TextTrimming="CharacterEllipsis"/>
-                                        </DockPanel>
-                                    </Grid>
-                                </MenuItem.Header>
-                                <MenuItem
-                                    x:Name="menuAddServerViaClipboard"
-                                    Icon="&#xE77F;" Header="{x:Static resx:ResUI.menuAddServerViaClipboard}"
-                                    InputGestureText="Ctrl+V"/>
-                                <MenuItem
-                                    x:Name="menuAddServerViaScan"
-                                    Icon="&#xE294;" Header="{x:Static resx:ResUI.menuAddServerViaScan}"
-                                    InputGestureText="Ctrl+S"/>
-                                <MenuItem
-                                    x:Name="menuAddServerViaImage"
-                                    Icon="&#xEB9F;" Header="{x:Static resx:ResUI.menuAddServerViaImage}"/>
-                                <Separator/>
-                                <MenuItem Header="{x:Static ui:ShellText.Manual}" Icon="&#xE968;">
-                                    <MenuItem
-                                        x:Name="menuAddVmessServer"
-                                        Header="VMess"/>
-                                    <MenuItem
-                                        x:Name="menuAddVlessServer"
-                                        Header="VLESS"/>
-                                    <MenuItem
-                                        x:Name="menuAddShadowsocksServer"
-                                        Header="Shadowsocks"/>
-                                    <MenuItem
-                                        x:Name="menuAddTrojanServer"
-                                        Header="Trojan"/>
-                                    <MenuItem
-                                        x:Name="menuAddHysteria2Server"
-                                        Header="Hysteria2"/>
-                                    <MenuItem
-                                        x:Name="menuAddWireguardServer"
-                                        Header="WireGuard"/>
-                                    <MenuItem
-                                        x:Name="menuAddMasqueServer"
-                                        Header="MASQUE"/>
-                                    <MenuItem
-                                        x:Name="menuAddSocksServer"
-                                        Header="SOCKS"/>
-                                    <MenuItem
-                                        x:Name="menuAddHttpServer"
-                                        Header="HTTP"/>
-                                    <Separator/>
-                                    <MenuItem
-                                        x:Name="menuAddTuicServer"
-                                        Header="TUIC"/>
-                                    <MenuItem
-                                        x:Name="menuAddAnytlsServer"
-                                        Header="AnyTLS"/>
-                                    <MenuItem
-                                        x:Name="menuAddNaiveServer"
-                                        Header="NaïveProxy"/>
-                                </MenuItem>
-                                <MenuItem
-                                    x:Name="menuAddCustomServer"
-                                    Icon="&#xE7C3;" Header="{x:Static resx:ResUI.menuAddCustomServer}"/>
-                                <MenuItem
-                                    x:Name="menuAddPolicyGroupServer"
-                                    Icon="&#xE8FD;" Header="{x:Static resx:ResUI.menuAddPolicyGroupServer}"/>
-                                <MenuItem
-                                    x:Name="menuAddProxyChainServer"
-                                    Icon="&#xE71B;" Header="{x:Static resx:ResUI.menuAddProxyChainServer}"/>
-                                <MenuItem
-                                    x:Name="menuAddCustomOutboundServer"
-                                    Icon="&#xE7C3;" Header="{x:Static resx:ResUI.menuAddCustomOutboundServer}"/>
-                            </MenuItem>
-                        </Menu>
-                        <Menu Style="{StaticResource NavMenu}">
-                            <MenuItem
-                                Style="{StaticResource NavFlyout}"
-                                AutomationProperties.Name="{x:Static resx:ResUI.menuSubscription}"
-                                ToolTip="{x:Static resx:ResUI.menuSubscription}">
-                                <MenuItem.Header>
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="44"/>
-                                            <ColumnDefinition Width="*"/>
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Style="{StaticResource Symbol}" Text="&#xE8B7;"/>
-                                        <DockPanel Grid.Column="1" Visibility="{Binding ElementName=RailWords,Path=Visibility}">
-                                            <TextBlock
-                                                DockPanel.Dock="Right"
-                                                Style="{StaticResource Symbol}"
-                                                Text="&#xE76C;"
-                                                FontSize="11"
-                                                Margin="4,0,13,0"/>
-                                            <TextBlock
-                                                Text="{x:Static resx:ResUI.menuSubscription}"
-                                                VerticalAlignment="Center"
-                                                Margin="3,0,4,0"
-                                                TextTrimming="CharacterEllipsis"/>
-                                        </DockPanel>
+                                        <TextBlock Text="{x:Static resx:ResUI.menuSubscription}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                                   Margin="48,0,16,0" Visibility="{DynamicResource NavLabels}"/>
+                                        <ui:FluentIcon Kind="Folder" Style="{StaticResource Symbol}" HorizontalAlignment="Left" Width="20" IconSize="18" Margin="16,0,0,0"/>
                                     </Grid>
                                 </MenuItem.Header>
                                 <MenuItem
                                     x:Name="menuSubSetting" MinWidth="236"
-                                    Icon="&#xE8B7;" Header="{x:Static resx:ResUI.menuSubSetting}"/>
+                                    Icon="{x:Static ui:IconKind.Folder}" Header="{x:Static resx:ResUI.menuSubSetting}"/>
                                 <Separator/>
                                 <MenuItem
                                     x:Name="menuSubUpdate"
-                                    Icon="&#xE895;"
+                                    Icon="{x:Static ui:IconKind.Sync}"
                                     Header="{x:Static ui:ShellText.UpdateAll}"
                                     ui:MenuHint.Text="{x:Static ui:ShellText.DirectLabel}"
                                     AutomationProperties.Name="{x:Static resx:ResUI.menuSubUpdate}"/>
                                 <MenuItem
                                     x:Name="menuSubUpdateViaProxy"
-                                    Icon="&#xE774;"
+                                    Icon="{x:Static ui:IconKind.Globe}"
                                     Header="{x:Static ui:ShellText.UpdateAllProxy}"
                                     ui:MenuHint.Text="{x:Static ui:ShellText.ProxyLabel}"
                                     AutomationProperties.Name="{x:Static resx:ResUI.menuSubUpdateViaProxy}"/>
                                 <Separator/>
                                 <MenuItem
                                     x:Name="menuSubGroupUpdate"
-                                    Icon="&#xE895;"
+                                    Icon="{x:Static ui:IconKind.Sync}"
                                     Header="{x:Static ui:ShellText.UpdateCurrent}"
                                     ui:MenuHint.Text="{x:Static ui:ShellText.DirectLabel}"
                                     AutomationProperties.Name="{x:Static resx:ResUI.menuSubGroupUpdate}"/>
                                 <MenuItem
                                     x:Name="menuSubGroupUpdateViaProxy"
-                                    Icon="&#xE774;"
+                                    Icon="{x:Static ui:IconKind.Globe}"
                                     Header="{x:Static ui:ShellText.UpdateCurrentProxy}"
                                     ui:MenuHint.Text="{x:Static ui:ShellText.ProxyLabel}"
                                     AutomationProperties.Name="{x:Static resx:ResUI.menuSubGroupUpdateViaProxy}"/>
                                 <Separator/>
                                 <MenuItem
                                     x:Name="menuSubscriptionWorkflow"
-                                    Icon="&#xE9D9;" Header="{x:Static resx:ResUI.LvSubscriptionWorkflow}"/>
+                                    Icon="{x:Static ui:IconKind.Workflow}" Header="{x:Static resx:ResUI.LvSubscriptionWorkflow}"/>
                             </MenuItem>
                         </Menu>
-                        <Button Style="{StaticResource RailButton}" ToolTip="{x:Static ui:ShellText.Log}" x:Name="logNav" Click="ShowLog">
+                        <Button Style="{StaticResource RailButton}" x:Name="routingNav" ToolTip="{x:Static resx:ResUI.menuRoutingSetting}" AutomationProperties.Name="{x:Static resx:ResUI.menuRoutingSetting}">
                             <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="44"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Style="{StaticResource Symbol}" Text="&#xE9D9;"/>
-                                <DockPanel Grid.Column="1" Visibility="{Binding ElementName=RailWords,Path=Visibility}">
-                                    <TextBlock
-                                        Text="{x:Static ui:ShellText.Log}"
-                                        VerticalAlignment="Center"
-                                        Margin="3,0,4,0"
-                                        TextTrimming="CharacterEllipsis"/>
-                                </DockPanel>
+                                <TextBlock Text="{x:Static resx:ResUI.menuRoutingSetting}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                           Margin="48,0,16,0" Visibility="{DynamicResource NavLabels}"/>
+                                <ui:FluentIcon Kind="Route" Style="{StaticResource Symbol}" HorizontalAlignment="Left" Width="20" IconSize="18" Margin="16,0,0,0"/>
                             </Grid>
                         </Button>
-                        <Border Background="{DynamicResource Stroke}" Height="1" Margin="9,12"/>
-                        <Button
-                            Style="{StaticResource RailButton}"
-                            ToolTip="{x:Static resx:ResUI.menuRoutingSetting}"
-                            x:Name="routingNav">
+                        <Button Style="{StaticResource RailButton}" x:Name="dnsNav" ToolTip="{x:Static resx:ResUI.menuDNSSetting}" AutomationProperties.Name="{x:Static resx:ResUI.menuDNSSetting}">
                             <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="44"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Style="{StaticResource Symbol}" Text="&#xE8AB;"/>
-                                <DockPanel Grid.Column="1" Visibility="{Binding ElementName=RailWords,Path=Visibility}">
-                                    <TextBlock
-                                        Text="{x:Static resx:ResUI.menuRoutingSetting}"
-                                        VerticalAlignment="Center"
-                                        Margin="3,0,4,0"
-                                        TextTrimming="CharacterEllipsis"/>
-                                </DockPanel>
+                                <TextBlock Text="{x:Static resx:ResUI.menuDNSSetting}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                           Margin="48,0,16,0" Visibility="{DynamicResource NavLabels}"/>
+                                <ui:FluentIcon Kind="Globe" Style="{StaticResource Symbol}" HorizontalAlignment="Left" Width="20" IconSize="18" Margin="16,0,0,0"/>
                             </Grid>
                         </Button>
-                        <Button Style="{StaticResource RailButton}" ToolTip="{x:Static resx:ResUI.menuDNSSetting}" x:Name="dnsNav">
+                        <Button Style="{StaticResource RailButton}" x:Name="logNav" ToolTip="{x:Static ui:ShellText.Log}" AutomationProperties.Name="{x:Static ui:ShellText.Log}" Click="ShowLog">
                             <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="44"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Style="{StaticResource Symbol}" Text="&#xE774;"/>
-                                <DockPanel Grid.Column="1" Visibility="{Binding ElementName=RailWords,Path=Visibility}">
-                                    <TextBlock
-                                        Text="{x:Static resx:ResUI.menuDNSSetting}"
-                                        VerticalAlignment="Center"
-                                        Margin="3,0,4,0"
-                                        TextTrimming="CharacterEllipsis"/>
-                                </DockPanel>
-                            </Grid>
-                        </Button>
-                        <Button Style="{StaticResource RailButton}" ToolTip="{x:Static resx:ResUI.menuReload}" x:Name="menuReload">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="44"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Style="{StaticResource Symbol}" Text="&#xE72C;"/>
-                                <DockPanel Grid.Column="1" Visibility="{Binding ElementName=RailWords,Path=Visibility}">
-                                    <TextBlock
-                                        Text="{x:Static resx:ResUI.menuReload}"
-                                        VerticalAlignment="Center"
-                                        Margin="3,0,4,0"
-                                        TextTrimming="CharacterEllipsis"/>
-                                </DockPanel>
+                                <TextBlock Text="{x:Static ui:ShellText.Log}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                           Margin="48,0,16,0" Visibility="{DynamicResource NavLabels}"/>
+                                <ui:FluentIcon Kind="Log" Style="{StaticResource Symbol}" HorizontalAlignment="Left" Width="20" IconSize="18" Margin="16,0,0,0"/>
                             </Grid>
                         </Button>
                     </StackPanel>
                 </ScrollViewer>
             </DockPanel>
-            <Border
-                Grid.Column="1"
-                Background="{DynamicResource CanvasFill}"
-                BorderBrush="{DynamicResource Stroke}"
-                BorderThickness="1,1,0,0"
-                CornerRadius="12,0,0,0"
-                Margin="0,6,0,0">
-                <DockPanel x:Name="workspace" Margin="22,0">
-                    <Grid DockPanel.Dock="Top" Margin="0,14,0,13">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition/>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <Button
-                            Style="{StaticResource Bare}"
-                            Click="ToggleRail"
-                            x:Name="railToggle"
-                            Margin="-8,0,10,0"
-                            ToolTip="{x:Static ui:ShellText.Switch}"
-                            AutomationProperties.Name="{x:Static ui:ShellText.Switch}">
-                            <TextBlock Style="{StaticResource Symbol}" Text="&#xE700;"/>
-                        </Button>
-                        <TextBlock
-                            x:Name="heading"
-                            Grid.Column="1"
-                            Text="{x:Static ui:ShellText.Nodes}"
-                            TextTrimming="CharacterEllipsis"
-                            FontSize="23"
-                            FontWeight="SemiBold"
-                            Foreground="{DynamicResource Ink}"
-                            VerticalAlignment="Center"/>
-                        <Button
-                            Grid.Column="2"
-                            x:Name="btnNewUpdate"
-                            Margin="0,0,10,0"
-                            Content="{x:Static resx:ResUI.menuNewUpdate}"
-                            Style="{StaticResource Action}"
-                            Visibility="Collapsed"/>
-                        <StackPanel Orientation="Horizontal" Grid.Column="3">
-                        <Button Style="{StaticResource Bare}" Click="OpenDiagnostics" Margin="0,0,8,0" Padding="8,0"
-                                ToolTip="{x:Static ui:ShellText.Diag}" AutomationProperties.Name="{x:Static ui:ShellText.Diag}">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Style="{StaticResource Symbol}" Text="&#xE9F9;"/>
-                                <TextBlock x:Name="diagnoseLabel" Margin="7,0,0,0" VerticalAlignment="Center" Text="{x:Static ui:ShellText.Diag}"/>
-                            </StackPanel>
-                        </Button>
-                        <Button
-                            x:Name="scanNode"
-                            Style="{StaticResource ImportAction}"
-                            ToolTip="{x:Static resx:ResUI.menuAddServerViaScan}"
-                            AutomationProperties.Name="{x:Static resx:ResUI.menuAddServerViaScan}">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Style="{StaticResource Symbol}" Text="&#xE294;"/>
-                                <TextBlock x:Name="scanLabel" VerticalAlignment="Center" Margin="8,0,0,0" Text="{x:Static ui:ShellText.Scan}"/>
-                            </StackPanel>
-                        </Button>
-                        </StackPanel>
-                        <Button
-                            Grid.Column="4"
-                            x:Name="pasteNode"
-                            Style="{StaticResource ImportAction}"
-                            AutomationProperties.Name="{x:Static resx:ResUI.menuAddServerViaClipboard}"
-                            Margin="8,0,0,0"
-                            ToolTip="{x:Static resx:ResUI.menuAddServerViaClipboard}">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Style="{StaticResource Symbol}" Text="&#xE77F;"/>
-                                <TextBlock x:Name="pasteLabel" VerticalAlignment="Center" Margin="8,0,0,0" Text="{x:Static ui:ShellText.Import}"/>
-                            </StackPanel>
-                        </Button>
-                    </Grid>
-                    <ContentControl
-                        x:Name="contentStatusBarView"
-                        MaxHeight="116"
-                        DockPanel.Dock="Top"
-                        HorizontalContentAlignment="Stretch"
-                        Margin="0,0,0,14"/>
-                    <Grid
-                        DockPanel.Dock="Bottom"
-                        Margin="0,10,0,10"
-                        DataContext="{Binding ElementName=contentStatusBarView,Path=Content.ViewModel}">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Style="{StaticResource Symbol}" Text="&#xE968;"/>
-                        <StackPanel Grid.Column="1" Margin="9,0,8,0" VerticalAlignment="Center">
-                            <TextBlock Style="{StaticResource Caption}" Text="{Binding InboundDisplay}"/>
-                            <TextBlock Style="{StaticResource Caption}" Text="{Binding InboundLanDisplay}"/>
-                        </StackPanel>
-                        <StackPanel Grid.Column="3" HorizontalAlignment="Right" VerticalAlignment="Center">
-                            <TextBlock Style="{StaticResource Caption}" Text="{Binding SpeedProxyDisplay}"/>
-                            <TextBlock Style="{StaticResource Caption}" Text="{Binding SpeedDirectDisplay}"/>
-                        </StackPanel>
-                    </Grid>
+            <Border Grid.Column="1" x:Name="workspace" ContextMenuService.IsEnabled="False" Margin="0,16,16,16">
+                <Border.ContextMenu>
+                    <ContextMenu x:Name="addMenu" Style="{StaticResource FlyoutMenu}">
+                        <MenuItem
+                            x:Name="menuAddServerViaClipboard"
+                            Icon="{x:Static ui:IconKind.Clipboard}" Header="{x:Static resx:ResUI.menuAddServerViaClipboard}"
+                            InputGestureText="Ctrl+V"/>
+                        <MenuItem
+                            x:Name="menuAddServerViaScan"
+                            Icon="{x:Static ui:IconKind.Scan}" Header="{x:Static resx:ResUI.menuAddServerViaScan}"
+                            InputGestureText="Ctrl+S"/>
+                        <MenuItem
+                            x:Name="menuAddServerViaImage"
+                            Icon="{x:Static ui:IconKind.Image}" Header="{x:Static resx:ResUI.menuAddServerViaImage}"/>
+                        <Separator/>
+                        <MenuItem Header="{x:Static ui:ShellText.Manual}" Icon="{x:Static ui:IconKind.Server}">
+                            <MenuItem
+                                x:Name="menuAddVmessServer"
+                                Header="VMess"/>
+                            <MenuItem
+                                x:Name="menuAddVlessServer"
+                                Header="VLESS"/>
+                            <MenuItem
+                                x:Name="menuAddShadowsocksServer"
+                                Header="Shadowsocks"/>
+                            <MenuItem
+                                x:Name="menuAddTrojanServer"
+                                Header="Trojan"/>
+                            <MenuItem
+                                x:Name="menuAddHysteria2Server"
+                                Header="Hysteria2"/>
+                            <MenuItem
+                                x:Name="menuAddWireguardServer"
+                                Header="WireGuard"/>
+                            <MenuItem
+                                x:Name="menuAddMasqueServer"
+                                Header="MASQUE"/>
+                            <MenuItem
+                                x:Name="menuAddSocksServer"
+                                Header="SOCKS"/>
+                            <MenuItem
+                                x:Name="menuAddHttpServer"
+                                Header="HTTP"/>
+                            <Separator/>
+                            <MenuItem
+                                x:Name="menuAddTuicServer"
+                                Header="TUIC"/>
+                            <MenuItem
+                                x:Name="menuAddAnytlsServer"
+                                Header="AnyTLS"/>
+                            <MenuItem
+                                x:Name="menuAddNaiveServer"
+                                Header="NaïveProxy"/>
+                        </MenuItem>
+                        <MenuItem
+                            x:Name="menuAddCustomServer"
+                            Icon="{x:Static ui:IconKind.File}" Header="{x:Static resx:ResUI.menuAddCustomServer}"/>
+                        <MenuItem
+                            x:Name="menuAddPolicyGroupServer"
+                            Icon="{x:Static ui:IconKind.Group}" Header="{x:Static resx:ResUI.menuAddPolicyGroupServer}"/>
+                        <MenuItem
+                            x:Name="menuAddProxyChainServer"
+                            Icon="{x:Static ui:IconKind.Link}" Header="{x:Static resx:ResUI.menuAddProxyChainServer}"/>
+                        <MenuItem
+                            x:Name="menuAddCustomOutboundServer"
+                            Icon="{x:Static ui:IconKind.Code}" Header="{x:Static resx:ResUI.menuAddCustomOutboundServer}"/>
+                    </ContextMenu>
+                </Border.ContextMenu>
+                <DockPanel>
+                    <ContentControl x:Name="contentStatusBarView" DockPanel.Dock="Top"
+                                    HorizontalContentAlignment="Stretch" Margin="0,0,0,12"/>
                     <Grid>
                         <Grid x:Name="gridMain" Visibility="Collapsed">
                             <Grid.ColumnDefinitions>
@@ -606,7 +322,7 @@
                             </Grid.ColumnDefinitions>
                             <ContentControl x:Name="tabProfiles" Grid.Column="0"/>
                             <GridSplitter x:Name="splitH" Background="Transparent" Grid.Column="1" HorizontalAlignment="Stretch"/>
-                            <TabControl Style="{StaticResource SectionTabs}" x:Name="tabMain" Grid.Column="2" HorizontalContentAlignment="Stretch">
+                            <TabControl Style="{StaticResource SectionTabs}" Padding="6,4,6,6" x:Name="tabMain" Grid.Column="2" HorizontalContentAlignment="Stretch">
                                 <TabItem x:Name="tabMsgView" Header="{x:Static resx:ResUI.MsgInformationTitle}"/>
                                 <TabItem x:Name="tabClashProxies" Header="{x:Static resx:ResUI.TbProxies}"/>
                                 <TabItem x:Name="tabClashConnections" Header="{x:Static resx:ResUI.TbConnections}"/>
@@ -620,14 +336,14 @@
                             </Grid.RowDefinitions>
                             <ContentControl x:Name="tabProfiles1" Grid.Row="0"/>
                             <GridSplitter x:Name="splitV" Background="Transparent" Grid.Row="1" HorizontalAlignment="Stretch"/>
-                            <TabControl Style="{StaticResource SectionTabs}" x:Name="tabMain1" Grid.Row="2" HorizontalContentAlignment="Stretch">
+                            <TabControl Style="{StaticResource SectionTabs}" Padding="6,4,6,6" x:Name="tabMain1" Grid.Row="2" HorizontalContentAlignment="Stretch">
                                 <TabItem x:Name="tabMsgView1" Header="{x:Static resx:ResUI.MsgInformationTitle}"/>
                                 <TabItem x:Name="tabClashProxies1" Header="{x:Static resx:ResUI.TbProxies}"/>
                                 <TabItem x:Name="tabClashConnections1" Header="{x:Static resx:ResUI.TbConnections}"/>
                             </TabControl>
                         </Grid>
                         <Grid x:Name="gridMain2" Visibility="Collapsed">
-                            <TabControl Style="{StaticResource SectionTabs}" x:Name="tabMain2" HorizontalContentAlignment="Stretch">
+                            <TabControl Style="{StaticResource SectionTabs}" Padding="6,4,6,6" x:Name="tabMain2" Tag="Nodes" HorizontalContentAlignment="Stretch">
                                 <TabItem x:Name="tabProfiles2" Header="{x:Static resx:ResUI.menuServers}"/>
                                 <TabItem x:Name="tabMsgView2" Header="{x:Static resx:ResUI.MsgInformationTitle}"/>
                                 <TabItem x:Name="tabClashProxies2" Header="{x:Static resx:ResUI.TbProxies}"/>

@@ -2,6 +2,7 @@
     x:Class="v2rayN.Views.ClashConnectionsView"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="clr-namespace:v2rayN.Common"
     xmlns:base="clr-namespace:v2rayN.Base"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
@@ -37,7 +38,7 @@
                 Margin="{StaticResource MarginLeftRight8}"
                 Style="{StaticResource Bare}"
                 ToolTip="{x:Static resx:ResUI.menuConnectionCloseAll}">
-                <TextBlock Style="{StaticResource Symbol}" VerticalAlignment="Center" Text="&#xE711;" />
+                <ui:FluentIcon Style="{StaticResource Symbol}" VerticalAlignment="Center" Kind="Close" />
             </Button>
 
             <Button
@@ -47,7 +48,7 @@
                 Margin="{StaticResource MarginLeftRight8}"
                 Style="{StaticResource Bare}"
                 ToolTip="{x:Static resx:ResUI.menuProfileAutofitColumnWidth}">
-                <TextBlock Style="{StaticResource Symbol}" VerticalAlignment="Center" Text="&#xE8A4;" />
+                <ui:FluentIcon Style="{StaticResource Symbol}" VerticalAlignment="Center" Kind="Fit" />
             </Button>
 
             <TextBlock
@@ -74,8 +75,8 @@
             ColumnHeaderStyle="{StaticResource AuxiliaryHeader}" Style="{StaticResource DefDataGrid}">
             <DataGrid.ContextMenu>
                 <ContextMenu Style="{StaticResource DefContextMenu}">
-                    <MenuItem x:Name="menuConnectionClose" Icon="&#xE711;" Header="{x:Static resx:ResUI.menuConnectionClose}" />
-                    <MenuItem x:Name="menuConnectionCloseAll" Icon="&#xE8BB;" Header="{x:Static resx:ResUI.menuConnectionCloseAll}" />
+                    <MenuItem x:Name="menuConnectionClose" Icon="{x:Static ui:IconKind.Close}" Header="{x:Static resx:ResUI.menuConnectionClose}" />
+                    <MenuItem x:Name="menuConnectionCloseAll" Icon="{x:Static ui:IconKind.CloseAll}" Header="{x:Static resx:ResUI.menuConnectionCloseAll}" />
                 </ContextMenu>
             </DataGrid.ContextMenu>
             <DataGrid.Columns>

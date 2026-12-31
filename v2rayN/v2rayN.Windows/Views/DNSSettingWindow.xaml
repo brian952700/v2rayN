@@ -2,6 +2,7 @@
     x:Class="v2rayN.Views.DNSSettingWindow"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="clr-namespace:v2rayN.Common"
     xmlns:base="clr-namespace:v2rayN.Base"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
@@ -18,7 +19,7 @@
     WindowStartupLocation="CenterScreen"
     mc:Ignorable="d">
     <DockPanel Margin="20,14">
-            <TextBlock DockPanel.Dock="Top" FontSize="20" Foreground="{DynamicResource Ink}" FontWeight="SemiBold" Margin="0,0,0,12" Text="{Binding Title, RelativeSource={RelativeSource AncestorType=Window}}" TextTrimming="CharacterEllipsis"/>
+            <ContentControl Style="{StaticResource EditorHeading}" Tag="{x:Static ui:IconKind.Globe}"/>
         <StackPanel
             Margin="{StaticResource Margin4}"
             HorizontalAlignment="Right"
@@ -491,7 +492,7 @@
                             materialDesign:HintAssist.Hint="{x:Static resx:ResUI.TbDNSHostsConfig}"
                             AcceptsReturn="True"
                             BorderThickness="1"
-                            Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                            Style="{StaticResource DefTextBox}"
                             TextWrapping="Wrap"
                             VerticalScrollBarVisibility="Auto" />
                     </Grid>
@@ -526,7 +527,7 @@
                                 Style="{StaticResource ToolbarTextBlock}">
                                 <Hyperlink Click="linkDnsObjectDoc_Click">
                                     <TextBlock Text="{x:Static resx:ResUI.TbDnsObjectDoc}" />
-                                    <TextBlock Style="{StaticResource Symbol}" Text="&#xE71B;" />
+                                    <ui:FluentIcon Style="{StaticResource Symbol}" Kind="Link" />
                                 </Hyperlink>
                             </TextBlock>
                             <Button
@@ -593,7 +594,7 @@
                             materialDesign:HintAssist.Hint="HTTP/SOCKS"
                             AcceptsReturn="True"
                             BorderThickness="1"
-                            Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                            Style="{StaticResource DefTextBox}"
                             TextWrapping="Wrap"
                             VerticalScrollBarVisibility="Auto" />
 
@@ -606,7 +607,7 @@
                             materialDesign:HintAssist.Hint="{x:Static resx:ResUI.TbSettingsTunMode}"
                             AcceptsReturn="True"
                             BorderThickness="1"
-                            Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                            Style="{StaticResource DefTextBox}"
                             TextWrapping="Wrap"
                             VerticalScrollBarVisibility="Auto" />
                     </Grid>
@@ -641,7 +642,7 @@
                                 Style="{StaticResource ToolbarTextBlock}">
                                 <Hyperlink Click="linkDnsSingboxObjectDoc_Click">
                                     <TextBlock Text="{x:Static resx:ResUI.TbDnsSingboxObjectDoc}" />
-                                    <TextBlock Style="{StaticResource Symbol}" Text="&#xE71B;" />
+                                    <ui:FluentIcon Style="{StaticResource Symbol}" Kind="Link" />
                                 </Hyperlink>
                             </TextBlock>
                             <Button
@@ -695,7 +696,7 @@
                             materialDesign:HintAssist.Hint="HTTP/SOCKS"
                             AcceptsReturn="True"
                             BorderThickness="1"
-                            Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                            Style="{StaticResource DefTextBox}"
                             TextWrapping="Wrap"
                             VerticalScrollBarVisibility="Auto" />
 
@@ -708,7 +709,7 @@
                             materialDesign:HintAssist.Hint="{x:Static resx:ResUI.TbSettingsTunMode}"
                             AcceptsReturn="True"
                             BorderThickness="1"
-                            Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                            Style="{StaticResource DefTextBox}"
                             TextWrapping="Wrap"
                             VerticalScrollBarVisibility="Auto" />
                     </Grid>

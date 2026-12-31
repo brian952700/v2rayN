@@ -15,7 +15,7 @@ public partial class ProfilesView
     public ProfilesView()
     {
         InitializeComponent();
-        lstGroup.MaxHeight = Math.Floor(SystemParameters.WorkArea.Height * 0.20 / 40) * 40;
+        lstGroup.MaxHeight = Math.Floor(SystemParameters.WorkArea.Height * 0.20 / 44) * 44;
 
         _config = ConfigTextHandler.Config;
 
@@ -46,6 +46,8 @@ public partial class ProfilesView
             this.BindCommand(ViewModel, vm => vm.AddSubCmd, v => v.btnAddSub).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.EditSubCmd, v => v.btnEditSub).DisposeWith(disposables);
 
+            this.BindCommand(ViewModel, vm => vm.EditServerCmd, v => v.editProfile).DisposeWith(disposables);
+            this.BindCommand(ViewModel, vm => vm.RemoveServerCmd, v => v.deleteProfile).DisposeWith(disposables);
             //servers delete
             this.BindCommand(ViewModel, vm => vm.EditServerCmd, v => v.menuEditServer).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.RemoveServerCmd, v => v.menuRemoveServer).DisposeWith(disposables);
@@ -165,7 +167,7 @@ public partial class ProfilesView
         });
 
         RestoreUI();
-        _details = lstProfiles.Columns.Cast<MyDGTextColumn>()
+        _details = lstProfiles.Columns.OfType<MyDGTextColumn>()
             .ToDictionary(c => c, c => (c.Width, c.Visibility));
         lstProfiles.SizeChanged += (_, _) => FitSummary();
         FitSummary();
@@ -176,6 +178,27 @@ public partial class ProfilesView
     private readonly Dictionary<MyDGTextColumn, (DataGridLength Width, Visibility Visibility)> _details;
     private bool _showDetails;
     private int _lastWidth = -1;
+    private bool? _iconsOnly;
+    private bool? _inline;
+
+    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
+    {
+        base.OnPropertyChanged(e);
+        if (e.Property != FontSizeProperty || _details == null) return;
+        _lastWidth = -1;
+        FitSummary();
+    }
+
+    private void OpenAdd(object sender, RoutedEventArgs e) => (Window.GetWindow(this) as MainWindow)?.ShowAddMenu(addProfile);
+
+    private void OpenDiagnostics(object sender, RoutedEventArgs e) => (Window.GetWindow(this) as MainWindow)?.OpenDiagnostics(sender, e);
+
+    private void ShowGroupTools(object sender, RoutedEventArgs e)
+    {
+        groupTools.ContextMenu.PlacementTarget = groupTools;
+        groupTools.ContextMenu.Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom;
+        groupTools.ContextMenu.IsOpen = true;
+    }
 
     private void CancelTests(object sender, RoutedEventArgs e) => ViewModel?.ServerSpeedtestStop();
     private void ShowTestMenu(object sender, RoutedEventArgs e)
@@ -206,6 +229,7 @@ public partial class ProfilesView
             else _details[column] = (column.Width, column.Visibility);
         }
         columnLabel.Text = _showDetails ? ShellText.Summary : ShellText.Details;
+        System.Windows.Automation.AutomationProperties.SetName(columnMode, columnLabel.Text);
         btnAutofitColumnWidth.Visibility = _showDetails ? Visibility.Visible : Visibility.Collapsed;
         _lastWidth = -1;
         FitSummary();
@@ -214,46 +238,58 @@ public partial class ProfilesView
     private void FitSummary()
     {
         int width = (int)Math.Floor(lstProfiles.ActualWidth);
-        if (width < 1 || (_lastWidth == width && !_showDetails)) return;
-        testProgress.Visibility = ViewModel?.Testing == true && width >= 435 ? Visibility.Visible : Visibility.Collapsed;
-        columnMode.Visibility = width < 340 && !_showDetails ? Visibility.Collapsed : Visibility.Visible;
-        nodeCount.Visibility = width >= 790 ? Visibility.Visible : Visibility.Collapsed;
-        var shortLabels = width < 646 ? Visibility.Collapsed : Visibility.Visible;
-        testLabel.Visibility = speedLabel.Visibility = columnLabel.Visibility = groupLabel.Visibility = shortLabels;
-        columnMode.ToolTip = columnLabel.Text;
-        lstProfiles.CanUserResizeColumns = _showDetails;
-        if (_showDetails) return;
+        if (width < 1 || _lastWidth == width) return;
         _lastWidth = width;
-        // Pixel widths avoid stale WPF star-column allocations after a split/resize.
-        var available = width - 42 - SystemParameters.VerticalScrollBarWidth;
-        var weights = 0d;
-        foreach (var (column, saved) in _details)
+        bool tiny = width < 550;
+        txtServerFilter.MaxWidth = FontSize > 16 ? 292 : 240;
+        bool icons = width < 940 + Math.Max(0, FontSize - 14) * 32 ||
+            (System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName != "zh" && width < 1190);
+        if (_iconsOnly != icons)
         {
-            int size = column.ExName switch
-            {
-                "ConfigType" when width >= 362 => 96,
-                "Remarks" => -1,
-                "Address" when width >= 590 => -1,
-                "Port" when width >= 700 => 68,
-                "SubRemarks" when width >= 840 => 110,
-                "DelayVal" => width < 335 ? 76 : 100,
-                "SpeedVal" when width >= 485 => 118,
-                _ => 0
-            };
-            column.Visibility = size == 0 ? Visibility.Collapsed : saved.Visibility;
-            if (column.Visibility != Visibility.Visible) continue;
-            if (size > 0)
-            {
-                column.Width = new DataGridLength(size);
-                available -= size;
-            }
-            else weights += column.ExName == "Remarks" ? 1 : 1.28;
+            _iconsOnly = icons;
+            panel.Resources["ToolWords"] = icons ? Visibility.Collapsed : Visibility.Visible;
+            panel.Resources["ToolInset"] = icons ? new Thickness(6, 0, 6, 0) : new Thickness(10, 5, 10, 5);
         }
-        foreach (var column in _details.Keys.Where(c => c.Visibility == Visibility.Visible && c.ExName is "Remarks" or "Address"))
+        topTools.Margin = tiny ? new Thickness(8, 8, 8, 0) : new Thickness(24, 16, 16, 0);
+        subTools.Margin = tiny ? new Thickness(8, 4, 8, 4) : new Thickness(24, 8, 16, 9);
+        table.Margin = tiny ? new Thickness(4,0,4,6) : new Thickness(12,0,12,12);
+        testProgress.Visibility = ViewModel?.Testing == true && width >= 600 ? Visibility.Visible : Visibility.Collapsed;
+        nodeCount.Visibility = width >= 645 ? Visibility.Visible : Visibility.Collapsed;
+        groupLabel.Visibility = tiny ? Visibility.Collapsed : Visibility.Visible;
+        columnMode.ToolTip = columnLabel.Text;
+        columnMode.Visibility = width < 300 && !_showDetails ? Visibility.Collapsed : Visibility.Visible;
+        diagnostics.Visibility = width < 380 ? Visibility.Collapsed : Visibility.Visible;
+        scanNode.Visibility = pasteNode.Visibility = width < 440 ? Visibility.Collapsed : Visibility.Visible;
+        editProfile.Visibility = deleteProfile.Visibility = width < 350 ? Visibility.Collapsed : Visibility.Visible;
+        lstProfiles.CanUserResizeColumns = _showDetails;
+        lstProfiles.CanUserReorderColumns = _showDetails;
+        var inline = width < 685;
+        if (_inline != inline)
         {
-            var weight = column.ExName == "Remarks" ? 1 : 1.28;
-            column.Width = new DataGridLength(Math.Max(54, Math.Floor(available * weight / weights)));
+            _inline = inline;
+            panel.Resources["InlineEndpoint"] = inline ? Visibility.Visible : Visibility.Collapsed;
         }
+        lstProfiles.MinRowHeight = _showDetails ? 42 : inline ? 72 : 56;
+        lstProfiles.RowHeaderWidth = tiny ? 36 : 48;
+        if (_showDetails)
+        {
+            aliasColumn.Visibility = endpointColumn.Visibility = delayColumn.Visibility = speedColumn.Visibility = Visibility.Collapsed;
+            return;
+        }
+        foreach (var col in _details.Keys) col.Visibility = Visibility.Collapsed;
+        var available = Math.Max(125, width - (int)lstProfiles.RowHeaderWidth - (int)SystemParameters.VerticalScrollBarWidth - 2);
+        int delay = Math.Clamp((int)(available * .15), width < 430 ? 88 : 100, 145);
+        int speed = width >= 470 ? Math.Clamp((int)(available * .22), 122, 264) : 0;
+        int endpoint = inline ? 0 : Math.Clamp((int)(available * .31), 196, 450);
+        void Show(DataGridColumn column, int size)
+        {
+            column.Visibility = size == 0 ? Visibility.Collapsed : Visibility.Visible;
+            if (size > 0) column.Width = new DataGridLength(size);
+        }
+        Show(aliasColumn, Math.Max(54, available - delay - speed - endpoint));
+        Show(endpointColumn, endpoint);
+        Show(delayColumn, delay);
+        Show(speedColumn, speed);
     }
 
     #region Event
@@ -272,7 +308,7 @@ public partial class ProfilesView
 
     public void RefreshServersBiz()
     {
-        if (lstProfiles.SelectedIndex > 0)
+        if (lstProfiles.SelectedIndex >= 0)
         {
             lstProfiles.ScrollIntoView(lstProfiles.SelectedItem, null);
         }
@@ -291,14 +327,16 @@ public partial class ProfilesView
 
     private void LstProfiles_LoadingRow(object? sender, DataGridRowEventArgs e)
     {
-        e.Row.Header = $" {e.Row.GetIndex() + 1}";
+        e.Row.Header = $"{e.Row.GetIndex() + 1}";
     }
 
     private void LstProfiles_MouseDoubleClick(object sender, MouseButtonEventArgs e)
     {
+        if (sender is not DataGridRow { Item: ProfileItemModel item } || ViewModel == null) return;
+        e.Handled = true;
         if (_config.UiItem.DoubleClick2Activate)
         {
-            ViewModel?.SetDefaultServer();
+            _ = ViewModel.SetDefaultServer(item.IndexId);
         }
         else
         {
@@ -313,7 +351,7 @@ public partial class ProfilesView
             return;
         }
 
-        var colName = ((MyDGTextColumn)colHeader.Column).ExName;
+        var colName = (colHeader.Column as MyDGTextColumn)?.ExName ?? colHeader.Column.SortMemberPath;
         ViewModel?.SortServer(colName);
     }
 
@@ -324,75 +362,89 @@ public partial class ProfilesView
 
     private void LstProfiles_PreviewKeyDown(object sender, KeyEventArgs e)
     {
-        if (Keyboard.IsKeyDown(Key.LeftCtrl) || Keyboard.IsKeyDown(Key.RightCtrl))
+        if (Keyboard.Modifiers == ModifierKeys.Control)
         {
             switch (e.Key)
             {
                 case Key.A:
                     menuSelectAll_Click(null, null);
+                    e.Handled = true;
                     break;
 
                 case Key.C:
                     ViewModel?.Export2ShareUrlAsync(false);
+                    e.Handled = true;
                     break;
 
                 case Key.D:
                     ViewModel?.EditServerAsync();
+                    e.Handled = true;
                     break;
 
                 case Key.F:
                     ViewModel?.ShareServerAsync();
+                    e.Handled = true;
                     break;
 
                 case Key.O:
                     ViewModel?.ServerSpeedtest(ESpeedActionType.Tcping);
+                    e.Handled = true;
                     break;
 
                 case Key.R:
                     ViewModel?.ServerSpeedtest(ESpeedActionType.Realping);
+                    e.Handled = true;
                     break;
 
                 case Key.T:
                     ViewModel?.ServerSpeedtest(ESpeedActionType.Speedtest);
+                    e.Handled = true;
                     break;
 
                 case Key.E:
                     ViewModel?.ServerSpeedtest(ESpeedActionType.Mixedtest);
+                    e.Handled = true;
                     break;
             }
         }
-        else
+        else if (Keyboard.Modifiers == ModifierKeys.None)
         {
             switch (e.Key)
             {
                 case Key.Enter:
-                    //case Key.Return:
                     ViewModel?.SetDefaultServer();
+                    e.Handled = true;
                     break;
 
                 case Key.Delete:
                 case Key.Back:
                     ViewModel?.RemoveServerAsync();
+                    e.Handled = true;
                     break;
 
                 case Key.T:
                     ViewModel?.MoveServer(EMove.Top);
+                    e.Handled = true;
                     break;
 
                 case Key.U:
                     ViewModel?.MoveServer(EMove.Up);
+                    e.Handled = true;
                     break;
 
                 case Key.D:
                     ViewModel?.MoveServer(EMove.Down);
+                    e.Handled = true;
                     break;
 
                 case Key.B:
                     ViewModel?.MoveServer(EMove.Bottom);
+                    e.Handled = true;
                     break;
 
                 case Key.Escape:
                     ViewModel?.ServerSpeedtestStop();
+                    e.Handled = true;
                     break;
             }
         }
@@ -408,7 +460,7 @@ public partial class ProfilesView
         try
         {
             if (!_showDetails) SwitchColumns(this, new RoutedEventArgs());
-            foreach (var it in lstProfiles.Columns)
+            foreach (var it in _details.Keys)
             {
                 it.Width = new DataGridLength(1, DataGridLengthUnitType.Auto);
             }
@@ -452,7 +504,7 @@ public partial class ProfilesView
             var displayIndex = 0;
             foreach (var item in lvColumnItem)
             {
-                foreach (var item2 in lstProfiles.Columns.Cast<MyDGTextColumn>())
+                foreach (var item2 in lstProfiles.Columns.OfType<MyDGTextColumn>())
                 {
                     if (item2.ExName == item.Name)
                     {
@@ -488,7 +540,7 @@ public partial class ProfilesView
         try
         {
             List<ColumnItem> lvColumnItem = [];
-            foreach (var item2 in lstProfiles.Columns.Cast<MyDGTextColumn>())
+            foreach (var item2 in lstProfiles.Columns.OfType<MyDGTextColumn>())
             {
                 var saved = _details[item2];
                 lvColumnItem.Add(new()
@@ -514,6 +566,7 @@ public partial class ProfilesView
 
     private Point startPoint = new();
     private int startIndex = -1;
+    private ProfileItemModel? _dragCandidate;
     private readonly string formatData = "ProfileItemModel";
 
     /// <summary>
@@ -530,7 +583,8 @@ public partial class ProfilesView
             {
                 return (T)current;
             }
-            current = VisualTreeHelper.GetParent(current);
+            current = current is FrameworkContentElement content
+                ? content.Parent : VisualTreeHelper.GetParent(current);
         }
         while (current != null);
         return null;
@@ -538,7 +592,7 @@ public partial class ProfilesView
 
     private void LstProfiles_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
-        // Get current mouse position
+        _dragCandidate = FindAncestor<DataGridRow>((DependencyObject)e.OriginalSource)?.Item as ProfileItemModel;
         startPoint = e.GetPosition(null);
     }
 
@@ -552,33 +606,23 @@ public partial class ProfilesView
             (Math.Abs(diff.X) > SystemParameters.MinimumHorizontalDragDistance ||
                    Math.Abs(diff.Y) > SystemParameters.MinimumVerticalDragDistance))
         {
-            // Get the dragged Item
-            if (sender is not DataGrid listView)
+            var candidate = _dragCandidate;
+            _dragCandidate = null;
+            if (candidate == null || lstProfiles.SelectedItems.Count != 1 || lstProfiles.SelectedItem != candidate) return;
+            startIndex = lstProfiles.Items.IndexOf(candidate);
+            if (startIndex < 0) return;
+            try
             {
-                return;
+                var data = new DataObject(formatData, candidate);
+                DragDrop.DoDragDrop(lstProfiles, data, DragDropEffects.Move);
             }
-
-            var listViewItem = FindAncestor<DataGridRow>((DependencyObject)e.OriginalSource);
-            if (listViewItem == null)
-            {
-                return;           // Abort
-            }
-            // Find the data behind the ListViewItem
-            var item = (ProfileItemModel)listView.ItemContainerGenerator.ItemFromContainer(listViewItem);
-            if (item == null)
-            {
-                return;                   // Abort
-            }
-            // Initialize the drag & drop operation
-            startIndex = lstProfiles.SelectedIndex;
-            DataObject dragData = new(formatData, item);
-            DragDrop.DoDragDrop(listViewItem, dragData, DragDropEffects.Copy | DragDropEffects.Move);
+            finally { startIndex = -1; }
         }
     }
 
     private void LstProfiles_DragEnter(object sender, DragEventArgs e)
     {
-        if (!e.Data.GetDataPresent(formatData) || sender != e.Source)
+        if (startIndex < 0 || !e.Data.GetDataPresent(formatData))
         {
             e.Effects = DragDropEffects.None;
         }
@@ -586,7 +630,8 @@ public partial class ProfilesView
 
     private void LstProfiles_Drop(object sender, DragEventArgs e)
     {
-        if (e.Data.GetDataPresent(formatData) && sender == e.Source)
+        if (startIndex >= 0 && startIndex < lstProfiles.Items.Count && e.Data.GetDataPresent(formatData) &&
+            ReferenceEquals(e.Data.GetData(formatData), lstProfiles.Items[startIndex]))
         {
             // Get the drop Item destination
             if (sender is not DataGrid listView)

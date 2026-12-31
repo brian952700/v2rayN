@@ -20,7 +20,7 @@ public partial class ClientToolsView : UserControl
         _nodes = nodes;
         _status = status;
         title.Text = nodes == null ? ShellText.Diag : ShellText.Bin;
-        glyph.Text = nodes == null ? "\uE9F9" : "\uE74D";
+        glyph.Kind = nodes == null ? IconKind.Diagnostics : IconKind.Delete;
         primary.Content = nodes == null ? ShellText.Check : ShellText.Restore;
         secondary.Content = nodes == null ? ShellText.CopyInfo : ShellText.RestoreAll;
         empty.Visibility = nodes == null ? Visibility.Collapsed : Visibility.Visible;

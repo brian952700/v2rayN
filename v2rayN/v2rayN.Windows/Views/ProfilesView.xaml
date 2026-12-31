@@ -9,6 +9,7 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:reactiveui="http://reactiveui.net"
     xmlns:resx="clr-namespace:ServiceLib.Resx;assembly=ServiceLib"
+    xmlns:local="clr-namespace:v2rayN.Views"
     xmlns:vms="clr-namespace:ServiceLib.ViewModels;assembly=ServiceLib"
     x:Class="v2rayN.Views.ProfilesView"
     d:DesignHeight="450"
@@ -21,75 +22,134 @@
         <BooleanToVisibilityConverter x:Key="BoolToVisConverter"/>
         <conv:DelayColorConverter x:Key="DelayColorConverter"/>
     </UserControl.Resources>
-    <Border Style="{StaticResource PanelSurface}" Padding="1">
+    <Border Style="{StaticResource PanelSurface}" x:Name="panel">
+        <Border.Resources>
+            <Visibility x:Key="ToolWords">Visible</Visibility>
+            <Visibility x:Key="InlineEndpoint">Collapsed</Visibility>
+            <Thickness x:Key="ToolInset">11,5</Thickness>
+        </Border.Resources>
         <DockPanel>
-            <DockPanel DockPanel.Dock="Top" Margin="10,8" LastChildFill="True">
-                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+            <DockPanel x:Name="topTools" DockPanel.Dock="Top" Margin="24,16,16,0">
+                <StackPanel x:Name="commands" DockPanel.Dock="Right" Orientation="Horizontal" Margin="10,0,0,0">
+                    <Button x:Name="diagnostics" Style="{StaticResource Bare}" Padding="{DynamicResource ToolInset}" Click="OpenDiagnostics"
+                            ToolTip="{x:Static ui:ShellText.Diag}" AutomationProperties.Name="{x:Static ui:ShellText.Diag}">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:FluentIcon Kind="Diagnostics" Style="{StaticResource Symbol}"/>
+                            <TextBlock x:Name="diagnosticsLabel" Text="{x:Static ui:ShellText.Diag}" Margin="7,0,0,0" Visibility="{DynamicResource ToolWords}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="btnFastRealPing" Style="{StaticResource Bare}" Padding="{DynamicResource ToolInset}"
+                            ToolTip="{x:Static ui:ShellText.Measure}" AutomationProperties.Name="{x:Static ui:ShellText.Measure}">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:FluentIcon Kind="Pulse" Style="{StaticResource Symbol}"/>
+                            <TextBlock x:Name="testLabel" Text="{x:Static ui:ShellText.Test}" Margin="7,0,0,0" Visibility="{DynamicResource ToolWords}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="menuMixedTestServer" Style="{StaticResource Bare}" Padding="{DynamicResource ToolInset}"
+                            ToolTip="{x:Static ui:ShellText.Download}" AutomationProperties.Name="{x:Static ui:ShellText.Download}">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:FluentIcon Kind="Speed" Style="{StaticResource Symbol}"/>
+                            <TextBlock x:Name="speedLabel" Text="{x:Static ui:ShellText.Speed}" Margin="7,0,0,0" Visibility="{DynamicResource ToolWords}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
                     <TextBlock x:Name="testProgress" Style="{StaticResource Caption}" Margin="2,0,8,0" Visibility="Collapsed"/>
                     <Button x:Name="cancelTests" Click="CancelTests" Visibility="Collapsed" Style="{StaticResource Bare}"
                             Padding="6,0" ToolTip="{x:Static ui:ShellText.Stop}" AutomationProperties.Name="{x:Static ui:ShellText.Stop}">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Style="{StaticResource Symbol}" Text="&#xE71A;" Foreground="{DynamicResource Fault}"/>
+                            <ui:FluentIcon Style="{StaticResource Symbol}" Kind="Stop" Foreground="{DynamicResource Fault}"/>
                             <TextBlock Text="{x:Static ui:ShellText.Stop}" VerticalAlignment="Center" Margin="5,0,0,0"/>
                         </StackPanel>
                     </Button>
-                    <Button
-                        x:Name="btnFastRealPing"
-                        Style="{StaticResource Bare}"
-                        Margin="2,0"
-                        Padding="6,0"
-                        ToolTip="{x:Static ui:ShellText.Measure}"
-                        AutomationProperties.Name="{x:Static ui:ShellText.Measure}">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Style="{StaticResource Symbol}" Text="&#xE9D9;"/>
-                            <TextBlock
-                                Margin="7,0,0,0"
-                                VerticalAlignment="Center"
-                                x:Name="testLabel"
-                                Text="{x:Static ui:ShellText.Test}"/>
-                        </StackPanel>
-                    </Button>
-                    <Button
-                        x:Name="menuMixedTestServer"
-                        Style="{StaticResource Bare}"
-                        Margin="2,0"
-                        Padding="6,0"
-                        ToolTip="{x:Static ui:ShellText.Download}"
-                        AutomationProperties.Name="{x:Static ui:ShellText.Download}">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Style="{StaticResource Symbol}" Text="&#xE945;"/>
-                            <TextBlock
-                                Margin="7,0,0,0"
-                                VerticalAlignment="Center"
-                                x:Name="speedLabel"
-                                Text="{x:Static ui:ShellText.Speed}"/>
-                        </StackPanel>
-                    </Button>
-                    <Button x:Name="batchMenu" Style="{StaticResource Bare}" Padding="5,0" MinWidth="28"
+                    <Button x:Name="batchMenu" Style="{StaticResource Bare}" Padding="5,0" MinWidth="28" Margin="0,0,4,0"
                             Click="ShowTestMenu" ToolTip="{x:Static ui:ShellText.Scope}" AutomationProperties.Name="{x:Static ui:ShellText.Scope}">
                         <Button.ContextMenu>
                             <ContextMenu Style="{StaticResource DefContextMenu}">
-                                <MenuItem Header="{x:Static ui:ShellText.ListPing}" Icon="&#xE9D9;" Click="ListPing"/>
-                                <MenuItem Header="{x:Static ui:ShellText.ListSpeed}" Icon="&#xE945;" Click="ListSpeed" InputGestureText="Ctrl+E"/>
+                                <MenuItem Header="{x:Static ui:ShellText.ListPing}" Icon="{x:Static ui:IconKind.Pulse}" Click="ListPing"/>
+                                <MenuItem Header="{x:Static ui:ShellText.ListSpeed}" Icon="{x:Static ui:IconKind.Speed}" Click="ListSpeed" InputGestureText="Ctrl+E"/>
                             </ContextMenu>
                         </Button.ContextMenu>
-                        <TextBlock Style="{StaticResource Symbol}" Text="&#xE70D;" FontSize="11"/>
+                        <ui:FluentIcon Style="{StaticResource Symbol}" Kind="ChevronDown" IconSize="11"/>
                     </Button>
-                    <Border Width="1" Height="18" Margin="6,0" Background="{DynamicResource Stroke}"/>
-                    <Button
-                        x:Name="columnMode"
-                        AutomationProperties.Name="{Binding ElementName=columnLabel,Path=Text}"
-                        Margin="2,0"
-                        Padding="6,0"
-                        Style="{StaticResource Bare}"
-                        Click="SwitchColumns">
+                    <Button x:Name="scanNode" Style="{StaticResource ImportSoft}" Padding="{DynamicResource ToolInset}" Command="{Binding ViewModel.AddServerViaScanCmd,RelativeSource={RelativeSource AncestorType=Window}}" Margin="4,0,8,0"
+                            ToolTip="{x:Static resx:ResUI.menuAddServerViaScan}" AutomationProperties.Name="{x:Static resx:ResUI.menuAddServerViaScan}">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Style="{StaticResource Symbol}" Text="&#xE8A1;"/>
-                            <TextBlock
-                                x:Name="columnLabel"
-                                Margin="7,0,0,0"
-                                Text="{x:Static ui:ShellText.Details}"
-                                VerticalAlignment="Center"/>
+                            <ui:FluentIcon Kind="Scan" Style="{StaticResource Symbol}"/>
+                            <TextBlock x:Name="scanNodeLabel" Text="{x:Static ui:ShellText.Scan}" Margin="7,0,0,0" Visibility="{DynamicResource ToolWords}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="pasteNode" Style="{StaticResource ImportMain}" Padding="{DynamicResource ToolInset}" Command="{Binding ViewModel.AddServerViaClipboardCmd,RelativeSource={RelativeSource AncestorType=Window}}"
+                            ToolTip="{x:Static resx:ResUI.menuAddServerViaClipboard}" AutomationProperties.Name="{x:Static resx:ResUI.menuAddServerViaClipboard}">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:FluentIcon Kind="Clipboard" Style="{StaticResource Symbol}"/>
+                            <TextBlock x:Name="pasteNodeLabel" Text="{x:Static ui:ShellText.Import}" Margin="7,0,0,0" Visibility="{DynamicResource ToolWords}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+                <TextBlock DockPanel.Dock="Left" x:Name="nodeCount" TextOptions.TextFormattingMode="Ideal" FontSize="20" FontWeight="SemiBold"
+                    Foreground="{DynamicResource Ink}" VerticalAlignment="Center" Margin="0,0,18,0"
+                    Text="{Binding ElementName=lstProfiles,Path=Items.Count,StringFormat={x:Static ui:ShellText.Count}}"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" MaxWidth="{Binding MaxWidth, ElementName=txtServerFilter}"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBox
+                        x:Name="txtServerFilter"
+                        MinHeight="42" MaxWidth="240" HorizontalAlignment="Stretch"
+                        FontSize="{DynamicResource StdFontSize}"
+                        Padding="12,6,6,6"
+                        VerticalContentAlignment="Center"
+                        Background="{DynamicResource Surface}"
+                        BorderBrush="{DynamicResource Stroke}"
+                        materialDesign:HintAssist.Hint="{x:Static ui:ShellText.Find}"
+                        AutomationProperties.Name="{x:Static ui:ShellText.Find}"
+                        AutomationProperties.AcceleratorKey="Ctrl+L">
+                        <TextBox.Style>
+                            <Style TargetType="TextBox" BasedOn="{StaticResource MyOutlinedTextBox}">
+                                <Setter Property="materialDesign:TextFieldAssist.HasClearButton" Value="True"/>
+                                <Style.Triggers>
+                                    <Trigger Property="Text" Value="">
+                                        <Setter Property="materialDesign:TextFieldAssist.HasClearButton" Value="False"/>
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBox.Style>
+                        <TextBox.ToolTip>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{x:Static ui:ShellText.Find}"/>
+                                <TextBlock Text="Ctrl+L" Margin="14,0,0,0"/>
+                            </StackPanel>
+                        </TextBox.ToolTip>
+                    </TextBox>
+                </Grid>
+            </DockPanel>
+            <DockPanel x:Name="subTools" DockPanel.Dock="Top" Margin="24,7,16,7">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button x:Name="addProfile" Style="{StaticResource Bare}" Padding="{DynamicResource ToolInset}" Click="OpenAdd"
+                            ToolTip="{x:Static ui:ShellText.Add}" AutomationProperties.Name="{x:Static ui:ShellText.Add}">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:FluentIcon Kind="Add" Style="{StaticResource Symbol}"/>
+                            <TextBlock x:Name="addProfileLabel" Margin="7,0,0,0" Visibility="{DynamicResource ToolWords}" VerticalAlignment="Center" Text="{x:Static ui:ShellText.Add}"/>
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="editProfile" Style="{StaticResource Bare}" Padding="{DynamicResource ToolInset}"
+                            ToolTip="{x:Static ui:ShellText.Edit}" AutomationProperties.Name="{x:Static ui:ShellText.Edit}">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:FluentIcon Kind="Edit" Style="{StaticResource Symbol}"/>
+                            <TextBlock x:Name="editProfileLabel" Text="{x:Static ui:ShellText.Edit}" Margin="7,0,0,0" Visibility="{DynamicResource ToolWords}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="deleteProfile" Style="{StaticResource Bare}" Padding="{DynamicResource ToolInset}"
+                            ToolTip="{x:Static ui:ShellText.Delete}" AutomationProperties.Name="{x:Static ui:ShellText.Delete}">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:FluentIcon Kind="Delete" Style="{StaticResource Symbol}"/>
+                            <TextBlock x:Name="deleteProfileLabel" Text="{x:Static ui:ShellText.Delete}" Margin="7,0,0,0" Visibility="{DynamicResource ToolWords}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="columnMode" Style="{StaticResource Bare}" Padding="{DynamicResource ToolInset}" Click="SwitchColumns"
+                            ToolTip="{x:Static ui:ShellText.Details}" AutomationProperties.Name="{x:Static ui:ShellText.Details}">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:FluentIcon Kind="Columns" Style="{StaticResource Symbol}"/>
+                            <TextBlock x:Name="columnLabel" Text="{x:Static ui:ShellText.Details}" Margin="7,0,0,0" Visibility="{DynamicResource ToolWords}" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
                     <Button
@@ -101,86 +161,26 @@
                         ToolTip="{x:Static resx:ResUI.menuProfileAutofitColumnWidth}"
                         AutomationProperties.Name="{x:Static resx:ResUI.menuProfileAutofitColumnWidth}">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Style="{StaticResource Symbol}" Text="&#xE8A4;"/>
+                            <ui:FluentIcon Style="{StaticResource Symbol}" Kind="Fit"/>
                         </StackPanel>
                     </Button>
                 </StackPanel>
-                <Grid Margin="4,0,8,0">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" MaxWidth="310"/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
-                    <TextBlock
-                        x:Name="nodeCount"
-                        Grid.Column="1"
-                        Margin="14,0,0,0"
-                        Style="{StaticResource Caption}"
-                        Text="{Binding ElementName=lstProfiles, Path=Items.Count, StringFormat={x:Static ui:ShellText.Count}}"/>
-                    <TextBox
-                        x:Name="txtServerFilter"
-                        Height="36"
-                        FontSize="{DynamicResource StdFontSize}"
-                        Padding="34,5,8,5"
-                        VerticalContentAlignment="Center"
-                        Background="{DynamicResource Subtle}"
-                        BorderBrush="{DynamicResource Stroke}"
-                        materialDesign:TextFieldAssist.HasClearButton="True"
-                        materialDesign:HintAssist.Hint="{x:Static ui:ShellText.Find}"
-                        AutomationProperties.Name="{x:Static ui:ShellText.Find}"
-                        Style="{StaticResource MyOutlinedTextBox}"
-                        AutomationProperties.AcceleratorKey="Ctrl+L">
-                        <TextBox.ToolTip>
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="{x:Static ui:ShellText.Find}"/>
-                                <TextBlock Text="Ctrl+L" Margin="14,0,0,0"/>
-                            </StackPanel>
-                        </TextBox.ToolTip>
-                    </TextBox>
-                    <TextBlock
-                        IsHitTestVisible="False"
-                        Style="{StaticResource Symbol}"
-                        Text="&#xE721;"
-                        FontSize="15"
-                        Margin="10,0"
-                        HorizontalAlignment="Left"
-                        Foreground="{DynamicResource Muted}"/>
-                </Grid>
-            </DockPanel>
-            <DockPanel DockPanel.Dock="Top" Margin="12,0,10,6">
-                <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
-                    <Button Style="{StaticResource Bare}" Padding="6,0" Margin="2,0" Click="OpenBin"
-                            ToolTip="{x:Static ui:ShellText.Bin}" AutomationProperties.Name="{x:Static ui:ShellText.Bin}">
-                        <TextBlock Style="{StaticResource Symbol}" Text="&#xE74D;"/>
-                    </Button>
-                    <Button
-                        x:Name="btnEditSub"
-                        Style="{StaticResource Bare}"
-                        Margin="2,0"
-                        Padding="6,0"
-                        ToolTip="{x:Static resx:ResUI.menuSubEdit}"
-                        AutomationProperties.Name="{x:Static resx:ResUI.menuSubEdit}">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Style="{StaticResource Symbol}" Text="&#xE70F;"/>
-                        </StackPanel>
-                    </Button>
-                    <Button
-                        x:Name="btnAddSub"
-                        Style="{StaticResource Bare}"
-                        Margin="2,0"
-                        Padding="6,0"
-                        ToolTip="{x:Static resx:ResUI.menuSubAdd}"
-                        AutomationProperties.Name="{x:Static resx:ResUI.menuSubAdd}">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Style="{StaticResource Symbol}" Text="&#xE710;"/>
-                        </StackPanel>
-                    </Button>
-                </StackPanel>
-                <TextBlock
-                    DockPanel.Dock="Left"
-                    Margin="4,0,12,0"
-                    Style="{StaticResource Caption}"
-                    x:Name="groupLabel"
-                    Text="{x:Static ui:ShellText.Group}"/>
+                <Button x:Name="groupTools" DockPanel.Dock="Left" Style="{StaticResource Bare}" Click="ShowGroupTools"
+                        AutomationProperties.Name="{x:Static resx:ResUI.menuSubscription}" ToolTip="{x:Static resx:ResUI.menuSubSetting}" Margin="0,0,10,0">
+                    <Button.ContextMenu>
+                        <ContextMenu Style="{StaticResource DefContextMenu}">
+                            <MenuItem x:Name="btnAddSub" Icon="{x:Static ui:IconKind.Add}" Header="{x:Static resx:ResUI.menuSubAdd}"/>
+                            <MenuItem x:Name="btnEditSub" Icon="{x:Static ui:IconKind.Edit}" Header="{x:Static resx:ResUI.menuSubEdit}"/>
+                            <Separator/>
+                            <MenuItem Header="{x:Static ui:ShellText.Bin}" Icon="{x:Static ui:IconKind.Delete}" Click="OpenBin"/>
+                        </ContextMenu>
+                    </Button.ContextMenu>
+                    <StackPanel Orientation="Horizontal">
+                        <ui:FluentIcon Style="{StaticResource Symbol}" Kind="Folder" Foreground="{DynamicResource Muted}"/>
+                        <TextBlock Margin="7,0,0,0" x:Name="groupLabel" Text="{x:Static ui:ShellText.Group}" Style="{StaticResource Caption}" FontSize="{DynamicResource StdFontSize}"/>
+                        <ui:FluentIcon x:Name="groupChevron" Kind="ChevronDown" Margin="6,0,0,0" Style="{StaticResource Symbol}" Foreground="{DynamicResource Muted}" IconSize="10"/>
+                    </StackPanel>
+                </Button>
                 <ListBox
                     x:Name="lstGroup"
                     VerticalAlignment="Center"
@@ -208,9 +208,10 @@
                     </ListBox.ItemTemplate>
                 </ListBox>
             </DockPanel>
-            <Grid>
+            <Grid Margin="12,0,12,12" x:Name="table">
                 <DataGrid
                     x:Name="lstProfiles"
+                    SelectionUnit="FullRow" SelectionMode="Extended"
                     materialDesign:DataGridAssist.CellPadding="8,4"
                     AutoGenerateColumns="False"
                     BorderThickness="0"
@@ -225,7 +226,7 @@
                     Foreground="{DynamicResource Ink}"
                     RowBackground="{DynamicResource Surface}"
                     AlternatingRowBackground="{DynamicResource Surface}"
-                    MinRowHeight="42"
+                    MinRowHeight="56"
                     ColumnHeaderHeight="38"
                     MinColumnWidth="42"
                     VirtualizingPanel.VirtualizationMode="Recycling"
@@ -233,7 +234,7 @@
                     AutomationProperties.Name="{x:Static ui:ShellText.Nodes}"
                     HeadersVisibility="All"
                     IsReadOnly="True"
-                    RowHeaderWidth="40"
+                    RowHeaderWidth="48"
                     Style="{StaticResource DefDataGrid}">
                     <DataGrid.InputBindings>
                         <KeyBinding Command="ApplicationCommands.NotACommand" Gesture="Ctrl+C"/>
@@ -245,55 +246,55 @@
                         <ContextMenu Style="{StaticResource DefContextMenu}">
                             <MenuItem
                                 x:Name="menuSetDefaultServer"
-                                Icon="&#xE73E;" Header="{x:Static resx:ResUI.menuSetDefaultServer}"
+                                Icon="{x:Static ui:IconKind.Check}" Header="{x:Static resx:ResUI.menuSetDefaultServer}"
                                 InputGestureText="Enter"/>
                             <MenuItem
                                 x:Name="menuEditServer"
-                                Icon="&#xE70F;" Header="{x:Static resx:ResUI.menuEditServer}"
+                                Icon="{x:Static ui:IconKind.Edit}" Header="{x:Static resx:ResUI.menuEditServer}"
                                 InputGestureText="Ctrl+D"/>
                             <MenuItem
                                 x:Name="menuCopyServer"
-                                Icon="&#xE8C8;" Header="{x:Static resx:ResUI.menuCopyServer}"/>
+                                Icon="{x:Static ui:IconKind.Copy}" Header="{x:Static resx:ResUI.menuCopyServer}"/>
                             <MenuItem
                                 x:Name="menuRemoveServer"
-                                Icon="&#xE74D;" Header="{x:Static resx:ResUI.menuRemoveServer}"
+                                Icon="{x:Static ui:IconKind.Delete}" Header="{x:Static resx:ResUI.menuRemoveServer}"
                                 InputGestureText="Back"/>
-                            <MenuItem Header="{x:Static ui:ShellText.Tidy}" Icon="&#xE9D5;">
+                            <MenuItem Header="{x:Static ui:ShellText.Tidy}" Icon="{x:Static ui:IconKind.Clean}">
                                 <MenuItem
                                     x:Name="menuRemoveDuplicateServer"
-                                    Icon="&#xE8C9;" Header="{x:Static resx:ResUI.menuRemoveDuplicateServer}"/>
+                                    Icon="{x:Static ui:IconKind.Duplicates}" Header="{x:Static resx:ResUI.menuRemoveDuplicateServer}"/>
                                 <MenuItem
                                     x:Name="menuRemoveInsecureServer"
-                                    Icon="&#xEA18;" Header="{x:Static resx:ResUI.menuRemoveInsecureServer}"/>
+                                    Icon="{x:Static ui:IconKind.Safety}" Header="{x:Static resx:ResUI.menuRemoveInsecureServer}"/>
                                 <MenuItem
                                     x:Name="menuRemoveInvalidServerResult"
-                                    Icon="&#xE7BA;" Header="{x:Static resx:ResUI.menuRemoveInvalidServerResult}"/>
+                                    Icon="{x:Static ui:IconKind.Warning}" Header="{x:Static resx:ResUI.menuRemoveInvalidServerResult}"/>
                                 <Separator/>
-                                <MenuItem Header="{x:Static ui:ShellText.Bin}" Icon="&#xE74D;" Click="OpenBin"/>
+                                <MenuItem Header="{x:Static ui:ShellText.Bin}" Icon="{x:Static ui:IconKind.Delete}" Click="OpenBin"/>
                             </MenuItem>
                             <Separator/>
                             <MenuItem
                                 x:Name="menuTcpingServer"
-                                Icon="&#xE968;" Header="{x:Static resx:ResUI.menuTcpingServer}"
+                                Icon="{x:Static ui:IconKind.Server}" Header="{x:Static resx:ResUI.menuTcpingServer}"
                                 InputGestureText="Ctrl+O"/>
                             <MenuItem
                                 x:Name="menuRealPingServer"
-                                Icon="&#xE9D9;" Header="{x:Static resx:ResUI.menuRealPingServer}"
+                                Icon="{x:Static ui:IconKind.Pulse}" Header="{x:Static resx:ResUI.menuRealPingServer}"
                                 InputGestureText="Ctrl+R"/>
                             <MenuItem
                                 x:Name="menuUdpTestServer"
-                                Icon="&#xE701;" Header="{x:Static resx:ResUI.menuUdpTestServer}"/>
+                                Icon="{x:Static ui:IconKind.Signal}" Header="{x:Static resx:ResUI.menuUdpTestServer}"/>
                             <MenuItem
                                 x:Name="menuSpeedServer"
-                                Icon="&#xE945;" Header="{x:Static resx:ResUI.menuSpeedServer}"
+                                Icon="{x:Static ui:IconKind.Speed}" Header="{x:Static resx:ResUI.menuSpeedServer}"
                                 InputGestureText="Ctrl+T"/>
                             <MenuItem
                                 x:Name="menuSortServerResult"
-                                Icon="&#xE8CB;" Header="{x:Static resx:ResUI.menuSortServerResult}"/>
+                                Icon="{x:Static ui:IconKind.Sort}" Header="{x:Static resx:ResUI.menuSortServerResult}"/>
                             <Separator/>
                             <MenuItem
                                 x:Name="menuMoveToGroup"
-                                Icon="&#xE8DE;" Header="{x:Static resx:ResUI.menuMoveToGroup}">
+                                Icon="{x:Static ui:IconKind.MoveFolder}" Header="{x:Static resx:ResUI.menuMoveToGroup}">
                                 <MenuItem Height="Auto">
                                     <MenuItem.Header>
                                         <DockPanel>
@@ -308,97 +309,80 @@
                                     </MenuItem.Header>
                                 </MenuItem>
                             </MenuItem>
-                            <MenuItem Icon="&#xE8AB;" Header="{x:Static resx:ResUI.menuMoveTo}">
+                            <MenuItem Icon="{x:Static ui:IconKind.Move}" Header="{x:Static resx:ResUI.menuMoveTo}">
                                 <MenuItem
                                     x:Name="menuMoveTop"
-                                    Icon="&#xE898;" Header="{x:Static resx:ResUI.menuMoveTop}"
+                                    Icon="{x:Static ui:IconKind.Top}" Header="{x:Static resx:ResUI.menuMoveTop}"
                                     InputGestureText="T"/>
                                 <MenuItem
                                     x:Name="menuMoveUp"
-                                    Icon="&#xE74A;" Header="{x:Static resx:ResUI.menuMoveUp}"
+                                    Icon="{x:Static ui:IconKind.Up}" Header="{x:Static resx:ResUI.menuMoveUp}"
                                     InputGestureText="U"/>
                                 <MenuItem
                                     x:Name="menuMoveDown"
-                                    Icon="&#xE74B;" Header="{x:Static resx:ResUI.menuMoveDown}"
+                                    Icon="{x:Static ui:IconKind.Down}" Header="{x:Static resx:ResUI.menuMoveDown}"
                                     InputGestureText="D"/>
                                 <MenuItem
                                     x:Name="menuMoveBottom"
-                                    Icon="&#xE896;" Header="{x:Static resx:ResUI.menuMoveBottom}"
+                                    Icon="{x:Static ui:IconKind.Bottom}" Header="{x:Static resx:ResUI.menuMoveBottom}"
                                     InputGestureText="B"/>
                             </MenuItem>
                             <MenuItem
                                 x:Name="menuSelectAll"
-                                Icon="&#xE8B3;" Header="{x:Static resx:ResUI.menuSelectAll}"
+                                Icon="{x:Static ui:IconKind.Select}" Header="{x:Static resx:ResUI.menuSelectAll}"
                                 InputGestureText="Ctrl+A"/>
                             <Separator/>
                             <MenuItem
                                 x:Name="menuShareServer"
-                                Icon="&#xE72D;" Header="{x:Static resx:ResUI.menuShareServer}"
+                                Icon="{x:Static ui:IconKind.Share}" Header="{x:Static resx:ResUI.menuShareServer}"
                                 InputGestureText="Ctrl+F"/>
-                            <MenuItem Icon="&#xE72D;" Header="{x:Static resx:ResUI.menuExportConfig}">
+                            <MenuItem Icon="{x:Static ui:IconKind.Share}" Header="{x:Static resx:ResUI.menuExportConfig}">
                                 <MenuItem
                                     x:Name="menuExport2ClientConfig"
-                                    Icon="&#xE8A5;" Header="{x:Static resx:ResUI.menuExport2ClientConfig}"/>
+                                    Icon="{x:Static ui:IconKind.Template}" Header="{x:Static resx:ResUI.menuExport2ClientConfig}"/>
                                 <MenuItem
                                     x:Name="menuExport2ClientConfigClipboard"
-                                    Icon="&#xE77F;" Header="{x:Static resx:ResUI.menuExport2ClientConfigClipboard}"/>
+                                    Icon="{x:Static ui:IconKind.Clipboard}" Header="{x:Static resx:ResUI.menuExport2ClientConfigClipboard}"/>
                                 <Separator/>
                                 <MenuItem
                                     x:Name="menuExport2ShareUrl"
-                                    Icon="&#xE71B;" Header="{x:Static resx:ResUI.menuExport2ShareUrl}"
+                                    Icon="{x:Static ui:IconKind.Link}" Header="{x:Static resx:ResUI.menuExport2ShareUrl}"
                                     InputGestureText="Ctrl+C"/>
                                 <MenuItem
                                     x:Name="menuExport2ShareUrlBase64"
-                                    Icon="&#xE943;" Header="{x:Static resx:ResUI.menuExport2ShareUrlBase64}"/>
+                                    Icon="{x:Static ui:IconKind.Code}" Header="{x:Static resx:ResUI.menuExport2ShareUrlBase64}"/>
                                 <MenuItem
                                     x:Name="menuExport2InnerUri"
-                                    Icon="&#xE71B;" Header="{x:Static resx:ResUI.menuExport2InnerUri}"/>
+                                    Icon="{x:Static ui:IconKind.Link}" Header="{x:Static resx:ResUI.menuExport2InnerUri}"/>
                             </MenuItem>
                             <Separator/>
-                            <MenuItem Icon="&#xE8A9;" Header="{x:Static resx:ResUI.menuGenGroupServer}">
+                            <MenuItem Icon="{x:Static ui:IconKind.Grid}" Header="{x:Static resx:ResUI.menuGenGroupServer}">
                                 <MenuItem
                                     x:Name="menuGenGroupAllServer"
-                                    Icon="&#xE8A9;" Header="{x:Static resx:ResUI.menuAllServers}"/>
+                                    Icon="{x:Static ui:IconKind.Grid}" Header="{x:Static resx:ResUI.menuAllServers}"/>
                                 <MenuItem
                                     x:Name="menuGenGroupRegionServer"
-                                    Icon="&#xE8FD;" Header="{x:Static resx:ResUI.menuGenRegionGroup}"/>
+                                    Icon="{x:Static ui:IconKind.Group}" Header="{x:Static resx:ResUI.menuGenRegionGroup}"/>
                             </MenuItem>
                         </ContextMenu>
                     </DataGrid.ContextMenu>
                     <DataGrid.RowHeaderStyle>
                         <Style TargetType="DataGridRowHeader">
-                            <Setter Property="Background" Value="{DynamicResource Surface}"/>
-                            <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
-                            <Setter Property="FontSize" Value="{DynamicResource StdFontSize-1}"/>
-                            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+                            <Setter Property="Width" Value="{Binding RowHeaderWidth,RelativeSource={RelativeSource AncestorType=DataGrid}}"/>
                             <Setter Property="Template">
                                 <Setter.Value>
                                     <ControlTemplate TargetType="DataGridRowHeader">
-                                        <Border
-                                            Background="{TemplateBinding Background}"
-                                            BorderThickness="0,0,0,1"
-                                            BorderBrush="{DynamicResource Divider}">
-                                            <Grid>
-                                                <ContentPresenter
-                                                    x:Name="number"
-                                                    VerticalAlignment="Center"
-                                                    HorizontalAlignment="Center"/>
-                                                <TextBlock
-                                                    x:Name="tick"
-                                                    Visibility="Collapsed"
-                                                    Style="{StaticResource Symbol}"
-                                                    Foreground="{DynamicResource SelectedInk}"
-                                                    Text="&#xE73E;"/>
-                                            </Grid>
-                                        </Border>
+                                        <Grid Background="Transparent">
+                                            <ContentPresenter x:Name="number" VerticalAlignment="Center" HorizontalAlignment="Center"
+                                                TextElement.Foreground="{DynamicResource Muted}" TextElement.FontWeight="Normal"/>
+                                            <ui:FluentIcon x:Name="tick" Style="{StaticResource Symbol}" Kind="Check"
+                                                       IconSize="16" Foreground="{DynamicResource Good}" Visibility="Collapsed"
+                                                       ToolTip="{x:Static ui:ShellText.InUse}" AutomationProperties.Name="{x:Static ui:ShellText.InUse}"/>
+                                        </Grid>
                                         <ControlTemplate.Triggers>
-                                            <DataTrigger
-                                                Binding="{Binding DataContext.IsActive, RelativeSource={RelativeSource AncestorType=DataGridRow}}"
-                                                Value="True">
+                                            <DataTrigger Binding="{Binding DataContext.IsActive,RelativeSource={RelativeSource AncestorType=DataGridRow}}" Value="True">
                                                 <Setter TargetName="number" Property="Visibility" Value="Collapsed"/>
                                                 <Setter TargetName="tick" Property="Visibility" Value="Visible"/>
-                                                <Setter Property="Background" Value="{DynamicResource Selection}"/>
-                                                <Setter Property="AutomationProperties.Name" Value="{x:Static ui:ShellText.Now}"/>
                                             </DataTrigger>
                                         </ControlTemplate.Triggers>
                                     </ControlTemplate>
@@ -408,63 +392,73 @@
                     </DataGrid.RowHeaderStyle>
                     <DataGrid.Resources>
                         <Style TargetType="ScrollBar" BasedOn="{StaticResource SlimScroll}"/>
-                        <Style x:Key="{ComponentResourceKey TypeInTargetAssembly={x:Type DataGrid}, ResourceId=DataGridSelectAllButtonStyle}" TargetType="Button" BasedOn="{StaticResource Bare}">
-                            <Setter Property="MinWidth" Value="0"/>
+                        <Style x:Key="{ComponentResourceKey TypeInTargetAssembly={x:Type DataGrid}, ResourceId=DataGridSelectAllButtonStyle}"
+                               TargetType="Button" BasedOn="{StaticResource Bare}">
                             <Setter Property="MinHeight" Value="0"/>
-                            <Setter Property="Background" Value="{DynamicResource Subtle}"/>
+                            <Setter Property="MinWidth" Value="0"/>
+                            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+                            <Setter Property="Content" Value="#"/>
+                            <Setter Property="Padding" Value="0"/>
                             <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
                             <Setter Property="ToolTip" Value="{x:Static resx:ResUI.menuSelectAll}"/>
                             <Setter Property="AutomationProperties.Name" Value="{x:Static resx:ResUI.menuSelectAll}"/>
-                            <Setter Property="ContentTemplate">
+                        </Style>
+                        <Style TargetType="DataGridRow">
+                            <Setter Property="ToolTip" Value="{Binding TestDetail}"/>
+                            <Setter Property="ToolTipService.ShowDuration" Value="16000"/>
+                            <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+                            <EventSetter Event="MouseDoubleClick" Handler="LstProfiles_MouseDoubleClick"/>
+                            <Setter Property="Template">
                                 <Setter.Value>
-                                    <DataTemplate>
-                                        <TextBlock Style="{StaticResource Symbol}" Text="&#xE8B3;" FontSize="14"/>
-                                    </DataTemplate>
+                                    <ControlTemplate TargetType="DataGridRow">
+                                        <Grid Background="Transparent" SnapsToDevicePixels="True">
+                                            <Border x:Name="rowFill" Margin="0,1" CornerRadius="6" Background="Transparent"/>
+                                            <Border x:Name="selectionBar" HorizontalAlignment="Left" VerticalAlignment="Center"
+                                                    Width="3" Height="22" CornerRadius="2" Background="{DynamicResource Accent}" Visibility="Collapsed"/>
+                                            <SelectiveScrollingGrid>
+                                                <SelectiveScrollingGrid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/><ColumnDefinition/>
+                                                </SelectiveScrollingGrid.ColumnDefinitions>
+                                                <DataGridCellsPresenter Grid.Column="1" ItemsPanel="{TemplateBinding ItemsPanel}"/>
+                                                <DataGridRowHeader SelectiveScrollingGrid.SelectiveScrollingOrientation="Vertical"/>
+                                            </SelectiveScrollingGrid>
+                                        </Grid>
+                                        <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="rowFill" Property="Background" Value="{DynamicResource Subtle}"/>
+                                        </Trigger>
+                                        <Trigger Property="IsSelected" Value="True">
+                                            <Setter TargetName="rowFill" Property="Background" Value="{DynamicResource RowSelection}"/>
+                                            <Setter TargetName="selectionBar" Property="Visibility" Value="Visible"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                    </ControlTemplate>
                                 </Setter.Value>
                             </Setter>
                         </Style>
-                        <Style BasedOn="{StaticResource MaterialDesignDataGridRow}" TargetType="DataGridRow">
-                            <Setter Property="ToolTip" Value="{Binding TestDetail}"/>
-                            <Setter Property="ToolTipService.ShowDuration" Value="16000"/>
+                        <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource MaterialDesignDataGridColumnHeader}">
                             <Setter Property="Background" Value="{DynamicResource Surface}"/>
-                            <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
-                            <EventSetter Event="MouseDoubleClick" Handler="LstProfiles_MouseDoubleClick"/>
-                        </Style>
-                        <Style BasedOn="{StaticResource MaterialDesignDataGridColumnHeader}" TargetType="DataGridColumnHeader">
-                            <Setter Property="Background" Value="{DynamicResource Subtle}"/>
                             <Setter Property="FontWeight" Value="Normal"/>
                             <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
-                            <Setter Property="FontSize" Value="{DynamicResource StdFontSize-1}"/>
-                            <Setter Property="Padding" Value="8,4"/>
+                            <Setter Property="FontSize" Value="{DynamicResource StdFontSize}"/>
+                            <Setter Property="Padding" Value="10,0,4,0"/>
+                            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+                            <Setter Property="BorderBrush" Value="{DynamicResource Divider}"/>
                             <EventSetter Event="Click" Handler="LstProfiles_ColumnHeader_Click"/>
                         </Style>
-                        <Style BasedOn="{StaticResource MaterialDesignDataGridCell}" TargetType="DataGridCell">
-                            <Setter Property="BorderThickness" Value="0,0,0,1"/>
-                            <Setter Property="Padding" Value="8,4"/>
+                        <Style TargetType="DataGridCell">
                             <Setter Property="FocusVisualStyle" Value="{StaticResource KeyFocus}"/>
-                            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-                            <Setter Property="Background" Value="{DynamicResource Surface}"/>
                             <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
-                            <Setter Property="BorderBrush" Value="{DynamicResource Divider}"/>
-                            <Style.Triggers>
-                                <DataTrigger
-                                    Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=DataGridRow}}"
-                                    Value="True">
-                                    <Setter Property="Background" Value="{DynamicResource Subtle}"/>
-                                </DataTrigger>
-                                <DataTrigger Binding="{Binding IsActive}" Value="True">
-                                    <Setter Property="Background" Value="{DynamicResource Mist}"/>
-                                    <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
-                                </DataTrigger>
-                                <Trigger Property="IsSelected" Value="True">
-                                    <Setter Property="Background" Value="{DynamicResource Selection}"/>
-                                    <Setter Property="Foreground" Value="{DynamicResource SelectedText}"/>
-                                </Trigger>
-                                <Trigger Property="IsKeyboardFocusWithin" Value="True">
-                                    <Setter Property="BorderBrush" Value="{DynamicResource SelectedInk}"/>
-                                    <Setter Property="BorderThickness" Value="1"/>
-                                </Trigger>
-                            </Style.Triggers>
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="DataGridCell">
+                                        <Grid Background="Transparent">
+                                            <Border Height="1" Background="{DynamicResource Divider}" VerticalAlignment="Bottom" Opacity=".65"/>
+                                            <ContentPresenter Margin="10,3,6,3" VerticalAlignment="Center"/>
+                                        </Grid>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
                         </Style>
                     </DataGrid.Resources>
                     <DataGrid.Columns>
@@ -599,6 +593,97 @@
                             Binding="{Binding TotalDown}"
                             ExName="TotalDown"
                             Header="{x:Static resx:ResUI.LvTotalDownloadDataAmount}"/>
+                        <DataGridTemplateColumn x:Name="aliasColumn" Header="{x:Static ui:ShellText.AliasType}" SortMemberPath="Remarks">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Remarks}" FontSize="{DynamicResource StdFontSize1}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip="{Binding Remarks}"/>
+                                        <TextBlock Text="{Binding ConfigType}" Margin="0,1,0,0" Style="{StaticResource Caption}"/>
+                                        <TextBlock Text="{Binding Endpoint,Converter={StaticResource EndpointDisplay}}" AutomationProperties.Name="{Binding Endpoint}" ToolTip="{Binding Endpoint}" TextWrapping="Wrap" Visibility="{DynamicResource InlineEndpoint}"
+                                                   Style="{StaticResource Caption}" Foreground="{DynamicResource Ink}"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn x:Name="endpointColumn" Header="{x:Static ui:ShellText.Endpoint}" SortMemberPath="Address">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Endpoint,Converter={StaticResource EndpointDisplay}}" AutomationProperties.Name="{Binding Endpoint}" ToolTip="{Binding Endpoint}" TextWrapping="Wrap" TextTrimming="CharacterEllipsis"
+                                               Foreground="{DynamicResource Ink}" FontSize="{DynamicResource StdFontSize}"/>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn x:Name="delayColumn" Header="{x:Static ui:ShellText.DelayTitle}" SortMemberPath="DelayVal">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal">
+                                        <StackPanel.Style>
+                                            <Style TargetType="StackPanel">
+                                                <Setter Property="TextElement.Foreground" Value="{DynamicResource Good}"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Delay,Converter={StaticResource DelayColorConverter},ConverterParameter=Band}" Value="Error"><Setter Property="TextElement.Foreground" Value="{DynamicResource Fault}"/></DataTrigger>
+                                                    <DataTrigger Binding="{Binding Delay,Converter={StaticResource DelayColorConverter},ConverterParameter=Band}" Value="Slow"><Setter Property="TextElement.Foreground" Value="{DynamicResource Caution}"/></DataTrigger>
+                                                    <DataTrigger Binding="{Binding Delay,Converter={StaticResource DelayColorConverter},ConverterParameter=Band}" Value="Pending"><Setter Property="TextElement.Foreground" Value="{DynamicResource Muted}"/></DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </StackPanel.Style>
+                                        <TextBlock x:Name="value" Typography.NumeralAlignment="Tabular" FontSize="{DynamicResource NodeTitleSize}" ToolTip="{Binding DelayVal}" FontWeight="SemiBold" Text="{Binding DelayVal,Converter={StaticResource DelayColorConverter},ConverterParameter=Display}"/>
+                                        <TextBlock x:Name="unit" Text="ms" FontSize="{DynamicResource StdFontSize-1}" VerticalAlignment="Center" Margin="4,1,0,0"/>
+                                    </StackPanel>
+                                    <DataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding Delay,Converter={StaticResource DelayColorConverter},ConverterParameter=Band}" Value="Pending">
+                                            <Setter TargetName="unit" Property="Visibility" Value="Collapsed"/>
+                                            <Setter TargetName="value" Property="Text" Value="—"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Delay,Converter={StaticResource DelayColorConverter},ConverterParameter=Band}" Value="Error">
+                                            <Setter TargetName="unit" Property="Visibility" Value="Collapsed"/>
+                                            <Setter TargetName="value" Property="FontSize" Value="{DynamicResource StdFontSize}"/>
+                                        </DataTrigger>
+                                    </DataTemplate.Triggers>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn x:Name="speedColumn" Header="{x:Static ui:ShellText.SpeedTitle}" SortMemberPath="SpeedVal">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,0,9,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" MaxWidth="125"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <ProgressBar x:Name="meter" Height="6" Margin="0,0,10,0" Value="{Binding Speed,Mode=OneWay}"
+                                            Maximum="{Binding ViewModel.PeakSpeed,RelativeSource={RelativeSource AncestorType=local:ProfilesView},FallbackValue=1}"
+                                            Foreground="{DynamicResource Accent}" Background="{DynamicResource Track}">
+                                            <ProgressBar.Template>
+                                                <ControlTemplate TargetType="ProgressBar">
+                                                    <Grid>
+                                                        <Border x:Name="PART_Track" CornerRadius="4" Background="{TemplateBinding Background}"/>
+                                                        <Border x:Name="PART_Indicator" HorizontalAlignment="Left" CornerRadius="4" Background="{TemplateBinding Foreground}"/>
+                                                    </Grid>
+                                                </ControlTemplate>
+                                            </ProgressBar.Template>
+                                        </ProgressBar>
+                                        <TextBlock Grid.Column="1" x:Name="result" Typography.NumeralAlignment="Tabular" MinWidth="46" FontWeight="SemiBold" ToolTip="{Binding SpeedVal}" VerticalAlignment="Center" Text="{Binding SpeedVal}" TextTrimming="CharacterEllipsis"/>
+                                    </Grid>
+                                    <DataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding Speed}" Value="0">
+                                            <Setter TargetName="meter" Property="Visibility" Value="Collapsed"/>
+                                            <Setter TargetName="result" Property="Grid.Column" Value="0"/>
+                                            <Setter TargetName="result" Property="Grid.ColumnSpan" Value="2"/>
+                                            <Setter TargetName="result" Property="FontWeight" Value="Normal"/>
+                                            <Setter TargetName="result" Property="Foreground" Value="{DynamicResource Muted}"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding SpeedVal}" Value="-1">
+                                            <Setter TargetName="result" Property="Text" Value="{x:Static ui:ShellText.Failed}"/>
+                                            <Setter TargetName="result" Property="Foreground" Value="{DynamicResource Fault}"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding SpeedVal}" Value="0"><Setter TargetName="result" Property="Text" Value="—"/></DataTrigger>
+                                        <DataTrigger Binding="{Binding SpeedVal}" Value=""><Setter TargetName="result" Property="Text" Value="—"/></DataTrigger>
+                                        <DataTrigger Binding="{Binding SpeedVal}" Value="{x:Null}"><Setter TargetName="result" Property="Text" Value="—"/></DataTrigger>
+                                    </DataTemplate.Triggers>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
                     </DataGrid.Columns>
                 </DataGrid>
                 <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,32,0,0" IsHitTestVisible="False">
@@ -612,7 +697,7 @@
                             </Style.Triggers>
                         </Style>
                     </StackPanel.Style>
-                    <TextBlock Style="{StaticResource Symbol}" FontSize="28" Foreground="{DynamicResource Muted}" Text="&#xE8A9;"/>
+                    <ui:FluentIcon Style="{StaticResource Symbol}" IconSize="28" Foreground="{DynamicResource Muted}" Kind="Grid"/>
                     <TextBlock
                         Text="{x:Static ui:ShellText.Empty}"
                         FontSize="17"
