@@ -9,6 +9,7 @@
     xmlns:ui="clr-namespace:v2rayN.Common"
     xmlns:tb="clr-namespace:H.NotifyIcon;assembly=H.NotifyIcon.Wpf"
     xmlns:vms="clr-namespace:ServiceLib.ViewModels;assembly=ServiceLib"
+    x:Name="statusRoot"
     x:Class="v2rayN.Views.StatusBarView"
     d:DesignHeight="450"
     d:DesignWidth="800"
@@ -16,215 +17,205 @@
     Style="{StaticResource ViewGlobal}"
     Background="Transparent"
     mc:Ignorable="d">
-    <Grid>
-        <Border Style="{StaticResource PanelSurface}">
+    <UserControl.Resources>
+        <DataTemplate x:Key="ProxyCaption">
+            <TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis"/>
+        </DataTemplate>
+        <Style x:Key="Link" TargetType="Border">
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Height" Value="2"/>
+            <Setter Property="Margin" Value="14,0"/>
+            <Setter Property="Background" Value="{DynamicResource Divider}"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding ConnectionTone}" Value="Good"><Setter Property="Background" Value="{DynamicResource LinkLine}"/></DataTrigger>
+                <DataTrigger Binding="{Binding ConnectionTone}" Value="Error"><Setter Property="Background" Value="{DynamicResource Fault}"/></DataTrigger>
+                <DataTrigger Binding="{Binding ConnectionTone}" Value="Warning"><Setter Property="Background" Value="{DynamicResource Caution}"/></DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="Policy" TargetType="ComboBox" BasedOn="{StaticResource Choice}">
+            <Setter Property="MinHeight" Value="44"/>
+            <Setter Property="Margin" Value="10,0,0,0"/>
+        </Style>
+    </UserControl.Resources>
+    <Grid DataContext="{Binding ViewModel,ElementName=statusRoot}" TextElement.Foreground="{DynamicResource Ink}">
+        <Border Style="{StaticResource PanelSurface}" x:Name="surface" Padding="28,0,28,22">
             <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" MinWidth="165"/>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="0.47*" MinWidth="148" MaxWidth="230"/>
-                    <ColumnDefinition Width="0.47*" MinWidth="140" MaxWidth="230"/>
-                </Grid.ColumnDefinitions>
-                <Border Background="{DynamicResource Mist}" CornerRadius="8,0,0,8"/>
-                <Viewbox Height="42" VerticalAlignment="Bottom" Stretch="Fill" ClipToBounds="True" IsHitTestVisible="False">
-                    <Canvas Width="512" Height="104" ClipToBounds="True">
-                        <Path
-                            Data="M0,82 C95,70 124,148 205,78.0 S314,29 390,63 S460,77 512,73"
-                            Stroke="{DynamicResource Trace}"
-                            StrokeThickness="1.1"
-                            Opacity="0.110"/>
-                        <Path
-                            Data="M0,83 C95,72 124,144 205,78.8 S314,32 390,66 S460,79 512,75"
-                            Stroke="{DynamicResource Trace}"
-                            StrokeThickness="1.1"
-                            Opacity="0.119"/>
-                        <Path
-                            Data="M0,84 C95,74 124,140 205,79.6 S314,35 390,69 S460,81 512,77"
-                            Stroke="{DynamicResource Trace}"
-                            StrokeThickness="1.1"
-                            Opacity="0.128"/>
-                        <Path
-                            Data="M0,85 C95,76 124,136 205,80.4 S314,38 390,72 S460,83 512,79"
-                            Stroke="{DynamicResource Trace}"
-                            StrokeThickness="1.1"
-                            Opacity="0.137"/>
-                        <Path
-                            Data="M0,86 C95,78 124,132 205,81.2 S314,41 390,75 S460,85 512,81"
-                            Stroke="{DynamicResource Trace}"
-                            StrokeThickness="1.1"
-                            Opacity="0.146"/>
-                        <Path
-                            Data="M0,87 C95,80 124,128 205,82.0 S314,44 390,78 S460,87 512,83"
-                            Stroke="{DynamicResource Trace}"
-                            StrokeThickness="1.1"
-                            Opacity="0.155"/>
-                        <Path
-                            Data="M0,88 C95,82 124,124 205,82.8 S314,47 390,81 S460,89 512,85"
-                            Stroke="{DynamicResource Trace}"
-                            StrokeThickness="1.1"
-                            Opacity="0.164"/>
-                        <Path
-                            Data="M0,89 C95,84 124,120 205,83.6 S314,50 390,84 S460,91 512,87"
-                            Stroke="{DynamicResource Trace}"
-                            StrokeThickness="1.1"
-                            Opacity="0.173"/>
-                        <Path
-                            Data="M0,90 C95,86 124,116 205,84.4 S314,53 390,87 S460,93 512,89"
-                            Stroke="{DynamicResource Trace}"
-                            StrokeThickness="1.1"
-                            Opacity="0.182"/>
-                        <Path
-                            Data="M0,91 C95,88 124,112 205,85.2 S314,56 390,90 S460,95 512,91"
-                            Stroke="{DynamicResource Trace}"
-                            StrokeThickness="1.1"
-                            Opacity="0.191"/>
-                        <Path
-                            Data="M0,92 C95,90 124,108 205,86.0 S314,59 390,93 S460,97 512,93"
-                            Stroke="{DynamicResource TraceTwo}"
-                            StrokeThickness="1.1"
-                            Opacity="0.200"/>
-                        <Path
-                            Data="M0,93 C95,92 124,104 205,86.8 S314,62 390,96 S460,99 512,95"
-                            Stroke="{DynamicResource TraceTwo}"
-                            StrokeThickness="1.1"
-                            Opacity="0.209"/>
-                        <Path
-                            Data="M0,94 C95,94 124,100 205,87.6 S314,65 390,99 S460,101 512,97"
-                            Stroke="{DynamicResource TraceTwo}"
-                            StrokeThickness="1.1"
-                            Opacity="0.218"/>
-                        <Path
-                            Data="M0,95 C95,96 124,96 205,88.4 S314,68 390,102 S460,103 512,99"
-                            Stroke="{DynamicResource TraceTwo}"
-                            StrokeThickness="1.1"
-                            Opacity="0.227"/>
-                        <Path
-                            Data="M0,96 C95,98 124,92 205,89.2 S314,71 390,105 S460,105 512,101"
-                            Stroke="{DynamicResource TraceTwo}"
-                            StrokeThickness="1.1"
-                            Opacity="0.236"/>
-                        <Path
-                            Data="M0,97 C95,100 124,88 205,90.0 S314,74 390,108 S460,107 512,103"
-                            Stroke="{DynamicResource TraceTwo}"
-                            StrokeThickness="1.1"
-                            Opacity="0.245"/>
-                        <Path
-                            Data="M0,98 C95,102 124,84 205,90.8 S314,77 390,111 S460,109 512,105"
-                            Stroke="{DynamicResource TraceTwo}"
-                            StrokeThickness="1.1"
-                            Opacity="0.254"/>
-                    </Canvas>
-                </Viewbox>
-                <Grid Margin="16,12" VerticalAlignment="Center">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="1"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Grid x:Name="connection" MinHeight="124">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel VerticalAlignment="Center" MaxWidth="170" x:Name="local">
+                        <StackPanel.ToolTip>
+                            <StackPanel>
+                                <TextBlock Text="{Binding InboundDisplay}"/>
+                                <TextBlock Text="{Binding InboundLanDisplay}" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Text="{Binding SpeedProxyDisplay}"/>
+                                <TextBlock Text="{Binding SpeedDirectDisplay}"/>
+                            </StackPanel>
+                        </StackPanel.ToolTip>
+                        <TextBlock Style="{StaticResource Caption}" Text="{x:Static resx:ResUI.LabLocal}" FontSize="{DynamicResource StdFontSize}"/>
+                        <TextBlock x:Name="localText" TextOptions.TextFormattingMode="Ideal" Text="{Binding LocalPorts}" ToolTip="{Binding LocalPorts}" TextTrimming="CharacterEllipsis" FontSize="20" Margin="0,3"/>
+                        <TextBlock Style="{StaticResource Caption}" Text="{Binding InboundLanDisplay}" TextTrimming="CharacterEllipsis" FontSize="{DynamicResource StdFontSize}"/>
+                    </StackPanel>
+                    <Border Grid.Column="1" Style="{StaticResource Link}"/>
+                    <StackPanel Grid.Column="2" VerticalAlignment="Center" x:Name="identity" MaxWidth="300" Margin="0,8">
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse x:Name="stateDot" Width="10" Height="10" Margin="0,0,7,0" VerticalAlignment="Center">
+                                <Ellipse.Style>
+                                    <Style TargetType="Ellipse">
+                                        <Setter Property="Fill" Value="{DynamicResource Muted}"/>
+                                        <Style.Triggers>
+                                            <Trigger Property="Tag" Value="Good"><Setter Property="Fill" Value="{DynamicResource Good}"/></Trigger>
+                                            <Trigger Property="Tag" Value="Warning"><Setter Property="Fill" Value="{DynamicResource Caution}"/></Trigger>
+                                            <Trigger Property="Tag" Value="Error"><Setter Property="Fill" Value="{DynamicResource Fault}"/></Trigger>
+                                            <Trigger Property="Tag" Value="Busy"><Setter Property="Fill" Value="{DynamicResource Accent}"/></Trigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Ellipse.Style>
+                            </Ellipse>
+                            <TextBlock x:Name="stateLabel" AutomationProperties.LiveSetting="Polite"
+                                       Foreground="{Binding Fill,ElementName=stateDot}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <Button Style="{StaticResource Bare}" Click="TestCurrent" HorizontalAlignment="Stretch"
+                                HorizontalContentAlignment="Left" ToolTip="{x:Static ui:ShellText.Refresh}" MinHeight="0" Margin="0,3">
+                            <TextBlock x:Name="txtRunningServerDisplay" TextOptions.TextFormattingMode="Ideal" Text="{Binding ActiveLabel}" ToolTip="{Binding ActiveLabel}" FontSize="28" FontWeight="SemiBold"
+                                       TextTrimming="CharacterEllipsis"/>
+                        </Button>
+                        <TextBlock Text="{Binding ActiveEndpoint,Converter={StaticResource EndpointDisplay}}" AutomationProperties.Name="{Binding ActiveEndpoint}" ToolTip="{Binding ActiveEndpoint}" TextTrimming="CharacterEllipsis" TextWrapping="Wrap" MaxHeight="56" Style="{StaticResource Caption}" FontSize="{DynamicResource StdFontSize}"/>
+                    </StackPanel>
+                    <Border Grid.Column="3" Style="{StaticResource Link}"/>
+                    <Button Grid.Column="4" Style="{StaticResource Bare}" Click="TestCurrent" HorizontalContentAlignment="Right"
+                            ToolTip="{Binding RunningInfoDisplay}" AutomationProperties.Name="{x:Static ui:ShellText.Refresh}">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <TextBlock x:Name="txtRunningInfoDisplay" TextOptions.TextFormattingMode="Ideal" Text="{Binding LatencyValue}" FontWeight="Light" FontSize="52"/>
+                                <TextBlock Text="ms" FontSize="17" VerticalAlignment="Bottom" Margin="5,0,0,9">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding LatencyValue}" Value="—"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                                                <DataTrigger Binding="{Binding LatencyValue}" Value="…"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </StackPanel>
+                            <TextBlock Text="{x:Static ui:ShellText.Latency}" HorizontalAlignment="Right" Style="{StaticResource Caption}" FontSize="{DynamicResource StdFontSize}"/>
+                        </StackPanel>
+                    </Button>
+                </Grid>
+                <Border Grid.Row="1" Background="{DynamicResource Divider}"/>
+                <Grid Grid.Row="2" x:Name="policyRow" Margin="0,16,0,0">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
-                    <StackPanel Orientation="Horizontal">
-                        <Ellipse x:Name="stateDot" Width="8" Height="8" Margin="0,0,7,0" VerticalAlignment="Center">
-                            <Ellipse.Style>
-                                <Style TargetType="Ellipse">
-                                    <Setter Property="Fill" Value="{DynamicResource Muted}"/>
-                                    <Style.Triggers>
-                                        <Trigger Property="Tag" Value="Good"><Setter Property="Fill" Value="{DynamicResource Good}"/></Trigger>
-                                        <Trigger Property="Tag" Value="Warning"><Setter Property="Fill" Value="{DynamicResource Caution}"/></Trigger>
-                                        <Trigger Property="Tag" Value="Error"><Setter Property="Fill" Value="{DynamicResource Fault}"/></Trigger>
-                                        <Trigger Property="Tag" Value="Busy"><Setter Property="Fill" Value="{DynamicResource Accent}"/></Trigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </Ellipse.Style>
-                        </Ellipse>
-                        <TextBlock x:Name="stateLabel" Text="{x:Static ui:ShellText.Now}" Style="{StaticResource Caption}"
-                                   AutomationProperties.LiveSetting="Polite"/>
-                    </StackPanel>
-                    <Button
-                        Grid.Row="1"
-                        Style="{StaticResource Bare}"
-                        MinHeight="32"
-                        HorizontalContentAlignment="Stretch"
-                        Click="TestCurrent"
-                        AutomationProperties.Name="{x:Static ui:ShellText.Refresh}"
-                        ToolTip="{x:Static ui:ShellText.Refresh}">
-                        <TextBlock
-                            x:Name="txtRunningServerDisplay"
-                            TextTrimming="CharacterEllipsis"
-                            FontWeight="Normal"
-                            FontSize="17"
-                            ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
-                    </Button>
-                    <TextBlock Grid.Row="2" x:Name="txtRunningInfoDisplay" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" Style="{StaticResource Caption}" Cursor="Hand" MinHeight="16"/>
-                </Grid>
-                <StackPanel Grid.Column="1" x:Name="spEnableTun" Margin="16,0,12,0" VerticalAlignment="Center">
-                    <TextBlock Style="{StaticResource Caption}" HorizontalAlignment="Center" Text="TUN"/>
-                    <ToggleButton
-                        x:Name="togEnableTun"
-                        Style="{StaticResource NetworkSwitch}"
-                        Cursor="Hand"
-                        Height="36"
-                        Margin="0,5,0,0"
-                        HorizontalAlignment="Center"
-                        ToolTip="{x:Static resx:ResUI.TbEnableTunAs}"
-                        AutomationProperties.Name="{x:Static resx:ResUI.TbEnableTunAs}"/>
-                </StackPanel>
-                <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="4,0,6,0">
-                    <TextBlock Style="{StaticResource Caption}" Margin="0,0,0,5" Text="{x:Static resx:ResUI.menuSystemproxy}"/>
-                    <ComboBox
-                        x:Name="cmbSystemProxy"
-                        Padding="10,6"
-                        Height="36"
-                        Background="{DynamicResource Surface}"
-                        BorderBrush="{DynamicResource Stroke}"
-                        AutomationProperties.Name="{x:Static resx:ResUI.menuSystemproxy}"
-                        FontSize="{DynamicResource StdFontSize}"
-                        Style="{StaticResource Choice}">
-                        <ComboBoxItem Content="{x:Static resx:ResUI.menuSystemProxyClear}"/>
-                        <ComboBoxItem Content="{x:Static resx:ResUI.menuSystemProxySet}"/>
-                        <ComboBoxItem Content="{x:Static resx:ResUI.menuSystemProxyNothing}"/>
-                        <ComboBoxItem Content="{x:Static resx:ResUI.menuSystemProxyPac}"/>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="traffic" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                        AutomationProperties.LiveSetting="Polite"/>
+                    <ToggleButton Grid.Column="1" x:Name="togEnableTun" MinHeight="44" Padding="12,5" MinWidth="82"
+                                  ToolTip="{x:Static resx:ResUI.TbEnableTunAs}" AutomationProperties.Name="{x:Static resx:ResUI.TbEnableTunAs}">
+                        <ToggleButton.Style>
+                            <Style TargetType="ToggleButton" BasedOn="{StaticResource Action}">
+                                <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                                <Style.Triggers>
+                                    <Trigger Property="IsChecked" Value="True">
+                                        <Setter Property="Foreground" Value="{DynamicResource SelectedInk}"/>
+                                        <Setter Property="BorderBrush" Value="{DynamicResource Outline}"/>
+                                        <Setter Property="Background" Value="{DynamicResource SoftFill}"/>
+                                    </Trigger>
+                                    <Trigger Property="IsKeyboardFocused" Value="True">
+                                        <Setter Property="BorderBrush" Value="{DynamicResource Accent}"/>
+                                        <Setter Property="BorderThickness" Value="2"/>
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ToggleButton.Style>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="TUN"/>
+                            <TextBlock Margin="12,0,0,0">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Text" Value="{x:Static ui:ShellText.Off}"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsChecked,ElementName=togEnableTun}" Value="True">
+                                                <Setter Property="Text" Value="{x:Static ui:ShellText.On}"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </StackPanel>
+                    </ToggleButton>
+                    <ComboBox Grid.Column="2" x:Name="cmbSystemProxy" Style="{StaticResource Policy}"
+                              ToolTip="{Binding SelectedItem.Content,RelativeSource={RelativeSource Self}}"
+                              AutomationProperties.Name="{x:Static resx:ResUI.menuSystemproxy}">
+                        <ComboBoxItem ContentTemplate="{StaticResource ProxyCaption}" Content="{x:Static resx:ResUI.menuSystemProxyClear}"/>
+                        <ComboBoxItem ContentTemplate="{StaticResource ProxyCaption}" Content="{x:Static resx:ResUI.menuSystemProxySet}"/>
+                        <ComboBoxItem ContentTemplate="{StaticResource ProxyCaption}" Content="{x:Static resx:ResUI.menuSystemProxyNothing}"/>
+                        <ComboBoxItem ContentTemplate="{StaticResource ProxyCaption}" Content="{x:Static resx:ResUI.menuSystemProxyPac}"/>
                     </ComboBox>
-                </StackPanel>
-                <StackPanel Grid.Column="3" VerticalAlignment="Center" Margin="6,0,16,0">
-                    <TextBlock Style="{StaticResource Caption}" Margin="0,0,0,5" Text="{x:Static resx:ResUI.menuRouting}"/>
-                    <ComboBox
-                        x:Name="cmbRoutings2"
-                        Padding="10,6"
-                        Height="36"
-                        Background="{DynamicResource Surface}"
-                        BorderBrush="{DynamicResource Stroke}"
-                        AutomationProperties.Name="{x:Static resx:ResUI.menuRouting}"
-                        DisplayMemberPath="Remarks"
-                        FontSize="{DynamicResource StdFontSize}"
-                        Style="{StaticResource Choice}"/>
-                </StackPanel>
+                    <ComboBox Grid.Column="3" x:Name="cmbRoutings2" Style="{StaticResource Policy}" TextSearch.TextPath="Remarks"
+                              ToolTip="{Binding SelectedItem.Remarks,RelativeSource={RelativeSource Self}}"
+                              AutomationProperties.Name="{x:Static resx:ResUI.menuRouting}">
+                        <ComboBox.Resources>
+                            <TextWrapping x:Key="RouteWrapping">NoWrap</TextWrapping>
+                        </ComboBox.Resources>
+                        <ComboBox.ItemContainerStyle>
+                            <Style TargetType="ComboBoxItem" BasedOn="{StaticResource ChoiceItem}">
+                                <Style.Resources>
+                                    <TextWrapping x:Key="RouteWrapping">Wrap</TextWrapping>
+                                </Style.Resources>
+                            </Style>
+                        </ComboBox.ItemContainerStyle>
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Remarks}" TextTrimming="CharacterEllipsis"
+                                           TextWrapping="{DynamicResource RouteWrapping}" MaxWidth="440"/>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                </Grid>
             </Grid>
         </Border>
         <tb:TaskbarIcon x:Name="tbNotify" IconSource="/Resources/v2rayN.ico" NoLeftClickDelay="True" ToolTipText="v2rayN">
             <tb:TaskbarIcon.ContextMenu>
                 <ContextMenu Style="{StaticResource DefContextMenu}">
-                    <MenuItem x:Name="menuSystemProxyClear" Header="{x:Static resx:ResUI.menuSystemProxyClear}"/>
-                    <MenuItem x:Name="menuSystemProxySet" Header="{x:Static resx:ResUI.menuSystemProxySet}"/>
-                    <MenuItem x:Name="menuSystemProxyNothing" Header="{x:Static resx:ResUI.menuSystemProxyNothing}"/>
-                    <MenuItem x:Name="menuSystemProxyPac" Header="{x:Static resx:ResUI.menuSystemProxyPac}"/>
+                    <MenuItem x:Name="menuSystemProxyClear" Icon="{x:Static ui:IconKind.Close}" Header="{x:Static resx:ResUI.menuSystemProxyClear}"/>
+                    <MenuItem x:Name="menuSystemProxySet" Icon="{x:Static ui:IconKind.Link}" Header="{x:Static resx:ResUI.menuSystemProxySet}"/>
+                    <MenuItem x:Name="menuSystemProxyNothing" Icon="{x:Static ui:IconKind.Pause}" Header="{x:Static resx:ResUI.menuSystemProxyNothing}"/>
+                    <MenuItem x:Name="menuSystemProxyPac" Icon="{x:Static ui:IconKind.Globe}" Header="{x:Static resx:ResUI.menuSystemProxyPac}"/>
                     <Separator/>
                     <MenuItem
                         x:Name="menuAddServerViaClipboard2"
-                        Icon="&#xE77F;" Header="{x:Static resx:ResUI.menuAddServerViaClipboard}"/>
+                        Icon="{x:Static ui:IconKind.Clipboard}" Header="{x:Static resx:ResUI.menuAddServerViaClipboard}"/>
                     <MenuItem
                         x:Name="menuAddServerViaScan2"
-                        Icon="&#xE294;" Header="{x:Static resx:ResUI.menuAddServerViaScan}"/>
+                        Icon="{x:Static ui:IconKind.Scan}" Header="{x:Static resx:ResUI.menuAddServerViaScan}"/>
                     <MenuItem
                         x:Name="menuSubUpdate2"
-                        Icon="&#xE895;" Header="{x:Static resx:ResUI.menuSubUpdate}"/>
+                        Icon="{x:Static ui:IconKind.Sync}" Header="{x:Static resx:ResUI.menuSubUpdate}"/>
                     <MenuItem
                         x:Name="menuSubUpdateViaProxy2"
-                        Icon="&#xE72C;" Header="{x:Static resx:ResUI.menuSubUpdateViaProxy}"/>
+                        Icon="{x:Static ui:IconKind.Globe}" Header="{x:Static resx:ResUI.menuSubUpdateViaProxy}"/>
                     <Separator/>
                     <MenuItem
                         x:Name="menuCopyProxyCmdToClipboard"
-                        Icon="&#xE8C8;" Header="{x:Static resx:ResUI.menuCopyProxyCmdToClipboard}"/>
+                        Icon="{x:Static ui:IconKind.Copy}" Header="{x:Static resx:ResUI.menuCopyProxyCmdToClipboard}"/>
                     <Separator/>
-                    <MenuItem x:Name="menuExit" Icon="&#xE7E8;" Header="{x:Static resx:ResUI.menuExit}"/>
+                    <MenuItem x:Name="menuExit" Icon="{x:Static ui:IconKind.Power}" Header="{x:Static resx:ResUI.menuExit}"/>
                 </ContextMenu>
             </tb:TaskbarIcon.ContextMenu>
         </tb:TaskbarIcon>

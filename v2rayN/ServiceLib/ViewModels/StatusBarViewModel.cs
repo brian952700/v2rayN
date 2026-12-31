@@ -251,17 +251,30 @@ public partial class StatusBarViewModel : MyReactiveObject
         await Task.Delay(1000);
     }
 
+    [Reactive] public partial string ActiveLabel { get; set; } = "—";
+    [Reactive] public partial string ActiveEndpoint { get; set; } = "";
+    [Reactive] public partial string LatencyValue { get; set; } = "—";
+    [Reactive] public partial string LocalPorts { get; set; } = "—";
     public async Task RefreshServersBiz()
     {
         //display running server
         var running = await ConfigTextHandler.GetDefaultServer();
         if (running != null)
         {
+            ActiveLabel = string.IsNullOrWhiteSpace(running.Remarks) ? running.ConfigType.ToString() : running.Remarks;
+            ActiveEndpoint = running.IsComplex() ? running.ConfigType.ToString()
+                : ProfileItemModel.FormatEndpoint(running.Address, running.Port);
             RunningServerDisplay = running.GetSummary();
             RunningServerToolTipText = GetRunningServerToolTipText(RunningServerDisplay);
         }
         else
         {
+            ActiveLabel = R3Text.Pick("未选节点", "No node");
+            LatencyValue = "—";
+            ActiveEndpoint = "";
+            ConnectionState = R3Text.Pick("未连接", "Disconnected");
+            ConnectionTone = "Idle";
+            RunningInfoDisplay = "";
             RunningServerDisplay = ResUI.CheckServerSettings;
             RunningServerToolTipText = GetRunningServerToolTipText(RunningServerDisplay);
         }
@@ -281,6 +294,7 @@ public partial class StatusBarViewModel : MyReactiveObject
     {
         _switching = true;
         Interlocked.Increment(ref _generation);
+        LatencyValue = "—";
         RunningInfoDisplay = "";
         ConnectionState = R3Text.Pick("正在切换", "Switching");
         ConnectionTone = "Busy";
@@ -289,6 +303,7 @@ public partial class StatusBarViewModel : MyReactiveObject
     public void StartFailed()
     {
         _switching = false;
+        LatencyValue = "—";
         ConnectionTone = "Error";
         ConnectionState = R3Text.Pick("启动失败", "Start failed");
         RunningInfoDisplay = R3Text.Pick("检查内核或运行日志", "Check core and logs");
@@ -314,9 +329,11 @@ public partial class StatusBarViewModel : MyReactiveObject
         }
 
         if (!Current() || item.IndexId != id) return null;
+        LatencyValue = "…";
         RunningInfoDisplay = ResUI.Speedtesting;
         var result = await Task.Run(ConnectionHandler.RunAvailabilityCheck);
         if (!Current()) return null;
+        LatencyValue = result.Time > 0 ? result.Time.ToString() : "—";
         ConnectionTone = result.Time > 0 ? "Good" : "Warning";
         ConnectionState = result.Time > 0 ? R3Text.Pick("已连接", "Connected") : R3Text.Pick("出口检测失败", "Check failed");
         var msg = string.Format(ResUI.TestMeOutput, result.Time, result.Ip);
@@ -471,6 +488,7 @@ public partial class StatusBarViewModel : MyReactiveObject
             sb.Append($",{AppManager.Instance.GetLocalPort(EInboundProtocol.socks2)}");
         }
         sb.Append(']');
+        LocalPorts = sb.ToString().Trim('[', ']');
         InboundDisplay = $"{ResUI.LabLocal}:{sb}";
 
         if (_config.Inbound.First().AllowLANConn)

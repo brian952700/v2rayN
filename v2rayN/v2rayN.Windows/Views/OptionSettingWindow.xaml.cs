@@ -149,59 +149,62 @@ public partial class OptionSettingWindow
 
     private async Task InitSettingFont()
     {
-        var lstFonts = await GetFonts(Utils.GetFontsPath());
-        cmbcurrentFontFamily.ItemsSource = lstFonts.AppendEmpty();
-    }
-
-    private async Task<List<string>> GetFonts(string path)
-    {
-        var lstFonts = new List<string>();
+        // Populate the current entry synchronously so binding the picker never
+        // clears an existing setting while the font directory is being read.
+        var current = _config.UiItem.CurrentFontFamily;
+        var choices = new System.Collections.ObjectModel.ObservableCollection<string> { string.Empty };
+        if (!string.IsNullOrWhiteSpace(current)) choices.Add(current);
+        cmbcurrentFontFamily.ItemsSource = choices;
         try
         {
-            string[] searchPatterns = { "*.ttf", "*.ttc" };
-            var files = new List<string>();
-            foreach (var pattern in searchPatterns)
+            var language = _config.UiItem.CurrentLanguage;
+            var names = await Task.Run(() => ReadFonts(Utils.GetFontsPath(), language)).ConfigureAwait(false);
+            if (names.Count == 0 || Dispatcher.HasShutdownStarted) return;
+            await Dispatcher.InvokeAsync(() =>
             {
-                files.AddRange(Directory.GetFiles(path, pattern));
-            }
-            var culture = _config.UiItem.CurrentLanguage == Global.Languages.First() ? "zh-cn" : "en-us";
-            var culture2 = "en-us";
-            foreach (var ttf in files)
-            {
-                var families = Fonts.GetFontFamilies(Utils.GetFontsPath(ttf));
-                foreach (var family in families)
-                {
-                    var typefaces = family.GetTypefaces();
-                    foreach (var typeface in typefaces)
-                    {
-                        typeface.TryGetGlyphTypeface(out var glyph);
-                        //var fontFace = glyph.Win32FaceNames[new CultureInfo("en-us")];
-                        //if (!fontFace.Equals("Regular") && !fontFace.Equals("Normal"))
-                        //{
-                        //    continue;
-                        //}
-                        var fontFamily = glyph.Win32FamilyNames[new CultureInfo(culture)];
-                        if (fontFamily.IsNullOrEmpty())
-                        {
-                            fontFamily = glyph.Win32FamilyNames[new CultureInfo(culture2)];
-                            if (fontFamily.IsNullOrEmpty())
-                            {
-                                continue;
-                            }
-                        }
-                        lstFonts.Add(fontFamily);
-                        break;
-                    }
-                }
-            }
+                foreach (var name in names)
+                    if (!string.Equals(name, current, StringComparison.OrdinalIgnoreCase))
+                        choices.Add(name);
+            });
         }
         catch (Exception ex)
         {
-            Logging.SaveLog("GetFonts", ex);
+            Logging.SaveLog(nameof(InitSettingFont), ex);
         }
+    }
 
-        var lst = lstFonts.OrderBy(t => t).ToList();
-        return await Task.FromResult(lst);
+    private static List<string> ReadFonts(string directory, string? language)
+    {
+        var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var tag = language?.ToLowerInvariant() switch
+        {
+            "zh-hans" => "zh-CN",
+            "zh-hant" => "zh-TW",
+            null or "" => "en-US",
+            _ => language
+        };
+        var local = System.Windows.Markup.XmlLanguage.GetLanguage(tag);
+        var english = System.Windows.Markup.XmlLanguage.GetLanguage("en-US");
+        foreach (var file in Directory.EnumerateFiles(directory))
+        {
+            if (Path.GetExtension(file).ToLowerInvariant() is not (".ttf" or ".ttc" or ".otf")) continue;
+            try
+            {
+                foreach (var family in Fonts.GetFontFamilies(new Uri(Path.GetFullPath(file))))
+                {
+                    var labels = family.FamilyNames;
+                    if (!labels.TryGetValue(local, out var name) && !labels.TryGetValue(english, out name))
+                        name = labels.Values.FirstOrDefault();
+                    if (!string.IsNullOrWhiteSpace(name)) names.Add(name);
+                }
+            }
+            catch (Exception ex)
+            {
+                // An invalid font must not suppress the other available families.
+                Logging.SaveLog(nameof(ReadFonts), ex);
+            }
+        }
+        return names.Order(StringComparer.CurrentCultureIgnoreCase).ToList();
     }
 
     private void ClbdestOverride_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)

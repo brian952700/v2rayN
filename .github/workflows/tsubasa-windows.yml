@@ -44,4 +44,4 @@ jobs:
           set -eu
           sha256sum -c v2rayN-windows-64.zip.sha256
           tag="v8.1.$GITHUB_RUN_NUMBER"
-          gh release create "$tag" v2rayN-windows-64.zip v2rayN-windows-64.zip.sha256 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "v2rayN Tsubasa $tag · Fluent R3 · Windows x64" --notes "Fluent R3 for Windows x64. Safer cleanup with local undo, scoped testing, connection diagnostics, smarter recovery and staged updates. Ctrl+L to search, Esc to stop tests. Portable, .NET 10 included. Yamabiko 313.05 (wire 2, PolyForm Noncommercial). See TSUBASA.md in the package for migration and independent updates."
+          gh release create "$tag" v2rayN-windows-64.zip v2rayN-windows-64.zip.sha256 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "v2rayN Tsubasa $tag · Fluent R4.5 · Windows x64" --notes "Windows x64 便携版，已包含 .NET 10、Xray、sing-box、Yamabiko 314.03（协议 2，PolyForm Noncommercial）。Fluent R4.5 更新了导航、节点列表、字体、图标和二级菜单。活动节点与选中行分开标记，显示服务器地址和端口。修复系统代理与路由焦点边框重叠，支持窄窗口、长路由名称和窗口大小记忆。主程序在线升级保留原有节点、设置及内核。Yamabiko 可独立更新，迁移和许可说明请见包内 TSUBASA.md。"

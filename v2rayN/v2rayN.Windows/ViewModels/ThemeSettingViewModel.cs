@@ -24,8 +24,6 @@ public partial class ThemeSettingViewModel : MyReactiveObject
     {
         _config = ConfigTextHandler.Config;
 
-        RegisterSystemColorSet(_config, ModifyTheme);
-
         BindingUI();
         RestoreUI();
     }
@@ -36,7 +34,7 @@ public partial class ThemeSettingViewModel : MyReactiveObject
         ModifyFontSize();
         if (!_config.UiItem.ColorPrimaryName.IsNullOrEmpty())
         {
-            var swatch = new SwatchesProvider().Swatches.FirstOrDefault(t => t.Name == _config.UiItem.ColorPrimaryName);
+            var swatch = Swatches.FirstOrDefault(t => t.Name == _config.UiItem.ColorPrimaryName);
             if (swatch?.ExemplarHue?.Color is not null)
             {
                 ChangePrimaryColor(swatch.ExemplarHue.Color);
@@ -141,6 +139,7 @@ public partial class ThemeSettingViewModel : MyReactiveObject
 
         Application.Current.Resources["StdFontSize"] = size;
         Application.Current.Resources["StdFontSize1"] = size + 1;
+        Application.Current.Resources["NodeTitleSize"] = size + 2;
         Application.Current.Resources["StdFontSize-1"] = Math.Max(12, size - 1);
     }
 
@@ -156,15 +155,19 @@ public partial class ThemeSettingViewModel : MyReactiveObject
         FluentPalette.Apply(theme.Background, theme.PrimaryMid.Color);
     }
 
-    public static void RegisterSystemColorSet(Config config, Action updateFunc)
+    internal void OnSystemPreferenceChanged(object? sender, UserPreferenceChangedEventArgs e)
     {
-        SystemEvents.UserPreferenceChanged += (s, e) =>
+        if (e.Category is not (UserPreferenceCategory.General or UserPreferenceCategory.Color or UserPreferenceCategory.VisualStyle))
+            return;
+        // SystemEvents may run off the UI thread. Check the effective selection on
+        // the dispatcher, including legacy configurations with an empty theme.
+        if (Application.Current?.Dispatcher is { HasShutdownStarted: false } dispatcher)
         {
-            if ((e.Category == UserPreferenceCategory.Color || e.Category == UserPreferenceCategory.General)
-                && config.UiItem.CurrentTheme == nameof(ETheme.FollowSystem))
+            dispatcher.InvokeAsync(() =>
             {
-                updateFunc?.Invoke();
-            }
-        };
+                if (CurrentTheme == nameof(ETheme.FollowSystem))
+                    ModifyTheme();
+            }, DispatcherPriority.Background);
+        }
     }
 }

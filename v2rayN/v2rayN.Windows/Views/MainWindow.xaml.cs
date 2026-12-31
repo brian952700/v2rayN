@@ -1,6 +1,7 @@
 using System.Windows.Controls;
 using System.Windows.Media;
 using MaterialDesignThemes.Wpf;
+using Microsoft.Win32;
 using v2rayN.Base;
 using v2rayN.Manager;
 
@@ -12,23 +13,27 @@ public partial class MainWindow
     private readonly SingleReplaceableDisposable _layoutBindingsDisposable = new();
     private CheckUpdateView? _checkUpdateView;
     private BackupAndRestoreView? _backupAndRestoreView;
+    private readonly MainWindowSize _windowSize = new();
 
     public MainWindow()
     {
         InitializeComponent();
-        edition.Text = $"Fluent R3  ·  {Utils.GetVersionInfo()}";
+        edition.Text = $"Fluent R4.5  ·  {Utils.GetVersionInfo()}";
         SizeChanged += (_, _) => AdaptShell();
+        InitializeNavigation();
         tabMain2.SelectionChanged += (_, e) =>
         {
             if (e.OriginalSource == tabMain2 && gridMain2.IsVisible) UpdateNav(tabMain2.SelectedIndex > 0);
         };
 
         _config = ConfigTextHandler.Config;
+        _windowSize.Initialize(this, _config.UiItem.AutoHideStartup);
         ThreadPool.RegisterWaitForSingleObject(App.ProgramStarted, OnProgramStarted, null, -1, false);
 
         App.Current.SessionEnding += Current_SessionEnding;
         Closing += MainWindow_Closing;
         PreviewKeyDown += MainWindow_PreviewKeyDown;
+        KeyDown += MainWindow_KeyDown;
         menuSettingsSetUWP.Click += MenuSettingsSetUWP_Click;
         menuPromotion.Click += MenuPromotion_Click;
         menuClose.Click += MenuClose_Click;
@@ -38,6 +43,11 @@ public partial class MainWindow
         menuSubscriptionWorkflow.Click += MenuSubscriptionWorkflow_Click;
 
         pbTheme.Content ??= new ThemeSettingView();
+        if (pbTheme.Content is ThemeSettingView { ViewModel: { } theme })
+        {
+            SystemEvents.UserPreferenceChanged += theme.OnSystemPreferenceChanged;
+            Closed += (_, _) => SystemEvents.UserPreferenceChanged -= theme.OnSystemPreferenceChanged;
+        }
 
         this.WhenActivated(disposables =>
         {
@@ -82,8 +92,6 @@ public partial class MainWindow
             this.BindCommand(ViewModel, vm => vm.RegionalPresetRussiaCmd, v => v.menuRegionalPresetsRussia).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.RegionalPresetIranCmd, v => v.menuRegionalPresetsIran).DisposeWith(disposables);
 
-            this.BindCommand(ViewModel, vm => vm.AddServerViaClipboardCmd, v => v.pasteNode).DisposeWith(disposables);
-            this.BindCommand(ViewModel, vm => vm.AddServerViaScanCmd, v => v.scanNode).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.RoutingSettingCmd, v => v.routingNav).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.DNSSettingCmd, v => v.dnsNav).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.ReloadCmd, v => v.menuReload).DisposeWith(disposables);
@@ -111,12 +119,14 @@ public partial class MainWindow
             ViewModel.ScanScreenInteraction.RegisterHandler(interaction =>
             {
                 ShowHideWindow(false);
-                if (Application.Current?.MainWindow is { } window)
+                try
                 {
-                    var bytes = QRCodeWindowsUtils.CaptureScreen(window);
-                    interaction.SetOutput(bytes);
+                    interaction.SetOutput(QRCodeWindowsUtils.CaptureScreen(this));
                 }
-                ShowHideWindow(true);
+                finally
+                {
+                    ShowHideWindow(true);
+                }
             }).DisposeWith(disposables);
 
             ViewModel.BrowseImageFileInteraction.RegisterHandler(interaction =>
@@ -220,19 +230,37 @@ public partial class MainWindow
         Application.Current.Shutdown();
     }
 
-    private void MainWindow_PreviewKeyDown(object sender, KeyEventArgs e)
+    private static void RunShortcut(System.Windows.Input.ICommand? command)
     {
-        if (e.Key == Key.Escape && ViewModel?.ProfilesViewModel.Testing == true && !DialogHost.IsDialogOpen("RootDialog"))
+        if (command?.CanExecute(null) == true) command.Execute(null);
+    }
+
+    // Handle Escape on the way back up, after the selector or filter has had first use.
+    private void MainWindow_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Escape || e.Handled || e.IsRepeat || dialogRoot.IsOpen) return;
+        if (themeFlyout.IsOpen)
+        {
+            themeFlyout.IsOpen = false;
+            themeButton.Focus();
+            e.Handled = true;
+        }
+        else if (ViewModel?.ProfilesViewModel.Testing == true)
         {
             ViewModel.ProfilesViewModel.ServerSpeedtestStop();
             e.Handled = true;
-            return;
         }
-        if (Keyboard.IsKeyDown(Key.LeftCtrl) || Keyboard.IsKeyDown(Key.RightCtrl))
+    }
+
+    private void MainWindow_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (dialogRoot.IsOpen || e.Handled || e.IsRepeat || themeFlyout.IsOpen) return;
+        if (Keyboard.FocusedElement is MenuItem or ComboBoxItem or ComboBox { IsDropDownOpen: true }) return;
+        if (Keyboard.Modifiers == ModifierKeys.Control)
         {
             switch (e.Key)
             {
-                case Key.L when Keyboard.Modifiers == ModifierKeys.Control && !DialogHost.IsDialogOpen("RootDialog"):
+                case Key.L:
                     var host = gridMain.IsVisible ? tabProfiles : gridMain1.IsVisible ? tabProfiles1 : (ContentControl)tabProfiles2;
                     if (host.Content is ProfilesView profiles)
                     {
@@ -243,22 +271,24 @@ public partial class MainWindow
                     break;
 
                 case Key.V:
-                    if (Keyboard.FocusedElement is TextBox)
+                    if (Keyboard.FocusedElement is System.Windows.Controls.Primitives.TextBoxBase or PasswordBox)
                     {
                         return;
                     }
-                    AddServerViaClipboardAsync().ContinueWith(_ => { });
+                    e.Handled = true;
+                    RunShortcut(ViewModel?.AddServerViaClipboardCmd);
 
                     break;
 
                 case Key.S:
-                    ScanScreenTaskAsync().ContinueWith(_ => { });
+                    e.Handled = true;
+                    RunShortcut(ViewModel?.AddServerViaScanCmd);
                     break;
             }
         }
         else
         {
-            if (e.Key == Key.F5)
+            if (e.Key == Key.F5 && Keyboard.Modifiers == ModifierKeys.None)
             {
                 ViewModel?.Reload();
             }
@@ -290,21 +320,10 @@ public partial class MainWindow
         }
     }
 
-    private async Task ScanScreenTaskAsync()
-    {
-        ShowHideWindow(false);
-
-        if (Application.Current?.MainWindow is Window window)
-        {
-            var bytes = QRCodeWindowsUtils.CaptureScreen(window);
-            await ViewModel?.ScanScreenResult(bytes);
-        }
-
-        ShowHideWindow(true);
-    }
-
     private void MenuCheckUpdate_Click(object sender, RoutedEventArgs e)
     {
+        if (dialogRoot.IsOpen) return;
+        Highlight(updatesNav);
         _checkUpdateView ??= new CheckUpdateView();
         _checkUpdateView.ViewModel = ViewModel?.CheckUpdateViewModel;
         DialogHost.Show(_checkUpdateView, "RootDialog");
@@ -314,6 +333,8 @@ public partial class MainWindow
 
     private void MenuBackupAndRestore_Click(object sender, RoutedEventArgs e)
     {
+        if (dialogRoot.IsOpen) return;
+        Highlight(settingsNav);
         _backupAndRestoreView ??= new BackupAndRestoreView();
         _backupAndRestoreView.ViewModel = ViewModel?.BackupAndRestoreViewModel;
         DialogHost.Show(_backupAndRestoreView, "RootDialog");
@@ -347,7 +368,7 @@ public partial class MainWindow
             this?.Show();
             if (this?.WindowState == WindowState.Minimized)
             {
-                WindowState = WindowState.Normal;
+                WindowState = _windowSize.VisibleState;
             }
             this?.Activate();
             this?.Focus();
@@ -361,7 +382,9 @@ public partial class MainWindow
 
     protected override void OnLoaded(object? sender, RoutedEventArgs e)
     {
-        base.OnLoaded(sender, e);
+        // Size is restored before Show so the shell starts at the right breakpoint.
+        if (_windowSize.Loaded) return;
+        _windowSize.Loaded = true;
         if (_config.UiItem.AutoHideStartup)
         {
             ShowHideWindow(false);
@@ -388,7 +411,7 @@ public partial class MainWindow
 
     private void StorageUI()
     {
-        ConfigTextHandler.SaveWindowSizeItem(GetType().Name, Width, Height);
+        _windowSize.Remember(this);
 
         if (_config.UiItem.MainGirdOrientation == EGirdOrientation.Horizontal)
         {
@@ -424,7 +447,6 @@ public partial class MainWindow
                 this.WhenAnyValue(v => v.ViewModel.ClashConnectionsViewModel)
                     .Subscribe(vm => ViewHost.Show(tabClashConnections, vm))
                     .DisposeWith(currentLayoutDisposables);
-                this.OneWayBind(ViewModel, vm => vm.ShowClashUI, v => v.tabMsgView.Visibility).DisposeWith(currentLayoutDisposables);
                 this.OneWayBind(ViewModel, vm => vm.ShowClashUI, v => v.tabClashProxies.Visibility).DisposeWith(currentLayoutDisposables);
                 this.OneWayBind(ViewModel, vm => vm.ShowClashUI, v => v.tabClashConnections.Visibility).DisposeWith(currentLayoutDisposables);
                 this.Bind(ViewModel, vm => vm.TabMainSelectedIndex, v => v.tabMain.SelectedIndex).DisposeWith(currentLayoutDisposables);
@@ -443,7 +465,6 @@ public partial class MainWindow
                 this.WhenAnyValue(v => v.ViewModel.ClashConnectionsViewModel)
                     .Subscribe(vm => ViewHost.Show(tabClashConnections1, vm))
                     .DisposeWith(currentLayoutDisposables);
-                this.OneWayBind(ViewModel, vm => vm.ShowClashUI, v => v.tabMsgView1.Visibility).DisposeWith(currentLayoutDisposables);
                 this.OneWayBind(ViewModel, vm => vm.ShowClashUI, v => v.tabClashProxies1.Visibility).DisposeWith(currentLayoutDisposables);
                 this.OneWayBind(ViewModel, vm => vm.ShowClashUI, v => v.tabClashConnections1.Visibility).DisposeWith(currentLayoutDisposables);
                 this.Bind(ViewModel, vm => vm.TabMainSelectedIndex, v => v.tabMain1.SelectedIndex).DisposeWith(currentLayoutDisposables);
@@ -474,26 +495,44 @@ public partial class MainWindow
     }
 
     private bool _compact;
+    private bool _expandNarrow;
     private void ToggleRail(object sender, RoutedEventArgs args)
     {
-        _compact = !_compact;
+        if ((ActualWidth > 0 ? ActualWidth : Width) < 1000) _expandNarrow = !_expandNarrow;
+        else _compact = !_compact;
         AdaptShell();
     }
 
+    private (bool Compact, bool Short, double Size)? _railState;
+
     private void AdaptShell()
     {
-        diagnoseLabel.Visibility = ActualWidth >= 920 ? Visibility.Visible : Visibility.Collapsed;
-        var small = ActualWidth < 1040;
-        var compact = small || _compact;
-        railToggle.Visibility = small ? Visibility.Collapsed : Visibility.Visible;
-        var height = ActualHeight < 590 ? 30d : ActualHeight < 670 ? 36d : 44d;
-        if (!Equals(Rail.Resources["NavSize"], height)) Rail.Resources["NavSize"] = height;
-        Rail.Width = compact ? 46 : 180;
-        RailWords.Visibility = compact ? Visibility.Collapsed : Visibility.Visible;
-        workspace.Margin = new Thickness(small ? 12 : 22, 0, small ? 12 : 22, 0);
+        var width = ActualWidth > 0 ? ActualWidth : Width;
+        var shellHeight = ActualHeight > 0 ? ActualHeight : Height;
+        var compact = width < 1000 ? !_expandNarrow : _compact;
+        var shortWindow = shellHeight < 670;
+        var height = Math.Clamp((shellHeight - 104) / 10 - 2, 34, 44);
+        (contentStatusBarView.Content as StatusBarView)?.Fit();
+        var size = Math.Floor(height);
+        if (_railState == (compact, shortWindow, size)) return;
+        _railState = (compact, shortWindow, size);
+        Rail.Resources["NavSize"] = size;
+        Rail.Resources["NavLabels"] = compact ? Visibility.Collapsed : Visibility.Visible;
+        Rail.Width = compact ? 52 : 172;
+        railToggle.Height = shortWindow ? 56 : 85;
+        var inset = shortWindow ? 10 : 16;
+        workspace.Margin = new Thickness(0, inset, inset, inset);
+        contentStatusBarView.Margin = new Thickness(0, 0, 0, shortWindow ? 8 : 12);
     }
 
-    private async void OpenDiagnostics(object sender, RoutedEventArgs e)
+    internal void ShowAddMenu(FrameworkElement anchor)
+    {
+        addMenu.PlacementTarget = anchor;
+        addMenu.Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom;
+        addMenu.IsOpen = true;
+    }
+
+    internal async void OpenDiagnostics(object sender, RoutedEventArgs e)
     {
         if (!DialogHost.IsDialogOpen("RootDialog") && ViewModel != null)
             await DialogHost.Show(new ClientToolsView(ViewModel.StatusBarViewModel), "RootDialog");
@@ -501,17 +540,56 @@ public partial class MainWindow
 
     private void OpenTheme(object sender, RoutedEventArgs args) => themeFlyout.IsOpen = true;
 
+    private FrameworkElement? _highlighted;
+    private bool _logsSelected;
+
+    // A popup temporarily owns the navigation mark. Dismissing it returns the
+    // mark to the visible page, without changing the user's split layout.
+    private void InitializeNavigation()
+    {
+        foreach (var entry in new[] { subscriptionsNav, settingsNav, menuHelp })
+        {
+            entry.SubmenuOpened += (_, e) =>
+            {
+                if (e.OriginalSource == entry) Highlight(entry);
+            };
+            entry.SubmenuClosed += (_, e) =>
+            {
+                if (e.OriginalSource == entry && _highlighted == entry) RestoreNavigation();
+            };
+        }
+
+        themeFlyout.Opened += (_, _) => Highlight(themeButton);
+        themeFlyout.Closed += (_, _) => RestoreNavigation();
+        routingNav.Click += (_, _) => Highlight(routingNav);
+        dnsNav.Click += (_, _) => Highlight(dnsNav);
+        dialogRoot.DialogClosed += (_, _) => Dispatcher.InvokeAsync(RestoreNavigation);
+        Activated += (_, _) => RestoreNavigation();
+        RestoreNavigation();
+    }
+
+    private void Highlight(FrameworkElement entry)
+    {
+        if (_highlighted == entry) return;
+        if (_highlighted != null) _highlighted.Tag = null;
+        _highlighted = entry;
+        entry.Tag = "Current";
+    }
+
+    private void RestoreNavigation()
+    {
+        if (!dialogRoot.IsOpen && !themeFlyout.IsOpen)
+            Highlight(_logsSelected ? logNav : nodesNav);
+    }
+
     private void UpdateNav(bool logs)
     {
-        nodesNav.Tag = logs ? null : "Current";
-        logNav.Tag = logs ? "Current" : null;
-        heading.Text = logs && gridMain2.IsVisible && tabMain2.SelectedItem is TabItem tab
-            ? tab.Header?.ToString() : ShellText.Nodes;
+        _logsSelected = logs;
+        RestoreNavigation();
     }
 
     private void ShowNodes(object sender, RoutedEventArgs args) => SetPane(false);
-
-    private void ShowLog(object sender, RoutedEventArgs args) => SetPane(logNav.Tag == null);
+    private void ShowLog(object sender, RoutedEventArgs args) => SetPane(!_logsSelected);
 
     private void SetPane(bool show)
     {
@@ -538,13 +616,19 @@ public partial class MainWindow
     private void AddHelpMenuItem()
     {
         var coreInfo = CoreInfoManager.Instance.GetCoreInfo();
+        var first = true;
         foreach (var it in coreInfo
             .Where(t => t.CoreType is not ECoreType.v2fly
                         and not ECoreType.hysteria))
         {
+            if (first)
+            {
+                menuHelp.Items.Add(new Separator());
+                first = false;
+            }
             var item = new MenuItem()
             {
-                Icon = "\uE8A7",
+                Icon = IconKind.External,
                 Tag = it.Url.Replace(@"/releases", ""),
                 Header = string.Format(ResUI.menuWebsiteItem, it.CoreType.ToString().Replace("_", " ")).UpperFirstChar()
             };

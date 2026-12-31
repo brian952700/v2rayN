@@ -37,17 +37,17 @@ internal static class FluentPalette
         }
         var fill = SystemColors.WindowColor;
         var ink = SystemColors.WindowTextColor;
-        Set("Shell", "#F0F4FA", "#171B23", fill);
-        Set("CanvasFill", "#F8F9FC", "#1C2029", fill);
-        Set("Surface", "#FFFFFF", "#252A34", fill);
-        Set("Subtle", "#F6F8FB", "#20242C", fill);
-        Set("Stroke", "#DFE5EE", "#3A414F", ink);
-        Set("Divider", "#EBEFF5", "#333944", ink);
-        Set("Ink", "#1B283D", "#F1F5FD", ink);
-        Set("Muted", "#506179", "#B6C2D4", ink);
+        Set("Shell", "#EDF0F5", "#131824", fill);
+        Set("CanvasFill", "#F7F8FB", "#1C2029", fill);
+        Set("Surface", "#FFFFFF", "#202738", fill);
+        Set("Subtle", "#F6F8FB", "#19202D", fill);
+        Set("Stroke", "#CAD2E3", "#3A414F", ink);
+        Set("Divider", "#E3E8F1", "#333944", ink);
+        Set("Ink", "#171E31", "#F1F5FD", ink);
+        Set("Muted", "#596680", "#B6C2D4", ink);
         Set("HoverFill", "#120D4885", "#15FFFFFF", fill);
-        Set("Good", "#00734F", "#67E2B4", ink);
-        Set("Caution", "#935407", "#FFCB80", ink);
+        Set("Good", "#077556", "#67E2B4", ink);
+        Set("Caution", "#955200", "#FFCB80", ink);
         Set("Fault", "#B52D44", "#FF9DAC", ink);
         // Keep the selected swatch's hue. Clamp luminance for white button text
         // and for colored text on each theme's selection background.
@@ -58,7 +58,7 @@ internal static class FluentPalette
         }
         static Color Mix(Color a, Color b, double amount) => Color.FromRgb(
             (byte)(a.R + (b.R - a.R) * amount), (byte)(a.G + (b.G - a.G) * amount), (byte)(a.B + (b.B - a.B) * amount));
-        var seed = _primary == Color.FromRgb(33,150,243) ? Color.FromRgb(25,100,207) : _primary;
+        var seed = _primary == Color.FromRgb(33,150,243) ? Color.FromRgb(40,70,220) : _primary;
         var strong = seed;
         var bright = seed;
         while (L(strong) > .124) strong = Mix(strong, Colors.Black, .07);
@@ -67,10 +67,19 @@ internal static class FluentPalette
         Set("Accent", strong.ToString(), bright.ToString(), ink);
         Set("AccentFill", strong.ToString(), bright.ToString(), SystemColors.HighlightColor);
         Set("OnAccent", "#FFFFFF", "#101827", SystemColors.HighlightTextColor);
-        Set("Selection", Mix(Colors.White, seed,.12).ToString(), tint.ToString(), SystemColors.HighlightColor);
+        Set("ImportFill", strong.ToString(), strong.ToString(), SystemColors.HighlightColor);
+        Set("ImportInk", "#FFFFFF", "#FFFFFF", SystemColors.HighlightTextColor);
+        Set("Selection", Mix(Colors.White, seed,.14).ToString(), tint.ToString(), SystemColors.HighlightColor);
         Set("SelectedInk", strong.ToString(), bright.ToString(), SystemColors.HighlightTextColor);
         Set("SelectedText", "#142942","#FFFFFF",SystemColors.HighlightTextColor);
-        Set("Mist",Mix(Colors.White,seed,.065).ToString(),Mix(Color.FromRgb(37,42,52),seed,.10).ToString(),fill);
+        // Rows retain semantic cell colors. Use the system window/text pair
+        // for contrast themes and keep the selection bar visible.
+        Set("RowSelection", Mix(Colors.White, seed, .14).ToString(), tint.ToString(), fill);
+        Set("Mist",Mix(Colors.White,seed,.088).ToString(),Mix(Color.FromRgb(37,42,52),seed,.10).ToString(),fill);
+        Set("Outline",Mix(Colors.White, seed, .45).ToString(),Mix(tint,bright,.65).ToString(),SystemColors.HighlightColor);
+        Set("Track", "#E2E6EF", "#39445B", fill);
+        Set("LinkLine", "#8FD7BB","#3C957E",ink);
+        Set("SoftFill", Mix(Colors.White,seed,.10).ToString(),tint.ToString(),SystemColors.HighlightColor);
         Set("Trace","#3184E5","#73B9FF", Colors.Transparent);
         Set("TraceTwo","#00A99D","#44D6CC",Colors.Transparent);
     }

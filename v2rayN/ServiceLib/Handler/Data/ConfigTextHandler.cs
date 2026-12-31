@@ -2,6 +2,7 @@ namespace ServiceLib.Handler.Data;
 
 public static class ConfigTextHandler
 {
+    private static readonly SemaphoreSlim SaveGate = new(1, 1);
     private static readonly string _configRes = Global.ConfigFileName;
     private static readonly string _tag = "ConfigTextHandler";
 
@@ -233,6 +234,8 @@ public static class ConfigTextHandler
     /// <returns>0 if successful, -1 if failed</returns>
     public static async Task<int> SaveConfig()
     {
+        // A deferred size save and an exit/update save share the same temporary file.
+        await SaveGate.WaitAsync().ConfigureAwait(false);
         try
         {
             //save temp file
@@ -244,7 +247,7 @@ public static class ConfigTextHandler
             {
                 return -1;
             }
-            await File.WriteAllTextAsync(tempPath, content);
+            await File.WriteAllTextAsync(tempPath, content).ConfigureAwait(false);
 
             //rename
             File.Move(tempPath, resPath, true);
@@ -253,6 +256,10 @@ public static class ConfigTextHandler
         {
             Logging.SaveLog(_tag, ex);
             return -1;
+        }
+        finally
+        {
+            SaveGate.Release();
         }
 
         return 0;

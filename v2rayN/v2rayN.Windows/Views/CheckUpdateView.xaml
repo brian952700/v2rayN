@@ -22,9 +22,9 @@
             <Button DockPanel.Dock="Right" Command="{x:Static materialDesign:DialogHost.CloseDialogCommand}"
                     Style="{StaticResource Bare}" AutomationProperties.Name="{x:Static ui:ShellText.Close}"
                     ToolTip="{x:Static ui:ShellText.Close}">
-                <TextBlock Style="{StaticResource Symbol}" Text="&#xE711;"/>
+                <ui:FluentIcon Style="{StaticResource Symbol}" Kind="Close"/>
             </Button>
-            <TextBlock Style="{StaticResource Symbol}" Text="&#xE895;" DockPanel.Dock="Left" FontSize="20"
+            <ui:FluentIcon Style="{StaticResource Symbol}" Kind="Update" DockPanel.Dock="Left" IconSize="20"
                        Foreground="{DynamicResource Accent}" Margin="0,0,10,0"/>
             <TextBlock Text="{x:Static resx:ResUI.menuCheckUpdate}" FontSize="20" FontWeight="SemiBold"
                        Foreground="{DynamicResource Ink}" VerticalAlignment="Center"/>
@@ -81,11 +81,11 @@
                                         <DockPanel Grid.Column="3" Margin="12,0,4,0">
                                             <Button DockPanel.Dock="Right" Padding="4,0" Style="{StaticResource Bare}" MinWidth="30"
                                                     Click="Retry" ToolTip="{x:Static ui:ShellText.Retry}" AutomationProperties.Name="{x:Static ui:ShellText.Retry}">
-                                                <TextBlock Style="{StaticResource Symbol}" Text="&#xE72C;"/>
+                                                <ui:FluentIcon Style="{StaticResource Symbol}" Kind="Reload"/>
                                             </Button>
                                             <Button DockPanel.Dock="Right" Padding="4,0" Style="{StaticResource Bare}" MinWidth="30"
                                                     Click="CopyInfo" ToolTip="{x:Static ui:ShellText.CopyInfo}" AutomationProperties.Name="{x:Static ui:ShellText.CopyInfo}">
-                                                <TextBlock Style="{StaticResource Symbol}" Text="&#xE8C8;"/>
+                                                <ui:FluentIcon Style="{StaticResource Symbol}" Kind="Copy"/>
                                             </Button>
                                             <TextBlock Margin="4,0,4,0" Style="{StaticResource ListItemSubTitle}" TextWrapping="Wrap"
                                                        Foreground="{DynamicResource Muted}" Text="{Binding Remarks}" ToolTip="{Binding Remarks}"/>

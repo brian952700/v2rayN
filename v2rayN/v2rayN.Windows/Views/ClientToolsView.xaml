@@ -8,9 +8,9 @@
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,14">
             <Button DockPanel.Dock="Right" Command="{x:Static md:DialogHost.CloseDialogCommand}"
                 Style="{StaticResource Bare}" ToolTip="{x:Static ui:ShellText.Close}" AutomationProperties.Name="{x:Static ui:ShellText.Close}">
-                <TextBlock Style="{StaticResource Symbol}" Text="&#xE711;"/>
+                <ui:FluentIcon Style="{StaticResource Symbol}" Kind="Close"/>
             </Button>
-            <TextBlock x:Name="glyph" Style="{StaticResource Symbol}" FontSize="20" Foreground="{DynamicResource Accent}" Margin="0,0,10,0"/>
+            <ui:FluentIcon x:Name="glyph" Style="{StaticResource Symbol}" IconSize="20" Foreground="{DynamicResource Accent}" Margin="0,0,10,0"/>
             <TextBlock x:Name="title" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource Ink}" VerticalAlignment="Center"/>
         </DockPanel>
         <TextBlock DockPanel.Dock="Top" x:Name="note" TextWrapping="Wrap" Margin="0,0,0,14" Style="{StaticResource Caption}" AutomationProperties.LiveSetting="Polite"/>

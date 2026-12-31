@@ -709,7 +709,9 @@ public partial class MainWindowViewModel : MyReactiveObject
                         if (_hasNextReloadJob || _config.IndexId != id) return;
                         await ConfigTextHandler.SetDefaultServerIndex(previous.IndexId);
                         profileItem = previous;
-                        await RefreshServers();
+                        // Rollback can resume on a worker. Serialize with normal
+                        // list refreshes and publish the collection on the UI thread.
+                        await RefreshServersDispatcherAsync();
                         NoticeManager.Instance.Enqueue(R3Text.Pick("切换失败，已恢复上次可用连接。","Switch failed. Previous connection restored."));
                         started = true;
                     }

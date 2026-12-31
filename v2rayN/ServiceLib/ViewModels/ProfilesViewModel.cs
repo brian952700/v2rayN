@@ -19,8 +19,10 @@ public partial class ProfilesViewModel : MyReactiveObject
     private readonly Dictionary<string, bool> _dicHeaderSort = new();
     private SpeedtestService? _speedtestService;
     private string? _pendingSelectIndexId;
+    private string? _displayedDefaultId;
     private Dictionary<string, ProfileItemModel> _byId = new();
     [Reactive] public partial bool Testing { get; set; }
+    [Reactive] public partial decimal PeakSpeed { get; set; } = 1;
     [Reactive] public partial string TestProgress { get; set; }
     private CancellationTokenSource? _cancelTests;
     private readonly ConcurrentQueue<SpeedTestResult> _updates = new();
@@ -47,7 +49,7 @@ public partial class ProfilesViewModel : MyReactiveObject
     public BulkObservableCollection<SubItem> SubItems { get; } = [];
 
     [Reactive]
-    public partial ProfileItemModel SelectedProfile { get; set; }
+    public partial ProfileItemModel? SelectedProfile { get; set; }
 
     public IList<ProfileItemModel> SelectedProfiles { get; set; }
 
@@ -313,6 +315,11 @@ public partial class ProfilesViewModel : MyReactiveObject
         if (result.Speed.IsNotEmpty())
         {
             item.SpeedVal = result.Speed ?? string.Empty;
+            var previous = item.Speed;
+            item.Speed = decimal.TryParse(result.Speed, out var speed) ? Math.Max(0, speed) : 0;
+            if (item.Speed > PeakSpeed) PeakSpeed = item.Speed;
+            else if (previous == PeakSpeed && item.Speed < previous)
+                PeakSpeed = Math.Max(.01m, ProfileItems.Max(x => (decimal?)x.Speed) ?? 0);
         }
         if (result.IpInfo.IsNotEmpty())
         {
@@ -385,18 +392,18 @@ public partial class ProfilesViewModel : MyReactiveObject
         _byId = (lstModel ?? []).ToDictionary(p => p.IndexId);
         foreach (var (id, detail) in _details)
             if (_byId.TryGetValue(id, out var row)) row.TestDetail = detail;
+        PeakSpeed = Math.Max(.01m, lstModel?.Max(x => (decimal?)x.Speed) ?? 0);
+        // A reset clears WPF selection synchronously. Capture identity first.
+        var activeId = _config.IndexId;
+        var preferred = _pendingSelectIndexId ??
+            (_displayedDefaultId == activeId ? SelectedProfile?.IndexId : activeId);
+        _pendingSelectIndexId = null;
+        _displayedDefaultId = activeId;
+        var selected = _byId.GetValueOrDefault(preferred ?? string.Empty)
+            ?? _byId.GetValueOrDefault(activeId ?? string.Empty)
+            ?? lstModel?.FirstOrDefault();
         ProfileItems.ReplaceRange(lstModel ?? []);
-        if (lstModel?.Count > 0)
-        {
-            ProfileItemModel? selected = null;
-            if (!_pendingSelectIndexId.IsNullOrEmpty())
-            {
-                selected = lstModel.FirstOrDefault(t => t.IndexId == _pendingSelectIndexId);
-                _pendingSelectIndexId = null;
-            }
-            selected ??= lstModel.FirstOrDefault(t => t.IndexId == _config.IndexId);
-            SelectedProfile = selected ?? lstModel.First();
-        }
+        SelectedProfile = selected;
 
         await DispatcherRefreshServersBizInteraction.HandleSafe(RxVoid.Default);
     }
@@ -420,7 +427,7 @@ public partial class ProfilesViewModel : MyReactiveObject
 
     private async Task<List<ProfileItemModel>?> GetProfileItemsEx(string subid, string filter)
     {
-        var lstModel = await ConfigDbQuery.ProfileModels(_config.SubIndexId, filter);
+        var lstModel = await ConfigDbQuery.ProfileModels(subid, filter);
 
         await ConfigTextHandler.SetDefaultServer(lstModel);
 
@@ -627,8 +634,12 @@ public partial class ProfilesViewModel : MyReactiveObject
             return;
         }
 
+        var previous = _config.IndexId;
         if (await ConfigTextHandler.SetDefaultServerIndex(indexId) == 0)
         {
+            if (_byId.TryGetValue(previous ?? string.Empty, out var oldRow)) oldRow.IsActive = false;
+            if (_byId.TryGetValue(indexId, out var newRow)) newRow.IsActive = true;
+            _pendingSelectIndexId = indexId;
             await RefreshServers();
             Reload();
         }
@@ -636,6 +647,7 @@ public partial class ProfilesViewModel : MyReactiveObject
 
     public async Task ShareServerAsync()
     {
+        if (string.IsNullOrEmpty(SelectedProfile?.IndexId)) return;
         var item = await ConfigDbQuery.GetProfileItem(SelectedProfile.IndexId);
         if (item is null)
         {
@@ -739,6 +751,7 @@ public partial class ProfilesViewModel : MyReactiveObject
 
     public async Task MoveServer(EMove eMove)
     {
+        if (string.IsNullOrEmpty(SelectedProfile?.IndexId)) return;
         var lstProfile = ProfileItems?.Select(t => t.IndexId).ToList() ?? [];
         var index = lstProfile.IndexOf(SelectedProfile.IndexId);
         if (index < 0)
@@ -865,6 +878,7 @@ public partial class ProfilesViewModel : MyReactiveObject
 
     private async Task Export2ClientConfigAsync(bool blClipboard)
     {
+        if (string.IsNullOrEmpty(SelectedProfile?.IndexId)) return;
         var item = await ConfigDbQuery.GetProfileItem(SelectedProfile.IndexId);
         if (item is null)
         {

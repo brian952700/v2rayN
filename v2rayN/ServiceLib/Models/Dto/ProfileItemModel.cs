@@ -2,7 +2,8 @@ namespace ServiceLib.Models.Dto;
 
 public partial class ProfileItemModel : ReactiveObject
 {
-    public bool IsActive { get; set; }
+    [Reactive]
+    public partial bool IsActive { get; set; }
     public string IndexId { get; set; }
     public EConfigType ConfigType { get; set; }
     public string Remarks { get; set; }
@@ -20,7 +21,8 @@ public partial class ProfileItemModel : ReactiveObject
     [Reactive]
     public partial string? TestDetail { get; set; }
 
-    public decimal Speed { get; set; }
+    [Reactive]
+    public partial decimal Speed { get; set; }
 
     [Reactive]
     public partial string DelayVal { get; set; }
@@ -42,6 +44,19 @@ public partial class ProfileItemModel : ReactiveObject
 
     [Reactive]
     public partial string TotalDown { get; set; }
+
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string Endpoint => ConfigType.IsComplexType() ? "—" : FormatEndpoint(Address, Port);
+
+    public static string FormatEndpoint(string? address, int port)
+    {
+        if (string.IsNullOrWhiteSpace(address)) return "—";
+        var host = address.Trim();
+        if (port <= 0) return host;
+        // Include brackets only when an IPv6 address is followed by a port.
+        if (host.Contains(':') && !host.StartsWith('[')) host = $"[{host}]";
+        return $"{host}:{port}";
+    }
 
     public string GetSummary()
     {

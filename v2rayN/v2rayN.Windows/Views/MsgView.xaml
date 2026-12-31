@@ -1,6 +1,7 @@
 <reactiveui:ReactiveUserControl
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="clr-namespace:v2rayN.Common"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -35,7 +36,7 @@
                     AutomationProperties.Name="{x:Static resx:ResUI.menuMsgViewCopyAll}"
                     Style="{StaticResource Bare}"
                     ToolTip="{x:Static resx:ResUI.menuMsgViewCopyAll}">
-                    <TextBlock Style="{StaticResource Symbol}" VerticalAlignment="Center" Text="&#xE8C8;"/>
+                    <ui:FluentIcon Style="{StaticResource Symbol}" VerticalAlignment="Center" Kind="Copy"/>
                 </Button>
                 <Button
                     x:Name="btnClear"
@@ -45,7 +46,7 @@
                     AutomationProperties.Name="{x:Static resx:ResUI.menuMsgViewClear}"
                     Style="{StaticResource Bare}"
                     ToolTip="{x:Static resx:ResUI.menuMsgViewClear}">
-                    <TextBlock Style="{StaticResource Symbol}" VerticalAlignment="Center" Text="&#xE74D;"/>
+                    <ui:FluentIcon Style="{StaticResource Symbol}" VerticalAlignment="Center" Kind="Delete"/>
                 </Button>
                 <TextBlock
                     Margin="4,0"
@@ -96,18 +97,18 @@
                     <ContextMenu Style="{StaticResource DefContextMenu}">
                         <MenuItem
                             x:Name="menuMsgViewSelectAll"
-                            Icon="&#xE8B3;" Header="{x:Static resx:ResUI.menuMsgViewSelectAll}"
+                            Icon="{x:Static ui:IconKind.Select}" Header="{x:Static resx:ResUI.menuMsgViewSelectAll}"
                             InputGestureText="Ctrl+A"/>
                         <MenuItem
                             x:Name="menuMsgViewCopy"
-                            Icon="&#xE8C8;" Header="{x:Static resx:ResUI.menuMsgViewCopy}"
+                            Icon="{x:Static ui:IconKind.Copy}" Header="{x:Static resx:ResUI.menuMsgViewCopy}"
                             InputGestureText="Ctrl+C"/>
                         <MenuItem
                             x:Name="menuMsgViewCopyAll"
-                            Icon="&#xE8C8;" Header="{x:Static resx:ResUI.menuMsgViewCopyAll}"/>
+                            Icon="{x:Static ui:IconKind.Copy}" Header="{x:Static resx:ResUI.menuMsgViewCopyAll}"/>
                         <MenuItem
                             x:Name="menuMsgViewClear"
-                            Icon="&#xE74D;" Header="{x:Static resx:ResUI.menuMsgViewClear}"/>
+                            Icon="{x:Static ui:IconKind.Delete}" Header="{x:Static resx:ResUI.menuMsgViewClear}"/>
                     </ContextMenu>
                 </TextBox.ContextMenu>
             </TextBox>

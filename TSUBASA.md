@@ -2,6 +2,13 @@
 
 [下载 Windows 完整版](https://github.com/brian952700/v2rayN/releases/latest/download/v2rayN-windows-64.zip) · [构建记录](https://github.com/brian952700/v2rayN/actions/workflows/tsubasa-windows.yml)
 
+## Fluent R4.5 · Windows x64
+
+- 左侧选择节点管理、订阅分组、路由、DNS 和运行日志。窗口会记住普通尺寸和最大化状态。
+- 顶部显示活动节点、地址、端口及当前延迟。列表用勾号表示活动节点，用高亮表示选中行。分享截图前请遮挡服务器地址。
+- 单击系统代理或路由的任意位置可展开列表，按 Esc 放弃本次选择。长路由名称可悬停查看，展开后可换行。
+- 使用左下角「检查更新」更新主程序。Yamabiko 单独更新，面板中的「协议 2」指本机内核报告的 Tsubasa 通信协议版本。
+
 ## Fluent R2
 
 Windows 版统一了窗口、托盘状态图标、菜单、字体和设置面板。Ctrl+L 聚焦搜索，Enter 筛选，Esc 清空，Ctrl+F 分享选中的节点。手动配置常用协议请选「添加节点 → 按协议添加」。Tsubasa 仍通过剪贴板导入。请在左下角「主题」中选择字号、主题色和明暗模式。
@@ -16,15 +23,15 @@ Windows 版统一了窗口、托盘状态图标、菜单、字体和设置面板
 
 ## 首次使用和迁移
 
-解压到可写目录，退出旧版后，将旧版整个 guiConfigs 文件夹复制到新程序旁边。请勿复制 bin、binConfigs，勿上传包含节点和订阅信息的个人配置。8.0.6 预览版仍指向上游，首次换到本分支请手动迁移。以后可从“帮助 → 检查更新”更新。
+解压到可写目录，退出旧版后，将旧版整个 guiConfigs 文件夹复制到新程序旁边。请勿复制 bin、binConfigs，勿上传包含节点和订阅信息的个人配置。8.0.6 预览版仍指向上游，首次换到本分支请手动迁移。以后可从左下角的“检查更新”更新。
 
-复制 tsubasa://PASSWORD@example.org:15300?transport=udp&obfs=tls#Home 并按 Ctrl+V。密码和备注需进行 URL 编码。选中后按 Enter。支持 UDP、obfs=tls 或 none。主节点通过本地 SOCKS5 连接 yamabiko，sing-box TUN 使用进程直连规则。不要同时运行其他 TUN。TCP Ping 对这类节点实际测试代理请求耗时。不支持链式代理、策略组或独立参数编辑。
+复制 tsubasa://PASSWORD@example.org:15300?transport=udp&obfs=tls#Home 并按 Ctrl+V。密码和备注需进行 URL 编码。选中后按 Enter。支持 UDP、obfs=tls 或 none。主节点通过本地 SOCKS5 连接 yamabiko，sing-box TUN 使用进程直连规则。不要同时运行其他 TUN。TCP Ping 对这类节点实际测试代理请求耗时。不支持链式代理或策略组。
 
 ## 更新与兼容
 
 主程序仅使用 brian952700/v2rayN 的发布包。升级保留 guiConfigs 和已有内核。Yamabiko 可以单独勾选，检查官方最近 30 个发布，跳过预发布、降级和跨代版本。安装前校验 GitHub SHA-256，并核对新旧程序报告的线协议。替换前会停止代理，完成后重新加载。上一版保存在 bin/yamabiko/yamabiko.exe.bak。需回退时先退出程序，再用备份替换同目录的 yamabiko.exe。
 
-首装包含 Yamabiko 313.05，要求服务端支持线协议 2。更新检查不会向节点发送请求，无法判断远端是否升级。跨协议迁移需先确认服务端版本，再手动更换官方 CLI。主程序升级不会强制迁移内核。
+首装包含 Yamabiko 314.03，要求服务端支持线协议 2。更新检查不会向节点发送请求，无法判断远端是否升级。跨协议迁移需先确认服务端版本，再手动更换官方 CLI。主程序升级不会强制迁移内核。
 
 ## 发布与许可
 
