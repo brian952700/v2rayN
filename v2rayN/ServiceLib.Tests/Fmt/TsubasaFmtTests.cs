@@ -33,6 +33,8 @@ public class TsubasaUpdateTests
     [Test]
     [Arguments("312.26", 2, true)]
     [Arguments("313.01", 2, true)]
+    [Arguments("314.03", 2, true)]
+    [Arguments("314.03", 3, false)]
     [Arguments("312.26", 1, false)]
     [Arguments("320.01", 2, false)]
     [Arguments("312.25", 2, false)]
@@ -41,6 +43,17 @@ public class TsubasaUpdateTests
     {
         var current = ServiceLib.Services.TsubasaUpdates.Parse("yamabiko 312.25 (wire protocol 2; go1.27.5 windows/amd64; fec gfni)");
         await ServiceLib.Services.TsubasaUpdates.Compatible(current, (Version.Parse(next), wire)).Should().BeEqualTo(allowed);
+    }
+
+    [Test]
+    [Arguments("example.org", 443, "example.org:443")]
+    [Arguments("2001:db8::25", 15300, "[2001:db8::25]:15300")]
+    [Arguments("[2001:db8::1]", 15300, "[2001:db8::1]:15300")]
+    [Arguments("example.org", 0, "example.org")]
+    [Arguments("", 0, "—")]
+    public async Task EndpointDisplay(string address, int port, string expected)
+    {
+        await ServiceLib.Models.Dto.ProfileItemModel.FormatEndpoint(address, port).Should().BeEqualTo(expected);
     }
 
     [Test]
