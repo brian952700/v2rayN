@@ -66,6 +66,7 @@ public partial class App
             return;
         }
 
+        Converters.MaterialDesignFonts.Apply();
         AppManager.Instance.WindowDialog = new WindowDialog();
 
         AppManager.Instance.InitComponents();
